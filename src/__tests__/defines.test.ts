@@ -1,0 +1,126 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { useDefines } from '../use/defines'
+import { useName } from '../use/name'
+import { HistoryTerrainType } from '../types/map'
+import CITY_NAMES from '../defines/random/city_names.json'
+import { makePlayer } from './helpers'
+
+const TERRAIN_TYPES: HistoryTerrainType[] = [
+  'forest',
+  'plain',
+  'water',
+  'snow',
+  'tundra',
+]
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+describe('useDefines', () => {
+  it('has a definition with resources for every terrain type', () => {
+    const defines = useDefines()
+
+    TERRAIN_TYPES.forEach((type) => {
+      const define = defines.getTerrainDefine(type)
+
+      expect(define.backgroundColor).toMatch(/^0x[0-9A-F]{6}$/i)
+      expect(define.resources.length).toBeGreaterThan(0)
+    })
+  })
+
+  it('allows cities only on forest and plain', () => {
+    const defines = useDefines()
+
+    expect(
+      TERRAIN_TYPES.filter((t) => defines.getTerrainDefine(t).isColonizable),
+    ).toEqual(['forest', 'plain'])
+  })
+
+  it('makes water the only terrain that cannot be entered or annexed', () => {
+    const defines = useDefines()
+
+    TERRAIN_TYPES.forEach((type) => {
+      const define = defines.getTerrainDefine(type)
+
+      expect(define.isAccessible).toBe(type !== 'water')
+      expect(define.isAttachable).toBe(type !== 'water')
+    })
+  })
+
+  it('points textured terrain to files in public/textures', () => {
+    const defines = useDefines()
+
+    ;(['forest', 'plain', 'snow', 'tundra'] as const).forEach((type) => {
+      expect(defines.getTerrainDefine(type)).toHaveProperty(
+        'texture',
+        `/textures/${type}.jpg`,
+      )
+    })
+    expect(defines.getTerrainDefine('water')).not.toHaveProperty('texture')
+  })
+
+  it('returns the structure and IA definitions', () => {
+    const defines = useDefines()
+
+    expect(defines.getStructureDefine('farm').resources.food[0]).toBe(2)
+    expect(defines.getStructureDefine('lumber').resources.production[0]).toBe(2)
+    expect(
+      defines.getStructureDefine('academic_center').multipliers,
+    ).toBeDefined()
+    expect(Object.keys(defines.getIAType('default'))).toContain('ANNEX')
+  })
+
+  it('creates an empty army with full HP', () => {
+    const units = useDefines().getUnits()
+
+    expect(units.owner).toBeUndefined()
+    ;(['spearman', 'archer', 'catapult', 'dragon'] as const).forEach((type) => {
+      expect(units[type].count).toBe(0)
+      expect(units[type].HP).toBe(units[type].maxHP)
+    })
+  })
+
+  it('creates a fresh army object on every call', () => {
+    const defines = useDefines()
+
+    const a = defines.getUnits()
+    a.spearman.count = 10
+
+    expect(defines.getUnits().spearman.count).toBe(0)
+  })
+
+  it('gives barbarians 2 to 8 spearmen', () => {
+    const barbarian = makePlayer({ name: 'Bárbaro 1', isBarbarian: true })
+    const random = vi.spyOn(Math, 'random')
+
+    random.mockReturnValue(0)
+    const min = useDefines().getBarbarianUnits(barbarian)
+    random.mockReturnValue(0.9999)
+    const max = useDefines().getBarbarianUnits(barbarian)
+
+    expect(min.owner).toBe('Bárbaro 1')
+    expect(min.squad).toBe('Bárbaros')
+    expect(min.spearman.count).toBe(2)
+    expect(max.spearman.count).toBe(8)
+    expect(min.archer.count + min.catapult.count + min.dragon.count).toBe(0)
+  })
+
+  it('picks city names from the name list', () => {
+    expect(CITY_NAMES).toContain(useDefines().getRandomCityName())
+  })
+})
+
+describe('useName', () => {
+  it('translates every terrain type', () => {
+    const { getTerrainTypeName } = useName()
+
+    expect(TERRAIN_TYPES.map(getTerrainTypeName)).toEqual([
+      'Floresta',
+      'Campo',
+      'Água',
+      'Neve',
+      'Tundra',
+    ])
+  })
+})

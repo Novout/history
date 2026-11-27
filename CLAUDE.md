@@ -18,10 +18,12 @@ pnpm dev        # Vite dev server on http://localhost:3000
 pnpm build      # production build to dist/
 pnpm preview    # build + preview on port 5000
 pnpm type-check # vue-tsc --noEmit
+pnpm test       # Vitest unit tests (run once)
+pnpm test:watch # Vitest in watch mode
 pnpm format     # Prettier on src/**/*.{vue,ts}
 ```
 
-There is no test suite. `pnpm type-check` runs `vue-tsc --noEmit` (also run by `pnpm build`). TypeScript is pinned to 6.x because vue-tsc does not support TS 7 yet.
+Unit tests use **Vitest** with happy-dom (config in `vite.config.ts`). `pnpm type-check` runs `vue-tsc --noEmit` (also run by `pnpm build`). TypeScript is pinned to 6.x because vue-tsc does not support TS 7 yet.
 
 ## Code style
 
@@ -81,3 +83,10 @@ Shared TypeScript types (`map`, `player`, `units`, `battle`, `stores`, `actions`
 - Use the v8 Graphics API (`.poly()/.rect()` then `.fill({...})/.stroke({...})`), `new Text({ text, style })`, `Sprite.from('<asset alias>')`, `eventMode = 'static'` and `new Color(str).toNumber()`.
 - Colors in `src/defines/terrain/*.json` are `"0x..."` strings: convert with `Number()` before passing to Pixi.
 - Terrain textures: a terrain JSON may set `"texture": "/textures/<name>.jpg"` (files in `public/textures/`, CC0 from Poly Haven, 256 px). Preload the path in `Assets.load` in `start.ts`; `factory.hexagon({ texture })` stretches it over the hex. Water has no texture and draws waves in `map.ts`.
+
+## Tests
+- Tests live in `src/__tests__/*.test.ts`. `setup.ts` gives every test a fresh Pinia and mocks `vue-toastification`.
+- Use the builders in `src/__tests__/helpers.ts` (`makeGrid`, `makeTerrain`, `makePlayer`, `makeCity`, `makeUnits`). `makeGrid(width, height)` lays out ids in row order, like `map.create()`.
+- Pixi scene code (`map.load`, sprite actions such as `APP.resetTerrain`) is mocked or spied in logic tests.
+- Terrain read back from the store is a reactive proxy: compare by `id` or with `toEqual`, not with `toBe`/`toContain`.
+- `it.fails` marks a known bug: remove it once the bug is fixed.

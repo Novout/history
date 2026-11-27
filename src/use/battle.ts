@@ -161,7 +161,7 @@ export const useBattle = () => {
         const asDestructionLine = asType(context, 'destruction_line')
 
         if (!asDestructionLine) {
-          const asExtraLine = asType(context, 'destruction_line')
+          const asExtraLine = asType(context, 'extra')
 
           if (!asExtraLine) {
             return false
