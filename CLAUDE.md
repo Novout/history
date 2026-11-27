@@ -102,6 +102,11 @@ Shared TypeScript types (`map`, `player`, `units`, `battle`, `stores`, `actions`
 - Players (human and IA) move with `APP.marchSquad(player, from, to)`, which enforces the rules and returns false otherwise. `APP.moveSquad` skips the rules and is only for conquests (after a won battle or taking undefended land).
 - On the map (`src/use/squads.ts`): a click on a ready squad selects it and highlights its marches (green) and attacks (red); a click on a highlight gives the order. A double click still opens the terrain panel. Moved squads are drawn faded until `runTerrainSets` resets `wasMoved` at the next round.
 
+## Nations
+`src/defines/nations.json` lists the nation types, each with three bonuses (types in `src/types/nation.ts`). The human picks one on the new game screen (`OPTIONS.game.player.nation`); each IA gets a random one in `game.start`; barbarians have none.
+- `useNation().applyNation(player, id)` sets `player.nation` and applies the stat bonuses at creation: `multiplier` (resource multipliers), `influenceBase`, `militaryCapability`, `cityLimit`.
+- The other bonuses are read with `useNation().getBonus(player, type)` where the rule runs: `annexPerRound` (`APP.canAnnexThisRound`), `annexCost` (`APP.getAnnexCost`), `structureCost` (`usePlayer().getStructureCost(type, player)`, also used by the panel and the IA), `attack` and `defense` (damage in `BATTLE.runBattles`). Factors for `annexCost`/`structureCost`/`attack`/`defense` multiply (1 without a bonus); the rest add up (0).
+
 ## Diplomacy
 `src/use/diplomacy.ts`. Every player has `opinions` (-100 to 100) of the others; the relation is `neutral`, `ally` (`players.allies`) or `enemy` (`players.enemies`). Barbarians are always enemies and have no opinions. Limits and amounts are the `OPINION` and `OPINION_PER_ROUND` constants.
 - **Events:** attacking a squad or land declares war (`APP.declareWar` → `diplomacy.declareWar`): both become enemies, an alliance between them ends, the defender and its allies think worse of the attacker. Annexing next to someone (`onAnnex`) and taking their land (`onLandTaken`) also cost opinion.

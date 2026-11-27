@@ -244,9 +244,9 @@
               <Button @click="APP.setStructure(APP.player, 'farm', terrain)"
                 >Fazenda</Button
               >
-              <Food>{{ COST_DEFINE.CONSTRUCTION_FARM_UPGRADE_FOOD[0] }} </Food>
+              <Food>{{ player.getStructureCost('farm', APP.player).food }} </Food>
               <Production>{{
-                COST_DEFINE.CONSTRUCTION_FARM_UPGRADE_PRODUCTION[0]
+                player.getStructureCost('farm', APP.player).production
               }}</Production>
             </div>
             <div
@@ -258,10 +258,10 @@
                 >Madeireira</Button
               >
               <Food
-                >{{ COST_DEFINE.CONSTRUCTION_LUMBER_UPGRADE_FOOD[0] }}
+                >{{ player.getStructureCost('lumber', APP.player).food }}
               </Food>
               <Production>{{
-                COST_DEFINE.CONSTRUCTION_LUMBER_UPGRADE_PRODUCTION[0]
+                player.getStructureCost('lumber', APP.player).production
               }}</Production>
             </div>
             <div
@@ -273,10 +273,10 @@
                 >Pesqueiro</Button
               >
               <Food
-                >{{ COST_DEFINE.CONSTRUCTION_FISHERY_UPGRADE_FOOD[0] }}
+                >{{ player.getStructureCost('fishery', APP.player).food }}
               </Food>
               <Production>{{
-                COST_DEFINE.CONSTRUCTION_FISHERY_UPGRADE_PRODUCTION[0]
+                player.getStructureCost('fishery', APP.player).production
               }}</Production>
             </div>
             <div
@@ -291,10 +291,10 @@
                 >Centro Acadêmico</Button
               >
               <Food
-                >{{ COST_DEFINE.CONSTRUCTION_ACADEMIC_CENTER_UPGRADE_FOOD[0] }}
+                >{{ player.getStructureCost('academic_center', APP.player).food }}
               </Food>
               <Production>{{
-                COST_DEFINE.CONSTRUCTION_ACADEMIC_CENTER_UPGRADE_PRODUCTION[0]
+                player.getStructureCost('academic_center', APP.player).production
               }}</Production>
             </div>
           </div>

@@ -3,9 +3,9 @@
     class="flex items-center justify-center absolute top-0 left-0 z-max bg-dark w-full h-screen bg-main"
   >
     <div
-      class="flex gap-10 max-h-screen md:max-h-3/4 p-6 rounded-xl shadow-xl bg-blur"
+      class="flex gap-6 max-h-screen md:max-h-3/4 p-6 rounded-xl shadow-xl bg-blur"
     >
-      <div class="flex justify-between gap-8 flex-col w-80 text-white">
+      <div class="flex justify-between gap-8 flex-col w-64 text-white">
         <H1>Jogador</H1>
         <div class="flex flex-col w-full gap-2">
           <H2>Nome do Império</H2>
@@ -20,7 +20,38 @@
           <InputText v-model="OPTIONS.game.player.capital" />
         </div>
       </div>
-      <div class="flex justify-between gap-8 flex-col w-80 text-white">
+      <div class="flex gap-4 flex-col w-80 text-white">
+        <H1>Nação</H1>
+        <div class="flex flex-col gap-2 overflow-y-auto pr-1">
+          <div
+            v-for="n in nation.getNations()"
+            :key="n.id"
+            :data-nation="n.id"
+            class="flex flex-col gap-1 p-3 rounded-lg cursor-pointer border-2 border-solid transition"
+            :class="
+              OPTIONS.game.player.nation === n.id
+                ? 'border-white bg-white bg-opacity-20'
+                : 'border-transparent bg-blur hover:border-gray-500'
+            "
+            @click="OPTIONS.game.player.nation = n.id"
+          >
+            <div class="flex items-center justify-between">
+              <p class="text-lg font-bold">{{ n.name }}</p>
+              <p
+                v-if="OPTIONS.game.player.nation === n.id"
+                class="text-sm font-bold"
+              >
+                ✓ Escolhida
+              </p>
+            </div>
+            <p class="text-sm opacity-70">{{ n.description }}</p>
+            <ul class="text-sm list-disc pl-5">
+              <li v-for="b in n.bonuses" :key="b.label">{{ b.label }}</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-between gap-8 flex-col w-64 text-white">
         <H1>Mapa</H1>
         <div class="flex flex-col w-full gap-2">
           <H2>Tamanho do Mapa</H2>
@@ -71,8 +102,10 @@
 <script setup lang="ts">
   import { useOptionsState } from '../store/options'
   import { useStart } from '../use/start'
+  import { useNation } from '../use/nation'
 
   const OPTIONS = useOptionsState()
+  const nation = useNation()
 
   const { create } = useStart()
 

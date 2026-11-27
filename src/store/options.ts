@@ -16,6 +16,7 @@ export const useOptionsState = defineStore('options', {
         name: 'Player 1',
         color: useUtils().getRandomColor(),
         capital: useDefines().getRandomCityName(),
+        nation: 'agrarian',
       },
       barbarians: 1,
     },

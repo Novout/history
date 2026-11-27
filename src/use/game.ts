@@ -14,6 +14,7 @@ import { useToast } from 'vue-toastification'
 import { useNProgress } from '@vueuse/integrations/useNProgress'
 import { useSquads } from './squads'
 import { useDiplomacy } from './diplomacy'
+import { useNation } from './nation'
 
 export const useGame = () => {
   const APP = useApplicationStore()
@@ -25,6 +26,7 @@ export const useGame = () => {
   const map = useMap()
   const player = usePlayer()
   const ia = useIA()
+  const nation = useNation()
   const events = useEvents()
   const toast = useToast()
   const progress = useNProgress()
@@ -32,7 +34,7 @@ export const useGame = () => {
   const start = () => {
     map.create(OPTIONS.map)
 
-    APP.setNewPlayer({
+    const human: HistoryPlayer = {
       name: OPTIONS.game.player.name,
       color: OPTIONS.game.player.color,
       isIA: false,
@@ -59,7 +61,10 @@ export const useGame = () => {
       militaryCapability: import.meta.env.DEV ? 100 : 0,
       cityLimit: import.meta.env.DEV ? 100 : 3,
       influenceBase: import.meta.env.DEV ? 100 : 3,
-    })
+    }
+
+    nation.applyNation(human, OPTIONS.game.player.nation)
+    APP.setNewPlayer(human)
 
     for (let i = 0; i < OPTIONS.game.barbarians; i++) {
       APP.setNewPlayer({
@@ -93,7 +98,7 @@ export const useGame = () => {
     }
 
     for (let i = 1; i < OPTIONS.game.playersCount; i++) {
-      APP.setNewPlayer({
+      const computer: HistoryPlayer = {
         name: `Player ${i + 1}`,
         color: utils.getRandomColor(),
         isIA: 'default',
@@ -120,7 +125,10 @@ export const useGame = () => {
         militaryCapability: 0,
         cityLimit: 3,
         influenceBase: 3,
-      })
+      }
+
+      nation.applyNation(computer, nation.getRandomNationId())
+      APP.setNewPlayer(computer)
     }
 
     map.load()

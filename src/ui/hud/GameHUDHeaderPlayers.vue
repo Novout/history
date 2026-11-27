@@ -9,6 +9,12 @@
       <p class="text-base font-bold select-none truncate">
         {{ APP.player?.name }}
       </p>
+      <p
+        class="text-xs opacity-80 truncate"
+        :title="nationTitle(APP.player?.nation)"
+      >
+        {{ nation.getNation(APP.player?.nation)?.name }}
+      </p>
       <div class="flex items-center justify-between">
         <IconEconomic class="w-6 h-6" />
         <p>{{ player.getEconomicPower(APP.player) }}</p>
@@ -34,6 +40,13 @@
           class="text-base font-bold select-none truncate"
         >
           {{ ia.name }}
+        </p>
+        <p
+          v-if="APP.player?.players.known.includes(ia.name)"
+          class="text-xs opacity-80 truncate"
+          :title="nationTitle(ia.nation)"
+        >
+          {{ nation.getNation(ia.nation)?.name }}
         </p>
         <div
           v-if="APP.player?.players.known.includes(ia.name)"
@@ -69,6 +82,8 @@
   import { useApplicationStore } from '../../store/application'
   import { usePlayer } from '../../use/player'
   import { useDiplomacy } from '../../use/diplomacy'
+  import { useNation } from '../../use/nation'
+  import { HistoryNationId } from '../../types/nation'
   import { HistoryRelation } from '../../types/player'
 
   const RELATION_DOT: Record<HistoryRelation, string> = {
@@ -81,6 +96,13 @@
 
   const player = usePlayer()
   const diplomacy = useDiplomacy()
+  const nation = useNation()
+
+  const nationTitle = (id?: HistoryNationId) =>
+    nation
+      .getNation(id)
+      ?.bonuses.map((b) => b.label)
+      .join('\n')
 
   const signed = (value: number) => {
     const rounded = Math.round(value)

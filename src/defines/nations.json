@@ -1,0 +1,52 @@
+[
+  {
+    "id": "agrarian",
+    "name": "Agrária",
+    "description": "Campos férteis e cidades que crescem rápido.",
+    "bonuses": [
+      { "type": "multiplier", "resource": "food", "value": 0.25, "label": "+25% de comida" },
+      { "type": "cityLimit", "value": 1, "label": "+1 no limite de cidades" },
+      { "type": "structureCost", "value": 0.7, "label": "Construções custam 30% menos" }
+    ]
+  },
+  {
+    "id": "militarist",
+    "name": "Militarista",
+    "description": "Um povo forjado na guerra.",
+    "bonuses": [
+      { "type": "militaryCapability", "value": 6, "label": "+6 de capacidade militar" },
+      { "type": "attack", "value": 1.2, "label": "Tropas causam 20% mais dano" },
+      { "type": "defense", "value": 0.85, "label": "Tropas recebem 15% menos dano" }
+    ]
+  },
+  {
+    "id": "mercantile",
+    "name": "Mercantil",
+    "description": "Rotas de comércio e diplomacia.",
+    "bonuses": [
+      { "type": "influenceBase", "value": 2, "label": "+2 de influência por rodada" },
+      { "type": "annexCost", "value": 0.7, "label": "Anexar custa 30% menos" },
+      { "type": "multiplier", "resource": "production", "value": 0.2, "label": "+20% de produção" }
+    ]
+  },
+  {
+    "id": "expansionist",
+    "name": "Expansionista",
+    "description": "Fronteiras que nunca param de crescer.",
+    "bonuses": [
+      { "type": "annexPerRound", "value": 1, "label": "Anexa 2 territórios por rodada" },
+      { "type": "cityLimit", "value": 1, "label": "+1 no limite de cidades" },
+      { "type": "influenceBase", "value": 1, "label": "+1 de influência por rodada" }
+    ]
+  },
+  {
+    "id": "industrial",
+    "name": "Industrial",
+    "description": "Oficinas, madeireiras e muita produção.",
+    "bonuses": [
+      { "type": "multiplier", "resource": "production", "value": 0.25, "label": "+25% de produção" },
+      { "type": "structureCost", "value": 0.7, "label": "Construções custam 30% menos" },
+      { "type": "militaryCapability", "value": 3, "label": "+3 de capacidade militar" }
+    ]
+  }
+]

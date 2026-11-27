@@ -297,10 +297,13 @@ export const useIA = () => {
     }
   }
 
-  /** Annexes the best adjacent hex: one per round, like every player. */
-  const annexTerritory = (p: HistoryPlayer) => {
-    if (!APP.canAnnexThisRound(p)) return
-    if (p.resources.influence < APP.getAnnexCost(p)) return
+  /**
+   * Annexes the best adjacent hex, within the player's annexes per round.
+   * Returns true if it annexed one.
+   */
+  const annexTerritory = (p: HistoryPlayer): boolean => {
+    if (!APP.canAnnexThisRound(p)) return false
+    if (p.resources.influence < APP.getAnnexCost(p)) return false
 
     const [best] = player
       .getAllAdjacentTerritories(p)
@@ -310,7 +313,11 @@ export const useIA = () => {
       )
       .sort(byBestValue)
 
-    if (best) APP.annex(p, best)
+    if (!best) return false
+
+    APP.annex(p, best)
+
+    return best.owner === p.name
   }
 
   /** Founds a city on the best own terrain that does not touch another city. */
@@ -385,7 +392,7 @@ export const useIA = () => {
 
       if (!type) continue
 
-      const { food, production } = player.getStructureCost(type)
+      const { food, production } = player.getStructureCost(type, p)
 
       if (!canAfford(p, personality, food, production, true)) return
 
@@ -626,7 +633,8 @@ export const useIA = () => {
 
     const threatened = getThreatenedCities(p)
 
-    annexTerritory(p)
+    // usually one annex per round; some nations get more
+    while (annexTerritory(p));
     buildWalls(p, personality, threatened)
     recruit(p, personality, threatened)
     colonize(p, personality)

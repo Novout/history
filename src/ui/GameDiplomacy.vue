@@ -13,6 +13,17 @@
         </div>
       </div>
 
+      <div v-if="otherNation" class="flex flex-col gap-1">
+        <p>
+          Nação: <b>{{ otherNation.name }}</b>
+        </p>
+        <ul class="text-sm list-disc pl-5 opacity-80">
+          <li v-for="b in otherNation.bonuses" :key="b.label">
+            {{ b.label }}
+          </li>
+        </ul>
+      </div>
+
       <div class="flex items-center gap-3">
         <span
           class="px-3 py-1 rounded-lg font-bold"
@@ -86,6 +97,7 @@
   import { useApplicationStore } from '../store/application'
   import { OPINION, useDiplomacy } from '../use/diplomacy'
   import { usePlayer } from '../use/player'
+  import { useNation } from '../use/nation'
   import { HistoryPlayer, HistoryRelation } from '../types/player'
 
   const RELATION_NAME: Record<HistoryRelation, string> = {
@@ -101,6 +113,7 @@
 
   const APP = useApplicationStore()
   const diplomacy = useDiplomacy()
+  const nation = useNation()
   const player = usePlayer()
   const toast = useToast()
 
@@ -110,6 +123,8 @@
       (player.getPlayer(APP.actives.diplomacy) || undefined) as
         HistoryPlayer | undefined
   )
+
+  const otherNation = computed(() => nation.getNation(other.value?.nation))
 
   const relation = computed(() =>
     diplomacy.getRelation(me.value!, other.value!.name)

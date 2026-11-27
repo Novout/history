@@ -1,0 +1,34 @@
+import { HistoryResourcesType } from './map'
+
+export type HistoryNationId =
+  'agrarian' | 'militarist' | 'mercantile' | 'expansionist' | 'industrial'
+
+/**
+ * One bonus of a nation. Bonuses on the player's stats are applied when the
+ * player is created; the others are read when the rule runs.
+ */
+export type HistoryNationBonus = { label: string } & (
+  | { type: 'multiplier'; resource: HistoryResourcesType; value: number }
+  | { type: 'influenceBase'; value: number }
+  | { type: 'militaryCapability'; value: number }
+  | { type: 'cityLimit'; value: number }
+  /** Extra hexes the player may annex per round */
+  | { type: 'annexPerRound'; value: number }
+  /** Multiplies the influence cost of annexing */
+  | { type: 'annexCost'; value: number }
+  /** Multiplies the food and production cost of buildings */
+  | { type: 'structureCost'; value: number }
+  /** Multiplies the damage the player's squads deal */
+  | { type: 'attack'; value: number }
+  /** Multiplies the damage the player's squads take */
+  | { type: 'defense'; value: number }
+)
+
+export type HistoryNationBonusType = HistoryNationBonus['type']
+
+export interface HistoryNation {
+  id: HistoryNationId
+  name: string
+  description: string
+  bonuses: HistoryNationBonus[]
+}

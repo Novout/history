@@ -22,6 +22,7 @@ import { nextTick } from 'vue'
 import { useBattleStore } from './battle'
 import { useBattle } from '../use/battle'
 import { useDiplomacy } from '../use/diplomacy'
+import { useNation } from '../use/nation'
 
 export const useApplicationStore = defineStore('application', {
   state: (): ApplicatonState => ({
@@ -147,20 +148,28 @@ export const useApplicationStore = defineStore('application', {
         useDiplomacy().onAnnex(player, this.terrain[target])
 
         player.resources.influence -= influenceValue
-        player.lastAnnexRound = useCycleState().round
+        const round = useCycleState().round
+        player.annexesThisRound =
+          player.lastAnnexRound === round ? (player.annexesThisRound ?? 1) + 1 : 1
+        player.lastAnnexRound = round
       }
 
       // Only the human closes their own info panel
       if (!player.isIA) this.absolute.terrainInfo = false
     },
-    /** Each player annexes at most one hex per round. */
+    /** Each player annexes one hex per round, more with a nation bonus. */
     canAnnexThisRound(player: HistoryPlayer) {
-      return player.lastAnnexRound !== useCycleState().round
+      if (player.lastAnnexRound !== useCycleState().round) return true
+
+      const limit = 1 + useNation().getBonus(player, 'annexPerRound')
+
+      return (player.annexesThisRound ?? 1) < limit
     },
     getAnnexCost(player: HistoryPlayer) {
-      return (
+      return Math.round(
         COST_DEFINE.COLONIZE_ANNEX *
-        (usePlayer().getTerritories(player).length + 1)
+          (usePlayer().getTerritories(player).length + 1) *
+          useNation().getBonus(player, 'annexCost')
       )
     },
     createCity(
@@ -363,7 +372,7 @@ export const useApplicationStore = defineStore('application', {
       if (!player) return
 
       const define = useDefines().getStructureDefine(type)
-      const { food, production } = usePlayer().getStructureCost(type)
+      const { food, production } = usePlayer().getStructureCost(type, player)
 
       const target = terrain.id
 

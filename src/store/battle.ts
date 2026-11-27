@@ -7,6 +7,7 @@ import { useBattle } from '../use/battle'
 import { usePlayer } from '../use/player'
 import { useUtils } from '../use/utils'
 import { useDiplomacy } from '../use/diplomacy'
+import { useNation } from '../use/nation'
 import { useApplicationStore } from './application'
 import { useCycleState } from './cycle'
 
@@ -43,15 +44,32 @@ export const useBattleStore = defineStore('battle', {
 
         const asWall = battles.asType(battle.round.defender, 'wall')
 
-        const attackerDmg = asWall
-          ? battles.damageInWall(
-              battle.round.attacker,
-              battle.defender.city!.structure.wall === 0
-            )
-          : battles.damageInUnits(battle.round.attacker)
-        const defenderDmg = asWall
-          ? battles.damageInUnitsWithWall(battle.round.defender)
-          : battles.damageInUnits(battle.round.defender)
+        // nation bonuses: damage dealt (attack) and damage taken (defense)
+        const nation = useNation()
+        const attackerPlayer = usePlayer().getPlayer(
+          getAttackerName(battle) ?? ''
+        )
+        const defenderPlayer = usePlayer().getPlayer(
+          getDefenderName(battle) ?? ''
+        )
+        const toDefender =
+          nation.getBonus(attackerPlayer || null, 'attack') *
+          nation.getBonus(defenderPlayer || null, 'defense')
+        const toAttacker =
+          nation.getBonus(defenderPlayer || null, 'attack') *
+          nation.getBonus(attackerPlayer || null, 'defense')
+
+        const attackerDmg =
+          (asWall
+            ? battles.damageInWall(
+                battle.round.attacker,
+                battle.defender.city!.structure.wall === 0
+              )
+            : battles.damageInUnits(battle.round.attacker)) * toDefender
+        const defenderDmg =
+          (asWall
+            ? battles.damageInUnitsWithWall(battle.round.defender)
+            : battles.damageInUnits(battle.round.defender)) * toAttacker
 
         if (asWall) {
           const result = battles.wallSet(

@@ -1,4 +1,5 @@
 import { HistoryResources } from './map'
+import { HistoryNationId } from './nation'
 
 export type Player = string
 
@@ -24,8 +25,11 @@ export interface HistoryPlayer {
   }
   /** What this player thinks of each other player, from -100 to 100 */
   opinions: Record<Player, number>
-  /** Round of the last annexed hex: one annex per round */
+  /** Round of the last annexed hex and how many were annexed in it */
   lastAnnexRound?: number
+  annexesThisRound?: number
+  /** Nation type, with its three bonuses (barbarians have none) */
+  nation?: HistoryNationId
   resources: HistoryResources
   militaryCapability: number
   cityLimit: number

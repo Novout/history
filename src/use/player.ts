@@ -10,6 +10,7 @@ import { useDefines } from './defines'
 import { HistoryUnitType } from '../types/units'
 import COST_DEFINE from '../defines/cost.json'
 import { HistoryContainer } from '../types/sprite'
+import { useNation } from './nation'
 
 export const usePlayer = () => {
   const APP = useApplicationStore()
@@ -180,7 +181,7 @@ export const usePlayer = () => {
     return value
   }
 
-  const getStructureCost = (type: HistoryTerrainStructure) => {
+  const getBaseStructureCost = (type: HistoryTerrainStructure) => {
     switch (type) {
       case 'farm':
         return {
@@ -203,6 +204,20 @@ export const usePlayer = () => {
           production:
             COST_DEFINE.CONSTRUCTION_ACADEMIC_CENTER_UPGRADE_PRODUCTION[0],
         }
+    }
+  }
+
+  /** Building cost, with the `player`'s nation discount when given. */
+  const getStructureCost = (
+    type: HistoryTerrainStructure,
+    player?: HistoryPlayer | null
+  ) => {
+    const cost = getBaseStructureCost(type)
+    const factor = useNation().getBonus(player, 'structureCost')
+
+    return {
+      food: Math.round(cost.food * factor),
+      production: Math.round(cost.production * factor),
     }
   }
 
