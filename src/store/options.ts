@@ -6,7 +6,7 @@ import { useUtils } from '../use/utils'
 export const useOptionsState = defineStore('options', {
   state: (): OptionsState => ({
     map: {
-      size: 'small',
+      size: 'medium',
       type: 'pangea',
       radius: 100,
     },
