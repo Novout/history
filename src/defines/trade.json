@@ -1,0 +1,4 @@
+{
+  "origin": { "food": 2, "production": 2 },
+  "destination": { "food": 1, "production": 1 }
+}

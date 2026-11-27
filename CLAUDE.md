@@ -107,6 +107,13 @@ Shared TypeScript types (`map`, `player`, `units`, `battle`, `stores`, `actions`
 - `useNation().applyNation(player, id)` sets `player.nation` and applies the stat bonuses at creation: `multiplier` (resource multipliers), `influenceBase`, `militaryCapability`, `cityLimit`.
 - The other bonuses are read with `useNation().getBonus(player, type)` where the rule runs: `annexPerRound` (`APP.canAnnexThisRound`), `annexCost` (`APP.getAnnexCost`), `structureCost` (`usePlayer().getStructureCost(type, player)`, also used by the panel and the IA), `attack` and `defense` (damage in `BATTLE.runBattles`). Factors for `annexCost`/`structureCost`/`attack`/`defense` multiply (1 without a bonus); the rest add up (0).
 
+## Trade routes
+`src/use/trade.ts`, routes in `APP.tradeRoutes` (`HistoryTradeRoute`: origin and destination city ids and owners), bonuses in `src/defines/trade.json`.
+- A city opens a route to a city of another player it knows and is not at war with (no barbarians). **Each city takes part in one route at most**, as origin or destination.
+- Each round the origin's owner gets `origin` food/production and the destination's owner `destination` (added in `usePlayer().getFood/getProduction` via `getTradeBonus`). Trade partners also get `OPINION_PER_ROUND.TRADE`.
+- War between the owners cancels their routes (`diplomacy.declareWar` → `cancelRoutesBetween`); `validateRoutes()` (each round in `next()`) drops routes whose cities fell or changed hands, and `getTradeBonus` ignores them right away.
+- The human opens or cancels routes in the city panel (`GameTerrainInfoTrade.vue`); IAs open them in `runTurn` (`openTradeRoutes`: allies first, then by opinion, never with negative opinion). Routes with both cities visible are drawn as gold lines on a `type: 'routes'` layer above the hexes.
+
 ## Diplomacy
 `src/use/diplomacy.ts`. Every player has `opinions` (-100 to 100) of the others; the relation is `neutral`, `ally` (`players.allies`) or `enemy` (`players.enemies`). Barbarians are always enemies and have no opinions. Limits and amounts are the `OPINION` and `OPINION_PER_ROUND` constants.
 - **Events:** attacking a squad or land declares war (`APP.declareWar` → `diplomacy.declareWar`): both become enemies, an alliance between them ends, the defender and its allies think worse of the attacker. Annexing next to someone (`onAnnex`) and taking their land (`onLandTaken`) also cost opinion.

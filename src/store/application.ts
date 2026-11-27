@@ -32,6 +32,7 @@ export const useApplicationStore = defineStore('application', {
     terrain: [],
     player: null,
     IA: [],
+    tradeRoutes: [],
     barbarians: [],
     actives: {
       terrain: -1,

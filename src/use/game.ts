@@ -15,6 +15,7 @@ import { useNProgress } from '@vueuse/integrations/useNProgress'
 import { useSquads } from './squads'
 import { useDiplomacy } from './diplomacy'
 import { useNation } from './nation'
+import { useTrade } from './trade'
 
 export const useGame = () => {
   const APP = useApplicationStore()
@@ -154,6 +155,7 @@ export const useGame = () => {
     BATTLE.runBattles()
 
     useDiplomacy().runRound()
+    useTrade().validateRoutes()
 
     APP.IA.forEach((p) => {
       ia.runTurn(p)
@@ -207,6 +209,14 @@ export const useGame = () => {
 
     watch(
       computed(() => CYCLE.round),
+      () => {
+        map.load()
+      }
+    )
+
+    // redraw the trade route lines when a route opens or closes
+    watch(
+      () => APP.tradeRoutes.length,
       () => {
         map.load()
       }

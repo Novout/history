@@ -17,6 +17,7 @@ import { useListeners } from './listeners'
 import { useFactory } from './factory'
 import { usePlayer } from './player'
 import { HistoryPlayer } from '../types/player'
+import { useTrade } from './trade'
 
 export const useMap = () => {
   const APP = useApplicationStore()
@@ -278,6 +279,49 @@ export const useMap = () => {
 
     APP.viewport?.addChild(terrain)
     APP.terrainContainer = terrain
+
+    // trade route lines sit above the hexes
+    const routes = markRaw(new Container()) as HistoryContainer
+    routes.type = 'routes'
+    routes.eventMode = 'none'
+    APP.viewport?.addChild(routes)
+  }
+
+  const getRoutesLayer = () =>
+    APP.viewport?.children.find(
+      (c) => (c as HistoryContainer).type === 'routes'
+    ) as HistoryContainer | undefined
+
+  /** Gold lines for the trade routes whose two cities the human can see. */
+  const drawTradeRoutes = (visibility: HistoryVisibility[]) => {
+    const layer = getRoutesLayer()
+
+    if (!layer) return
+
+    layer.removeChildren().forEach((c) => c.destroy())
+
+    useTrade()
+      .getRoutes()
+      .filter(
+        (r) =>
+          visibility[r.from] === 'visible' && visibility[r.to] === 'visible'
+      )
+      .forEach((route) => {
+        const from = APP.terrainContainer?.children[route.from]
+        const to = APP.terrainContainer?.children[route.to]
+
+        if (!from || !to) return
+
+        layer.addChild(
+          new Graphics()
+            .moveTo(from.x, from.y)
+            .lineTo(to.x, to.y)
+            .stroke({ width: 2, color: 0xe0b14a, alpha: 0.8 })
+            .circle(from.x, from.y, 6)
+            .circle(to.x, to.y, 6)
+            .fill({ color: 0xe0b14a })
+        )
+      })
   }
 
   /**
@@ -356,6 +400,8 @@ export const useMap = () => {
 
       target.addChild(hex)
     })
+
+    drawTradeRoutes(visibility)
   }
 
   return {

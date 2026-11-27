@@ -13,6 +13,7 @@ import DEFAULT_PERSONALITY from '../defines/factors/default.json'
 import { useDefines } from './defines'
 import { OPINION, useDiplomacy } from './diplomacy'
 import { usePlayer } from './player'
+import { useTrade } from './trade'
 import { useUtils } from './utils'
 
 type SquadUnitType = 'spearman' | 'archer' | 'catapult' | 'dragon'
@@ -620,6 +621,33 @@ export const useIA = () => {
     }
   }
 
+  // ------------------------------------------------------------- trade
+
+  /**
+   * Every city without a route opens one to the best partner: allies first,
+   * then the player it likes most, never one it dislikes.
+   */
+  const openTradeRoutes = (p: HistoryPlayer) => {
+    const trade = useTrade()
+    const diplomacy = useDiplomacy()
+
+    player
+      .getCityTerritories(p)
+      .filter((city) => !trade.getCityRoute(city.id))
+      .forEach((city) => {
+        const score = (t: HistoryTerrain) =>
+          (p.players.allies.includes(t.owner as string) ? 1000 : 0) +
+          diplomacy.getOpinion(p, t.owner as string)
+
+        const [best] = trade
+          .getPartnerCities(p)
+          .filter((t) => score(t) >= 0)
+          .sort((a, b) => score(b) - score(a))
+
+        if (best) trade.createRoute(p, city, best)
+      })
+  }
+
   // -------------------------------------------------------------- turn
 
   const runTurn = (p: HistoryPlayer) => {
@@ -641,11 +669,13 @@ export const useIA = () => {
     buildStructures(p, personality)
     upgradeTownHall(p, personality)
     upgradeAcademy(p, personality)
+    openTradeRoutes(p)
     moveSquads(p, personality)
   }
 
   return {
     runTurn,
+    openTradeRoutes,
     getPersonality,
     findPath,
     getSquadStrength,

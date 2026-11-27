@@ -5,6 +5,7 @@ import { HistoryTerrain } from '../types/map'
 import { HistoryPlayer, HistoryRelation } from '../types/player'
 import { usePlayer } from './player'
 import { useUtils } from './utils'
+import { useTrade } from './trade'
 
 /** Opinion limits and one-off changes. Opinions go from -100 to 100. */
 export const OPINION = {
@@ -40,6 +41,7 @@ export const OPINION_PER_ROUND = {
   AT_WAR_IDLE: 2,
   ALLIES: 1,
   COMMON_ENEMY: 2,
+  TRADE: 1,
 }
 
 export interface HistoryOpinionModifier {
@@ -150,6 +152,12 @@ export const useDiplomacy = () => {
         value: OPINION_PER_ROUND.COMMON_ENEMY,
       })
 
+    if (useTrade().getRoutesBetween(p, o).length > 0)
+      modifiers.push({
+        label: 'Rota comercial',
+        value: OPINION_PER_ROUND.TRADE,
+      })
+
     return modifiers
   }
 
@@ -182,6 +190,9 @@ export const useDiplomacy = () => {
     attacker.players.enemies.unshift(defender.name)
     if (!defender.players.enemies.includes(attacker.name))
       defender.players.enemies.unshift(attacker.name)
+
+    // war ends their trade
+    useTrade().cancelRoutesBetween(attacker, defender)
 
     changeOpinion(attacker, defender.name, OPINION.ATTACKER)
     changeOpinion(defender, attacker.name, OPINION.ATTACKED)

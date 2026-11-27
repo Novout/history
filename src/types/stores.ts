@@ -4,6 +4,7 @@ import { HistoryMapCreateOptions, HistoryTerrain } from './map'
 import { HistoryPlayer } from './player'
 import { HistoryGameOptions } from './game'
 import { HistoryBattle } from './battle'
+import { HistoryTradeRoute } from './trade'
 
 export interface ApplicatonState {
   context: Application | null
@@ -13,6 +14,7 @@ export interface ApplicatonState {
   player: HistoryPlayer | null
   IA: HistoryPlayer[]
   barbarians: HistoryPlayer[]
+  tradeRoutes: HistoryTradeRoute[]
   actives: {
     terrain: number
     terrainClicked: boolean

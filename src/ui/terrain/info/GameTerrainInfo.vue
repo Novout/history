@@ -54,6 +54,7 @@
               {{ terrain.city.structure.militaryAcademy * 5 }}
             </p>
           </div>
+          <GameTerrainInfoTrade :terrain="terrain" />
           <div class="flex flex-col gap-2 w-full">
             <H2>Ações</H2>
             <GameTerrainInfoActionContainer

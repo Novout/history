@@ -11,6 +11,7 @@ import { HistoryUnitType } from '../types/units'
 import COST_DEFINE from '../defines/cost.json'
 import { HistoryContainer } from '../types/sprite'
 import { useNation } from './nation'
+import { useTrade } from './trade'
 
 export const usePlayer = () => {
   const APP = useApplicationStore()
@@ -120,7 +121,7 @@ export const usePlayer = () => {
 
     const sub = getUnitsMaintenance(player, 'food')
 
-    return add - sub
+    return add + useTrade().getTradeBonus(player).food - sub
   }
 
   const getProduction = (player: HistoryPlayer | null) => {
@@ -141,7 +142,7 @@ export const usePlayer = () => {
 
     const sub = getUnitsMaintenance(player, 'production')
 
-    return add - sub
+    return add + useTrade().getTradeBonus(player).production - sub
   }
 
   const getInfluence = (player: HistoryPlayer | null) => {
