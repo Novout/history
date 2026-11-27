@@ -307,6 +307,15 @@ export const useMap = () => {
     })
   }
 
+  /** Moves the camera so `terrain` is in the middle of the screen. */
+  const focusOn = (terrain: HistoryTerrain) => {
+    const hex = APP.terrainContainer?.children[terrain.id]
+
+    if (!hex || !APP.viewport) return
+
+    APP.viewport.moveCenter(hex.x, hex.y)
+  }
+
   const load = () => {
     const visibility = getVisibility()
 
@@ -356,6 +365,7 @@ export const useMap = () => {
     create,
     isVisible,
     getVisibility,
+    focusOn,
     load,
   }
 }

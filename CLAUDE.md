@@ -50,7 +50,7 @@ All game state lives in Pinia stores ("only Vue Pinia statement values").
 ### Game logic (`src/use/`)
 Composables named `useX()` that hold logic:
 - `game.ts` — `start()` and `next()` (round cycle) plus watchers that redraw the map when terrain or round changes.
-- `map.ts` — hex map generation and Pixi drawing (graphic hex → territory owner hex → fog hex). `getVisibility()` gives each hex `visible` (own and known players' land, hexes next to own land or squads), `fog` (the ring right around the visible ones, black at 0.8 alpha) or `black` (the rest, opaque); `load()` redraws it. Both fog levels are a child with `type: 'fog'`, so fogged hexes ignore clicks and sprites.
+- `map.ts` — hex map generation and Pixi drawing (graphic hex → territory owner hex → fog hex). `getVisibility()` gives each hex `visible` (own and known players' land, hexes next to own land or squads), `fog` (the ring right around the visible ones, black at 0.8 alpha) or `black` (the rest, opaque); `load()` redraws it. Both fog levels are a child with `type: 'fog'`, so fogged hexes ignore clicks and sprites. `focusOn(terrain)` centres the camera on a hex; `game.start()` uses it on the human's capital.
 - `player.ts` — per-player calculations (resources, territories, best-case choices).
 - `ia.ts` — AI for computer players (`runTurn`), see "AI" below.
 - `events.ts` — known players, defeated players, winner detection.

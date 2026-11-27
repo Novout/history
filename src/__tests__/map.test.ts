@@ -102,3 +102,23 @@ describe('load', () => {
     expect(APP().setSquadSprite).toHaveBeenCalledWith(at(2, 1))
   })
 })
+
+describe('camera', () => {
+  it('centres the viewport on a hex', () => {
+    const moveCenter = vi.fn()
+    APP().viewport = { moveCenter } as any
+    const hex = APP().terrainContainer!.children[at(2, 2).id]
+    hex.x = 300
+    hex.y = 450
+
+    useMap().focusOn(at(2, 2))
+
+    expect(moveCenter).toHaveBeenCalledWith(300, 450)
+  })
+
+  it('does nothing before the viewport exists', () => {
+    APP().viewport = null
+
+    expect(() => useMap().focusOn(at(2, 2))).not.toThrow()
+  })
+})

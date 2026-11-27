@@ -133,6 +133,10 @@ export const useGame = () => {
 
     map.load()
 
+    // start with the camera on the human's capital
+    const [capital] = player.getCityTerritories(APP.player)
+    if (capital) map.focusOn(capital)
+
     watchers()
   }
 
