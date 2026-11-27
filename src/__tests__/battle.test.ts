@@ -82,7 +82,7 @@ describe('useBattle', () => {
       const terrain = makeTerrain({ units: makeUnits('D', { spearman: 1 }) })
 
       expect(useBattle().getUnitsCounter(terrain, 'defender')[0][0]).toBe(
-        'spearman',
+        'spearman'
       )
     })
   })
@@ -95,18 +95,18 @@ describe('useBattle', () => {
         getLineSequence([
           ['archer', 'back_line', 1],
           ['spearman', 'front_line', 1],
-        ]),
+        ])
       ).toBe('front_line')
       expect(getLineSequence([['archer', 'back_line', 1]])).toBe('back_line')
       expect(getLineSequence([['catapult', 'destruction_line', 1]])).toBe(
-        'destruction_line',
+        'destruction_line'
       )
       expect(getLineSequence([])).toBe(false)
     })
 
     it('returns the extra line when only dragons are left', () => {
       expect(useBattle().getLineSequence([['dragon', 'extra', 1]])).toBe(
-        'extra',
+        'extra'
       )
     })
   })
@@ -134,7 +134,7 @@ describe('useBattle', () => {
 
     it('limits damage to three stacks of each unit', () => {
       expect(useBattle().damageInUnits([['spearman', 'front_line', 100]])).toBe(
-        5 * 30,
+        5 * 30
       )
     })
   })
@@ -183,7 +183,7 @@ describe('useBattle', () => {
       useBattle().getCounterUnitsInContext([
         ['spearman', 'front_line', 5],
         ['archer', 'back_line', 3],
-      ]),
+      ])
     ).toBe(8)
     expect(useBattle().getCounterUnitsInContext([])).toBe(0)
   })

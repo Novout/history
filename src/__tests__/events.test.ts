@@ -91,7 +91,7 @@ describe('useEvents', () => {
       expect(IA_LAND.units).toBeUndefined()
       expect(useApplicationStore().resetTerrain).toHaveBeenCalledWith(IA_LAND)
       expect(useToast().success).toHaveBeenCalledWith(
-        'Jogador IA 1 foi derrotado!',
+        'Jogador IA 1 foi derrotado!'
       )
       expect(load).toHaveBeenCalled()
     })
@@ -113,7 +113,7 @@ describe('useEvents', () => {
 
       const CYCLE = useCycleState()
       expect(useToast().success).toHaveBeenCalledWith(
-        'Jogador Player 1 venceu!',
+        'Jogador Player 1 venceu!'
       )
       expect(CYCLE.exists).toBe(false)
 

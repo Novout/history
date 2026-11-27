@@ -30,7 +30,7 @@ describe('useUnits', () => {
         dragon: 0,
         wall: 0,
         barrier: 0,
-      }),
+      })
     ).toEqual({ influence: 0, production: 0, food: 0, science: 0 })
   })
 })

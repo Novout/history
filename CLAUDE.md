@@ -52,16 +52,16 @@ Composables named `useX()` that hold logic:
 - `game.ts` — `start()` and `next()` (round cycle) plus watchers that redraw the map when terrain or round changes.
 - `map.ts` — hex map generation and Pixi drawing (graphic hex → territory owner hex → fog hex).
 - `player.ts` — per-player calculations (resources, territories, best-case choices).
-- `ia.ts` — AI: picks actions by weighted factors + heuristic best-case choice.
+- `ia.ts` — AI for computer players (`runTurn`), see "AI" below.
 - `events.ts` — known players, defeated players, winner detection.
 - `battle.ts`, `units.ts` — troop/battle mechanics.
 - `defines.ts` — loads JSON definitions; `factory.ts`, `name.ts`, `utils.ts`, `listeners.ts` — helpers and Pixi event handlers.
 
 ### Round cycle (`useGame().next()`)
-Events → battles → for each IA: run factors + collect resources → player collects resources → `round++` → reset per-round terrain flags.
+Events → battles → for each IA: `ia.runTurn` + collect resources → player collects resources → `round++` → reset per-round terrain flags.
 
 ### Data definitions (`src/defines/`)
-Game balance is data-driven via JSON: terrain types and map generation (`terrain/`), buildings (`buildings/`), units with line/stack/attack/HP/cost/maintenance (`units/`), AI factor weights (`factors/`), random names (`random/`) and costs (`cost.json`). Add new content here and wire it in `src/use/defines.ts`.
+Game balance is data-driven via JSON: terrain types and map generation (`terrain/`), buildings (`buildings/`), units with line/stack/attack/HP/cost/maintenance (`units/`), AI personality (`factors/`, typed by `HistoryIAPersonality` in `src/types/ia.ts`), random names (`random/`) and costs (`cost.json`). Add new content here and wire it in `src/use/defines.ts`.
 
 ### Types (`src/types/`)
 Shared TypeScript types (`map`, `player`, `units`, `battle`, `stores`, `actions`, `sprite`, `game`, `utils`).
@@ -87,6 +87,18 @@ Shared TypeScript types (`map`, `player`, `units`, `battle`, `stores`, `actions`
 ## Tests
 - Tests live in `src/__tests__/*.test.ts`. `setup.ts` gives every test a fresh Pinia and mocks `vue-toastification`.
 - Use the builders in `src/__tests__/helpers.ts` (`makeGrid`, `makeTerrain`, `makePlayer`, `makeCity`, `makeUnits`). `makeGrid(width, height)` lays out ids in row order, like `map.create()`.
-- Pixi scene code (`map.load`, sprite actions such as `APP.resetTerrain`) is mocked or spied in logic tests.
+- Pixi scene code (`map.load`, sprite actions such as `APP.resetTerrain`) is mocked or spied in logic tests. `useTestScene(terrain)` loads terrain into the store with an empty Pixi scene and stubs the sprite actions, so store actions like `createCity` or `attack` can run.
 - Terrain read back from the store is a reactive proxy: compare by `id` or with `toEqual`, not with `toBe`/`toContain`.
 - `it.fails` marks a known bug: remove it once the bug is fixed.
+
+## AI
+`useIA().runTurn(player)` plays one living, non-barbarian IA player per round, in this order:
+1. **Upkeep:** dismiss units (highest upkeep first) if food or production would go negative this round.
+2. **War:** after `graceTurns`, declare war on the weakest neighbour when its own army is `warRatio` times stronger. One war at a time; barbarians are always hostile.
+3. **Expansion:** annex up to `maxAnnexPerTurn` best adjacent territories with influence.
+4. **Defense:** build walls up to `wallLevelWhenThreatened` in cities with hostile squads next to them.
+5. **Recruitment:** keep a squad in every city, filling the military capacity (2 spearmen : 1 archer, catapults when there is room) without dropping below the reserves (unless threatened) or making income per round negative.
+6. **Development:** found cities (not next to another city), farms on plains, lumber camps on forests, town hall upgrades, academy upgrades when the army is near capacity.
+7. **Squads:** attack a neighbouring target if `attackRatio` times stronger (cities first), hold a threatened city, otherwise march one step (BFS) toward the closest target once at least `minSquadToMove` weight.
+
+AI actions go through the same store actions as the human (`annex`, `createCity`, `recruitUnits`, `moveSquad`, `attack`...). `APP.declareWar` asks the human with `confirm()` but lets the IA decide; the battle window only opens for the human's own attacks.

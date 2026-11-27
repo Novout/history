@@ -137,7 +137,7 @@ export const useGame = () => {
     BATTLE.runBattles()
 
     APP.IA.forEach((p) => {
-      ia.runFactors(p)
+      ia.runTurn(p)
 
       runActions(p)
     })

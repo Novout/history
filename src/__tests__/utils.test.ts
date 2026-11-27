@@ -27,7 +27,7 @@ describe('useUtils', () => {
           [2, 3],
           [1, 3],
           [1, 2],
-        ]),
+        ])
       )
       expect(neighbours).toHaveLength(6)
     })
@@ -46,7 +46,7 @@ describe('useUtils', () => {
           [3, 3],
           [2, 2],
           [2, 1],
-        ]),
+        ])
       )
       expect(neighbours).toHaveLength(6)
     })
@@ -104,7 +104,7 @@ describe('useUtils', () => {
       ]
 
       const ids = new Set(
-        Array.from({ length: 30 }, () => useUtils().getRandomTerrainID()),
+        Array.from({ length: 30 }, () => useUtils().getRandomTerrainID())
       )
 
       expect([...ids]).toEqual([2])

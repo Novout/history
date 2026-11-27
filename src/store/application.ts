@@ -125,9 +125,7 @@ export const useApplicationStore = defineStore('application', {
       )
         return
 
-      const influenceValue =
-        COST_DEFINE.COLONIZE_ANNEX *
-        (usePlayer().getTerritories(this.player).length + 1)
+      const influenceValue = this.getAnnexCost(player)
 
       if (
         player.resources.influence >= influenceValue &&
@@ -138,7 +136,14 @@ export const useApplicationStore = defineStore('application', {
         player.resources.influence -= influenceValue
       }
 
-      this.absolute.terrainInfo = false
+      // Only the human closes their own info panel
+      if (!player.isIA) this.absolute.terrainInfo = false
+    },
+    getAnnexCost(player: HistoryPlayer) {
+      return (
+        COST_DEFINE.COLONIZE_ANNEX *
+        (usePlayer().getTerritories(player).length + 1)
+      )
     },
     createCity(
       player: HistoryPlayer | null,
@@ -280,10 +285,10 @@ export const useApplicationStore = defineStore('application', {
         player.resources.production -= production
       }
     },
-    upgradeWall(player: HistoryPlayer | null) {
+    upgradeWall(player: HistoryPlayer | null, terrain?: HistoryTerrain) {
       if (!player) return
 
-      const target = this.actives.terrain
+      const target = terrain ? terrain.id : this.actives.terrain
       const city = this.terrain[target].city
 
       if (!city) return
@@ -302,10 +307,13 @@ export const useApplicationStore = defineStore('application', {
         player.resources.production -= production
       }
     },
-    upgradeMilitarAcademy(player: HistoryPlayer | null) {
+    upgradeMilitarAcademy(
+      player: HistoryPlayer | null,
+      terrain?: HistoryTerrain
+    ) {
       if (!player) return
 
-      const target = this.actives.terrain
+      const target = terrain ? terrain.id : this.actives.terrain
       const city = this.terrain[target].city
 
       if (!city) return
@@ -454,17 +462,16 @@ export const useApplicationStore = defineStore('application', {
         from.units.owner as string
       ) as HistoryPlayer
 
+      if (!attacker) return
+
       if (!to.units && to.owner) {
-        if (
-          !attacker.players.enemies.includes(to.owner) &&
-          !usePlayer().isBarbarian(to.owner)
-        ) {
-          if (confirm(`Deseja declarar guerra contra o jogador ${to.owner}?`)) {
-            attacker.players.enemies.unshift(to.owner as string)
-          } else {
-            return
-          }
-        }
+        if (attacker.players.allies.includes(to.owner)) return
+
+        const owner = usePlayer().getPlayer(to.owner)
+
+        if (owner && !this.declareWar(attacker, owner)) return
+
+        const lostCity = to.city?.name
 
         this.moveSquad(from, to)
 
@@ -472,6 +479,13 @@ export const useApplicationStore = defineStore('application', {
         if (to.structure) to.structure = undefined
 
         this.setTerrainOwner(attacker, this.terrain[to.id].id, false)
+
+        if (owner && owner === this.player)
+          useToast().error(
+            lostCity
+              ? `${attacker.name} destruiu a cidade ${lostCity}!`
+              : `${attacker.name} tomou um território seu!`
+          )
 
         return
       }
@@ -484,8 +498,6 @@ export const useApplicationStore = defineStore('application', {
 
       const squad = from.units as HistoryTerrainUnits
 
-      if (!attacker) return
-
       if (attacker.players.allies.includes(defender.name)) {
         if (!attacker.isIA)
           useToast().error('Não é permitido atacar um aliado!')
@@ -495,19 +507,7 @@ export const useApplicationStore = defineStore('application', {
 
       if (!to.isAccessible) return
 
-      if (
-        !attacker.players.enemies.includes(defender.name) &&
-        !defender.isBarbarian
-      ) {
-        if (
-          confirm(`Deseja declarar guerra contra o jogador ${defender.name}?`)
-        ) {
-          attacker.players.enemies.unshift(defender.name)
-          defender.players.enemies.unshift(attacker.name)
-        } else {
-          return
-        }
-      }
+      if (!this.declareWar(attacker, defender)) return
 
       squad.wasMoved = true
       squad.inCombat = true
@@ -528,6 +528,17 @@ export const useApplicationStore = defineStore('application', {
         },
       })
 
+      if (defender === this.player) {
+        useToast().warning(
+          `${attacker.name} atacou sua tropa no território ${to.id}!`
+        )
+
+        return
+      }
+
+      // Only the human attacker gets the battle window
+      if (attacker.isIA) return
+
       await nextTick
 
       this.absolute.terrainInfo = false
@@ -535,6 +546,29 @@ export const useApplicationStore = defineStore('application', {
       this.absolute.battleWindow = true
 
       useToast().info(`Guerra declarada contra ${defender.name}!`)
+    },
+    /**
+     * Puts two players at war. The human player confirms it; the IA decides on
+     * its own. Barbarians are always at war. Returns false if war was refused.
+     */
+    declareWar(attacker: HistoryPlayer, defender: HistoryPlayer): boolean {
+      if (defender.isBarbarian || attacker.isBarbarian) return true
+      if (attacker.players.enemies.includes(defender.name)) return true
+
+      if (
+        !attacker.isIA &&
+        !confirm(`Deseja declarar guerra contra o jogador ${defender.name}?`)
+      )
+        return false
+
+      attacker.players.enemies.unshift(defender.name)
+      if (!defender.players.enemies.includes(attacker.name))
+        defender.players.enemies.unshift(attacker.name)
+
+      if (defender === this.player)
+        useToast().error(`${attacker.name} declarou guerra contra você!`)
+
+      return true
     },
     setSquadSprite(tr: HistoryTerrain, player?: HistoryPlayer) {
       if (!tr.units) return

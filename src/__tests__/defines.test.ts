@@ -33,7 +33,7 @@ describe('useDefines', () => {
     const defines = useDefines()
 
     expect(
-      TERRAIN_TYPES.filter((t) => defines.getTerrainDefine(t).isColonizable),
+      TERRAIN_TYPES.filter((t) => defines.getTerrainDefine(t).isColonizable)
     ).toEqual(['forest', 'plain'])
   })
 
@@ -54,7 +54,7 @@ describe('useDefines', () => {
     ;(['forest', 'plain', 'snow', 'tundra'] as const).forEach((type) => {
       expect(defines.getTerrainDefine(type)).toHaveProperty(
         'texture',
-        `/textures/${type}.jpg`,
+        `/textures/${type}.jpg`
       )
     })
     expect(defines.getTerrainDefine('water')).not.toHaveProperty('texture')
@@ -66,9 +66,9 @@ describe('useDefines', () => {
     expect(defines.getStructureDefine('farm').resources.food[0]).toBe(2)
     expect(defines.getStructureDefine('lumber').resources.production[0]).toBe(2)
     expect(
-      defines.getStructureDefine('academic_center').multipliers,
+      defines.getStructureDefine('academic_center').multipliers
     ).toBeDefined()
-    expect(Object.keys(defines.getIAType('default'))).toContain('ANNEX')
+    expect(defines.getIAType('default')).toHaveProperty('attackRatio')
   })
 
   it('creates an empty army with full HP', () => {

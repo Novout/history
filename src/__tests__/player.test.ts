@@ -99,7 +99,7 @@ describe('usePlayer', () => {
           at(3, 3),
         ]
           .map((t) => t.id)
-          .sort((a, b) => a - b),
+          .sort((a, b) => a - b)
       )
     })
 
@@ -218,10 +218,10 @@ describe('usePlayer', () => {
       const player = usePlayer()
 
       expect(
-        player.getUnitsMaintenanceInBaseResources(order, 'food'),
+        player.getUnitsMaintenanceInBaseResources(order, 'food')
       ).toBeCloseTo(10 * 0.3 + 0.7)
       expect(player.getUnitsCostInBaseResources(order, 'production')).toBe(
-        10 * 3 + 10,
+        10 * 3 + 10
       )
       expect(player.getUnitsCountInRecord(order)).toBe(11)
       expect(player.getUnitsCountInRecord()).toBe(0)

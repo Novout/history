@@ -1,114 +1,652 @@
 import { useApplicationStore } from '../store/application'
-import { HistoryActionsItem } from '../types/actions'
-import { HistoryTerrain } from '../types/map'
+import { useCycleState } from '../store/cycle'
+import { HistoryTerrain, HistoryTerrainUnits } from '../types/map'
 import { HistoryPlayer, HistoryPlayerIA } from '../types/player'
+import { HistoryIAPersonality, HistoryIARecruitOrder } from '../types/ia'
+import COST_DEFINE from '../defines/cost.json'
+import DEFAULT_PERSONALITY from '../defines/factors/default.json'
 import { useDefines } from './defines'
 import { usePlayer } from './player'
 import { useUtils } from './utils'
 
+type SquadUnitType = 'spearman' | 'archer' | 'catapult' | 'dragon'
+
+const SQUAD_UNIT_TYPES: SquadUnitType[] = [
+  'spearman',
+  'archer',
+  'catapult',
+  'dragon',
+]
+
+// Two spearmen in front for each archer, a catapult when there is room.
+const RECRUIT_PATTERN: SquadUnitType[] = [
+  'spearman',
+  'archer',
+  'spearman',
+  'catapult',
+]
+
+/**
+ * IA for the computer players. Each round `runTurn` plays one IA player in
+ * phases: keep the economy afloat, decide on war, expand, recruit, build and
+ * finally move or attack with its squads.
+ */
 export const useIA = () => {
   const APP = useApplicationStore()
+  const CYCLE = useCycleState()
 
   const utils = useUtils()
   const player = usePlayer()
   const defines = useDefines()
 
-  const getFactor = (arr: HistoryActionsItem[]): HistoryActionsItem => {
-    return arr.reduce(
-      (t, val) => {
-        if (t[1] === val[1]) return utils.getRandomInArray([t, val])
+  const getPersonality = (p: HistoryPlayer): HistoryIAPersonality => ({
+    ...DEFAULT_PERSONALITY,
+    ...(defines.getIAType(p.isIA as HistoryPlayerIA) || {}),
+  })
 
-        const max = Math.max(t[1], val[1])
+  // ---------------------------------------------------------------- map
 
-        return max === val[1] ? val : t
-      },
-      ['_', -Infinity]
+  const getNeighbours = (terrain: HistoryTerrain) =>
+    APP.terrain.filter((t) => utils.isAdjacentHex(terrain, t))
+
+  /**
+   * Breadth-first search from `from` to the closest terrain where `isGoal` is
+   * true, walking only on terrain where `canEnter` is true (the goal itself
+   * does not need to be enterable). Returns the goal and the first step.
+   */
+  const findPath = (
+    from: HistoryTerrain,
+    isGoal: (t: HistoryTerrain) => boolean,
+    canEnter: (t: HistoryTerrain) => boolean
+  ): {
+    goal: HistoryTerrain
+    next: HistoryTerrain
+    distance: number
+  } | null => {
+    const parent = new Map<number, number>()
+    const visited = new Set([from.id])
+
+    let queue = [from]
+    let distance = 0
+
+    while (queue.length > 0) {
+      distance++
+      const nextQueue: HistoryTerrain[] = []
+
+      for (const terrain of queue) {
+        for (const neighbour of getNeighbours(terrain)) {
+          if (visited.has(neighbour.id)) continue
+
+          visited.add(neighbour.id)
+          parent.set(neighbour.id, terrain.id)
+
+          if (isGoal(neighbour)) {
+            let step = neighbour.id
+            while (parent.get(step) !== from.id) step = parent.get(step)!
+
+            return { goal: neighbour, next: APP.terrain[step], distance }
+          }
+
+          if (canEnter(neighbour)) nextQueue.push(neighbour)
+        }
+      }
+
+      queue = nextQueue
+    }
+
+    return null
+  }
+
+  const getTerrainValue = (terrain: HistoryTerrain) =>
+    terrain.resources.food +
+    terrain.resources.production +
+    terrain.resources.science +
+    terrain.resources.influence +
+    (terrain.isColonizable ? 1 : 0)
+
+  const byBestValue = (a: HistoryTerrain, b: HistoryTerrain) =>
+    getTerrainValue(b) - getTerrainValue(a)
+
+  // ----------------------------------------------------------- strength
+
+  const getSquadStrength = (units?: HistoryTerrainUnits) => {
+    if (!units) return 0
+
+    return SQUAD_UNIT_TYPES.reduce((sum, type) => {
+      const unit = units[type]
+
+      return sum + unit.count * (unit.attack + unit.HP / 4)
+    }, 0)
+  }
+
+  /** Squad strength plus the wall or barrier of a city. */
+  const getDefenseStrength = (terrain: HistoryTerrain) => {
+    const squad = getSquadStrength(terrain.units)
+
+    if (!terrain.city) return squad
+
+    const level = terrain.city.structure.wall
+    const define =
+      level > 0 ? defines.getWallDefine() : defines.getBarrierDefine()
+
+    // a city line-up starts with 3 wall pieces
+    return squad + (define.HP[level] * 3) / 4
+  }
+
+  const getArmyStrength = (p: HistoryPlayer) =>
+    APP.terrain.reduce(
+      (sum, t) =>
+        sum + (t.units?.owner === p.name ? getSquadStrength(t.units) : 0),
+      0
+    )
+
+  // ---------------------------------------------------------- relations
+
+  const isHostile = (p: HistoryPlayer, name?: string) =>
+    !!name &&
+    name !== p.name &&
+    !p.players.allies.includes(name) &&
+    (player.isBarbarian(name) || p.players.enemies.includes(name))
+
+  /** Terrain the squad can fight for: a hostile squad or hostile land with no squad. */
+  const isTarget = (p: HistoryPlayer, terrain: HistoryTerrain) =>
+    terrain.isAccessible &&
+    (terrain.units
+      ? isHostile(p, terrain.units.owner)
+      : isHostile(p, terrain.owner))
+
+  const canWalk = (p: HistoryPlayer, terrain: HistoryTerrain) =>
+    terrain.isAccessible &&
+    !terrain.units &&
+    (!terrain.owner || terrain.owner === p.name)
+
+  /** Living players whose land or squads touch this player's land or squads. */
+  const getNeighbourPlayers = (p: HistoryPlayer): HistoryPlayer[] => {
+    const mine = APP.terrain.filter(
+      (t) => t.owner === p.name || t.units?.owner === p.name
+    )
+    const names = new Set<string>()
+
+    mine.forEach((t) =>
+      getNeighbours(t).forEach((n) => {
+        if (n.owner && n.owner !== p.name) names.add(n.owner)
+        if (n.units?.owner && n.units.owner !== p.name) names.add(n.units.owner)
+      })
+    )
+
+    return [...names]
+      .map((name) => player.getPlayer(name))
+      .filter((o): o is HistoryPlayer => !!o && o.isAlive)
+  }
+
+  const meetNeighbours = (p: HistoryPlayer) => {
+    getNeighbourPlayers(p).forEach((o) => {
+      if (!p.players.known.includes(o.name)) p.players.known.push(o.name)
+    })
+  }
+
+  /**
+   * Fights one war at a time: after the grace period, declares war on the
+   * weakest neighbour if its own army is `warRatio` times stronger.
+   */
+  const declareWars = (p: HistoryPlayer, personality: HistoryIAPersonality) => {
+    if (CYCLE.round < personality.graceTurns) return
+
+    const atWar = p.players.enemies.some((name) => {
+      const enemy = player.getPlayer(name)
+
+      return enemy && enemy.isAlive
+    })
+
+    if (atWar) return
+
+    const power = getArmyStrength(p)
+
+    if (power === 0) return
+
+    const [target] = getNeighbourPlayers(p)
+      .filter((o) => !o.isBarbarian && !p.players.allies.includes(o.name))
+      .sort((a, b) => getArmyStrength(a) - getArmyStrength(b))
+
+    if (target && power >= getArmyStrength(target) * personality.warRatio)
+      APP.declareWar(p, target)
+  }
+
+  const isThreatened = (p: HistoryPlayer, terrain: HistoryTerrain) =>
+    getNeighbours(terrain).some((n) => !!n.units && isHostile(p, n.units.owner))
+
+  const getThreatenedCities = (p: HistoryPlayer) =>
+    player.getCityTerritories(p).filter((c) => isThreatened(p, c))
+
+  // ----------------------------------------------------------- economy
+
+  const canAfford = (
+    p: HistoryPlayer,
+    personality: HistoryIAPersonality,
+    food: number | undefined,
+    production: number | undefined,
+    keepReserve: boolean
+  ) => {
+    // undefined cost: the upgrade is already at its last level
+    if (food === undefined || production === undefined) return false
+
+    const foodReserve = keepReserve ? personality.foodReserve : 0
+    const productionReserve = keepReserve ? personality.productionReserve : 0
+
+    return (
+      p.resources.food - food >= foodReserve &&
+      p.resources.production - production >= productionReserve
     )
   }
 
-  const runFactors = (p: HistoryPlayer) => {
-    if (!p.isIA || p.isBarbarian) return
+  /**
+   * Dismisses units, most expensive upkeep first, while the stock would go
+   * below zero at the end of the round.
+   */
+  const manageUpkeep = (p: HistoryPlayer) => {
+    const isBroke = () =>
+      p.resources.food + player.getFood(p) < 0 ||
+      p.resources.production + player.getProduction(p) < 0
 
-    const arr = Object.entries(
-      defines.getIAType(p.isIA as HistoryPlayerIA)
-    ) as HistoryActionsItem[]
+    while (isBroke()) {
+      const [squad] = player
+        .getUnitsTerritories(p)
+        .filter((t) => !t.units!.inCombat)
+        .sort(
+          (a, b) =>
+            player.getUnitsCountInTerrain(b) - player.getUnitsCountInTerrain(a)
+        )
 
-    while (arr.length !== 0) {
-      const factor = getFactor(arr)
-      const index = arr.indexOf(factor)
+      if (!squad) return
 
-      arr.splice(index, 1)
+      const type = [...SQUAD_UNIT_TYPES]
+        .reverse()
+        .find((t) => squad.units![t].count > 0)
 
-      switch (factor[0]) {
-        case 'ANNEX':
-          const territories = player
-            .getAllAdjacentTerritories(p)
-            ?.filter((t) => t.isAttachable && !t.owner)
-
-          if (territories) {
-            const bestCase = territories[0]
-              ? player.getBestCaseTerritory(territories)
-              : false
-
-            if (bestCase) APP.annex(p, bestCase)
-          }
-          break
-        case 'COLONIZE':
-          const cc: HistoryTerrain = utils.getRandomInArray(
-            player.getTerritories(p).filter((pc) => !pc.city && !pc.owner)
-          )
-          if (cc) APP.createCity(p, cc.id, false)
-          break
-        case 'CREATE_OR_UPGRADE_CITY':
-          const uc: HistoryTerrain = utils.getRandomInArray(
-            player.getTerritories(p).filter((p) => p.city)
-          )
-          if (uc) APP.upgradeCity(p, uc)
-          break
-        case 'NEW_STRUCTURE':
-          const ns: HistoryTerrain = utils.getRandomInArray(
-            player.getTerritories(p).filter((p) => !p.city && !p.structure)
-          )
-          if (ns)
-            APP.setStructure(
-              p,
-              utils.getRandomInArray(['farm', 'lumber', 'academic_center']),
-              ns
-            )
-          break
-        case 'CREATE_SQUAD':
-          const cs = utils.getRandomInArray(
-            player.getTerritories(p).filter((p) => p.city && !p.units)
-          )
-
-          // Only terrain cities and no units edge case
-          if (!cs) return
-
-          APP.createSquad(p, cs)
-          break
-        case 'RECRUIT_UNITS':
-          const ru = utils.getRandomInArray(
-            player
-              .getTerritories(p)
-              .filter((t) => t.city && t.units && t.units.owner === p.name)
-          )
-
-          const food = player.getFood(p)
-          const production = player.getFood(p)
-
-          if (food >= 2.0 && production >= 2.0 && ru) {
-            APP.recruitUnits(p, ru, {
-              spearman: Math.floor(Math.random() * 3),
-              archer: Math.floor(Math.random() * 2),
-              catapult: Math.floor(Math.random() * 1),
-              dragon: 0,
-            } as any)
-          }
-
-          break
+      if (!type) {
+        APP.removeSquadFromTerrain(squad)
+        continue
       }
+
+      squad.units![type].count--
+
+      if (player.getUnitsCountInTerrain(squad) === 0)
+        APP.removeSquadFromTerrain(squad)
+      else APP.setSquadSprite(squad)
     }
   }
 
-  return { getFactor, runFactors }
+  const annexTerritories = (
+    p: HistoryPlayer,
+    personality: HistoryIAPersonality
+  ) => {
+    for (let i = 0; i < personality.maxAnnexPerTurn; i++) {
+      if (p.resources.influence < APP.getAnnexCost(p)) return
+
+      const [best] = player
+        .getAllAdjacentTerritories(p)
+        .filter(
+          (t) =>
+            t.isAttachable && !t.owner && (!t.units || t.units.owner === p.name)
+        )
+        .sort(byBestValue)
+
+      if (!best) return
+
+      APP.annex(p, best)
+
+      if (best.owner !== p.name) return
+    }
+  }
+
+  /** Founds a city on the best own terrain that does not touch another city. */
+  const colonize = (p: HistoryPlayer, personality: HistoryIAPersonality) => {
+    const cities = player.getCityTerritories(p)
+
+    if (cities.length >= p.cityLimit) return
+
+    if (
+      !canAfford(
+        p,
+        personality,
+        COST_DEFINE.COLONIZE_FOOD,
+        COST_DEFINE.COLONIZE_PRODUCTION,
+        true
+      )
+    )
+      return
+
+    const [best] = player
+      .getTerritories(p)
+      .filter(
+        (t) =>
+          t.isColonizable &&
+          !t.city &&
+          !t.structure &&
+          (!t.units || t.units.owner === p.name) &&
+          !cities.some((c) => utils.isAdjacentHex(c, t))
+      )
+      .sort(byBestValue)
+
+    if (best) APP.createCity(p, best.id)
+  }
+
+  const buildWalls = (
+    p: HistoryPlayer,
+    personality: HistoryIAPersonality,
+    threatened: HistoryTerrain[]
+  ) => {
+    threatened.forEach((city) => {
+      while (city.city!.structure.wall < personality.wallLevelWhenThreatened) {
+        const level = city.city!.structure.wall
+
+        if (
+          !canAfford(
+            p,
+            personality,
+            COST_DEFINE.CITY_WALL_UPGRADE_FOOD[level],
+            COST_DEFINE.CITY_WALL_UPGRADE_PRODUCTION[level],
+            false
+          )
+        )
+          return
+
+        APP.upgradeWall(p, city)
+      }
+    })
+  }
+
+  /** Farms on plains, lumber camps on forests, best terrain first. */
+  const buildStructures = (
+    p: HistoryPlayer,
+    personality: HistoryIAPersonality
+  ) => {
+    const free = player
+      .getTerritories(p)
+      .filter((t) => !t.city && !t.structure)
+      .sort(byBestValue)
+
+    for (const terrain of free) {
+      const type =
+        terrain.type === 'plain'
+          ? 'farm'
+          : terrain.type === 'forest'
+            ? 'lumber'
+            : undefined
+
+      if (!type) continue
+
+      const { food, production } = player.getStructureCost(type)
+
+      if (!canAfford(p, personality, food, production, true)) return
+
+      APP.setStructure(p, type, terrain)
+    }
+  }
+
+  const upgradeTownHall = (
+    p: HistoryPlayer,
+    personality: HistoryIAPersonality
+  ) => {
+    const [city] = player
+      .getCityTerritories(p)
+      .sort((a, b) => a.city!.structure.townHall - b.city!.structure.townHall)
+
+    if (!city) return
+
+    const level = city.city!.structure.townHall
+
+    if (
+      canAfford(
+        p,
+        personality,
+        COST_DEFINE.CITY_UPGRADE_FOOD[level],
+        COST_DEFINE.CITY_UPGRADE_PRODUCTION[level],
+        true
+      )
+    )
+      APP.upgradeCity(p, city)
+  }
+
+  const upgradeAcademy = (
+    p: HistoryPlayer,
+    personality: HistoryIAPersonality
+  ) => {
+    const capacity = player.getMilitaryCapacity(p)
+
+    if (player.getAllUnitsCount(p) < capacity * personality.academyUpgradeAt)
+      return
+
+    const [city] = player
+      .getCityTerritories(p)
+      .sort(
+        (a, b) =>
+          a.city!.structure.militaryAcademy - b.city!.structure.militaryAcademy
+      )
+
+    if (!city) return
+
+    const level = city.city!.structure.militaryAcademy
+
+    if (
+      canAfford(
+        p,
+        personality,
+        COST_DEFINE.CITY_MILITAR_ACADEMY_UPGRADE_FOOD[level],
+        COST_DEFINE.CITY_MILITAR_ACADEMY_UPGRADE_PRODUCTION[level],
+        true
+      )
+    )
+      APP.upgradeMilitarAcademy(p, city)
+  }
+
+  // ---------------------------------------------------------- military
+
+  /**
+   * Picks units to recruit that fit the free military capacity, the stock
+   * (keeping the reserve unless `keepReserve` is false) and keep the food and
+   * production per round from going negative.
+   */
+  const planRecruit = (
+    p: HistoryPlayer,
+    personality: HistoryIAPersonality,
+    capacity: number,
+    keepReserve: boolean
+  ): HistoryIARecruitOrder => {
+    const order: HistoryIARecruitOrder = {
+      spearman: 0,
+      archer: 0,
+      catapult: 0,
+      dragon: 0,
+      wall: 0,
+      barrier: 0,
+    }
+    const units = defines.getUnits()
+
+    let food = p.resources.food
+    let production = p.resources.production
+    let foodIncome = player.getFood(p)
+    let productionIncome = player.getProduction(p)
+    let weight = 0
+
+    const foodReserve = keepReserve ? personality.foodReserve : 0
+    const productionReserve = keepReserve ? personality.productionReserve : 0
+
+    for (let i = 0; i < 100; i++) {
+      const type = RECRUIT_PATTERN[i % RECRUIT_PATTERN.length]
+      const unit = units[type]
+
+      const fits =
+        weight + unit.weight <= capacity &&
+        food - unit.cost.food >= foodReserve &&
+        production - unit.cost.production >= productionReserve &&
+        foodIncome - unit.maintenance.food >= 0 &&
+        productionIncome - unit.maintenance.production >= 0
+
+      if (!fits) {
+        // catapults are a bonus: skip them and keep filling with cheaper units
+        if (type === 'catapult') continue
+
+        break
+      }
+
+      order[type]++
+      weight += unit.weight
+      food -= unit.cost.food
+      production -= unit.cost.production
+      foodIncome -= unit.maintenance.food
+      productionIncome -= unit.maintenance.production
+    }
+
+    return order
+  }
+
+  /** Keeps a squad in every city (threatened first) and fills it. */
+  const recruit = (
+    p: HistoryPlayer,
+    personality: HistoryIAPersonality,
+    threatened: HistoryTerrain[]
+  ) => {
+    const threatenedIds = threatened.map((t) => t.id)
+    const cities = player
+      .getCityTerritories(p)
+      .sort(
+        (a, b) =>
+          Number(threatenedIds.includes(b.id)) -
+          Number(threatenedIds.includes(a.id))
+      )
+
+    for (const city of cities) {
+      const capacity =
+        player.getMilitaryCapacity(p) - player.getAllUnitsCount(p)
+
+      if (capacity <= 0) return
+
+      if (city.units && (city.units.owner !== p.name || city.units.inCombat))
+        continue
+
+      const order = planRecruit(
+        p,
+        personality,
+        capacity,
+        !threatenedIds.includes(city.id)
+      )
+
+      if (player.getUnitsCountInRecord(order) === 0) return
+
+      if (!city.units) APP.createSquad(p, city)
+
+      APP.recruitUnits(p, city, order)
+    }
+  }
+
+  /** Attacks the best neighbour target the squad is strong enough for. */
+  const tryAttack = (
+    p: HistoryPlayer,
+    personality: HistoryIAPersonality,
+    from: HistoryTerrain
+  ) => {
+    const strength = getSquadStrength(from.units)
+
+    const [target] = getNeighbours(from)
+      .filter((t) => isTarget(p, t))
+      .filter(
+        (t) => strength >= getDefenseStrength(t) * personality.attackRatio
+      )
+      // cities first, then the weakest target
+      .sort(
+        (a, b) =>
+          Number(!!b.city) - Number(!!a.city) ||
+          getDefenseStrength(a) - getDefenseStrength(b)
+      )
+
+    if (!target) return false
+
+    APP.attack(from, target)
+
+    return true
+  }
+
+  /**
+   * Each squad attacks a target next to it if strong enough. Otherwise it
+   * guards a threatened city, or marches one step toward the closest target
+   * once it has grown to `minSquadToMove`.
+   */
+  const moveSquads = (p: HistoryPlayer, personality: HistoryIAPersonality) => {
+    const ids = player.getUnitsTerritories(p).map((t) => t.id)
+
+    for (const id of ids) {
+      const from = APP.terrain[id]
+      const squad = from.units
+
+      if (!squad || squad.owner !== p.name) continue
+      if (squad.wasMoved || squad.inCombat) continue
+
+      if (tryAttack(p, personality, from)) continue
+
+      if (from.city && from.owner === p.name && isThreatened(p, from)) continue
+
+      if (
+        player.getUnitsCountByWeightInTerrain(from) < personality.minSquadToMove
+      )
+        continue
+
+      const path = findPath(
+        from,
+        (t) => isTarget(p, t),
+        (t) => canWalk(p, t)
+      )
+
+      // next to a target that is too strong: hold the position
+      if (!path || path.next.id === path.goal.id) continue
+
+      APP.moveSquad(from, path.next)
+    }
+  }
+
+  // -------------------------------------------------------------- turn
+
+  const runTurn = (p: HistoryPlayer) => {
+    if (!p.isIA || p.isBarbarian || !p.isAlive) return
+
+    const personality = getPersonality(p)
+
+    meetNeighbours(p)
+    manageUpkeep(p)
+    declareWars(p, personality)
+
+    const threatened = getThreatenedCities(p)
+
+    annexTerritories(p, personality)
+    buildWalls(p, personality, threatened)
+    recruit(p, personality, threatened)
+    colonize(p, personality)
+    buildStructures(p, personality)
+    upgradeTownHall(p, personality)
+    upgradeAcademy(p, personality)
+    moveSquads(p, personality)
+  }
+
+  return {
+    runTurn,
+    getPersonality,
+    findPath,
+    getSquadStrength,
+    getDefenseStrength,
+    getArmyStrength,
+    isHostile,
+    getNeighbourPlayers,
+    getThreatenedCities,
+    manageUpkeep,
+    declareWars,
+    annexTerritories,
+    colonize,
+    buildWalls,
+    buildStructures,
+    upgradeTownHall,
+    upgradeAcademy,
+    planRecruit,
+    recruit,
+    moveSquads,
+  }
 }

@@ -1,9 +1,36 @@
+import { vi } from 'vitest'
+import { Container } from 'pixi.js'
 import { HistoryResources, HistoryTerrain } from '../types/map'
 import { HistoryPlayer } from '../types/player'
 import { useDefines } from '../use/defines'
+import { useApplicationStore } from '../store/application'
+
+/**
+ * Loads `terrain` in the store with an empty Pixi scene (one container per
+ * hex) and turns the sprite actions into spies, so store actions that draw
+ * can run in tests.
+ */
+export const useTestScene = (terrain: HistoryTerrain[]) => {
+  const APP = useApplicationStore()
+
+  const scene = new Container()
+  terrain.forEach(() => scene.addChild(new Container()))
+
+  APP.terrain = terrain
+  APP.terrainContainer = scene
+
+  const noop = () => {}
+  vi.spyOn(APP, 'setTerrainColor').mockImplementation(noop)
+  vi.spyOn(APP, 'setCitySprite').mockImplementation(noop)
+  vi.spyOn(APP, 'setSquadSprite').mockImplementation(noop)
+  vi.spyOn(APP, 'removeSquadSprite').mockImplementation(noop)
+  vi.spyOn(APP, 'resetTerrain').mockImplementation(noop)
+
+  return APP
+}
 
 export const makeResources = (
-  values: Partial<Omit<HistoryResources, 'multipliers'>> = {},
+  values: Partial<Omit<HistoryResources, 'multipliers'>> = {}
 ): HistoryResources => ({
   influence: 0,
   production: 0,
@@ -14,7 +41,7 @@ export const makeResources = (
 })
 
 export const makeTerrain = (
-  values: Partial<HistoryTerrain> = {},
+  values: Partial<HistoryTerrain> = {}
 ): HistoryTerrain => ({
   id: 0,
   x: 0,
@@ -33,7 +60,7 @@ export const makeTerrain = (
 })
 
 export const makeCity = (
-  values: Partial<NonNullable<HistoryTerrain['city']>> = {},
+  values: Partial<NonNullable<HistoryTerrain['city']>> = {}
 ): NonNullable<HistoryTerrain['city']> => ({
   name: 'Capital',
   resources: makeResources({ food: 1, production: 1, science: 1 }),
@@ -45,7 +72,7 @@ export const makeUnits = (
   owner: string,
   counts: Partial<
     Record<'spearman' | 'archer' | 'catapult' | 'dragon', number>
-  > = {},
+  > = {}
 ) => {
   const units = useDefines().getUnits()
 
@@ -61,7 +88,7 @@ export const makeUnits = (
 }
 
 export const makePlayer = (
-  values: Partial<HistoryPlayer> = {},
+  values: Partial<HistoryPlayer> = {}
 ): HistoryPlayer => ({
   name: 'Player 1',
   color: '#ff0000',
