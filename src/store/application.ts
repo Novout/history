@@ -34,6 +34,7 @@ export const useApplicationStore = defineStore('application', {
       terrain: -1,
       terrainClicked: false,
       battleClicked: 0,
+      squad: -1,
     },
     absolute: {
       battleWindow: false,
@@ -444,16 +445,35 @@ export const useApplicationStore = defineStore('application', {
 
       this.removeSquadSprite(terrain)
     },
+    /**
+     * Moves a squad without checking the march rules. Used for conquests
+     * after a battle or an attack on undefended land; players march with
+     * `marchSquad`.
+     */
     moveSquad(from: HistoryTerrain, to: HistoryTerrain) {
       const squad = from.units as HistoryTerrainUnits
 
-      // TODO: Refactor ESM Player Controller for better tracking player
       if (squad.inCombat || !to.isAccessible) return
 
       squad.wasMoved = true
 
       this.removeSquadFromTerrain(from)
       this.setSquad(to, squad)
+    },
+    /**
+     * A player's march: the squad raised in a city moves once per round to an
+     * adjacent free hex. Returns false if the march breaks the rules.
+     */
+    marchSquad(
+      player: HistoryPlayer | null,
+      from: HistoryTerrain,
+      to: HistoryTerrain
+    ): boolean {
+      if (!usePlayer().canMarch(player, from, to)) return false
+
+      this.moveSquad(from, to)
+
+      return true
     },
     async attack(from: HistoryTerrain, to: HistoryTerrain) {
       if (!from.units) return
@@ -587,6 +607,8 @@ export const useApplicationStore = defineStore('application', {
 
       const container = new Container() as HistoryContainer
       container.type = 'unit'
+      // faded until the next round once the squad has used its move
+      container.alpha = tr.units.wasMoved ? 0.5 : 1
 
       const rect = new Graphics()
         .rect(0, 0, 80, 50)

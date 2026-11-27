@@ -12,6 +12,7 @@ import { watchThrottled } from '@vueuse/core'
 import { useBattleStore } from '../store/battle'
 import { useToast } from 'vue-toastification'
 import { useNProgress } from '@vueuse/integrations/useNProgress'
+import { useSquads } from './squads'
 
 export const useGame = () => {
   const APP = useApplicationStore()
@@ -164,8 +165,14 @@ export const useGame = () => {
   }
 
   const runTerrainSets = () => {
+    useSquads().deselect()
+
     APP.terrain.forEach((tr) => {
-      if (tr.units) tr.units.wasMoved = false
+      if (!tr.units) return
+
+      // every squad may march again; redraw it without the "moved" fade
+      tr.units.wasMoved = false
+      APP.setSquadSprite(tr)
     })
   }
 

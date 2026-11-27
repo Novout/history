@@ -17,6 +17,8 @@ export interface ApplicatonState {
     terrain: number
     terrainClicked: boolean
     battleClicked: number
+    /** Terrain id of the squad selected on the map, -1 for none */
+    squad: number
   }
   absolute: {
     battleWindow: boolean

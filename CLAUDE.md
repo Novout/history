@@ -91,6 +91,11 @@ Shared TypeScript types (`map`, `player`, `units`, `battle`, `stores`, `actions`
 - Terrain read back from the store is a reactive proxy: compare by `id` or with `toEqual`, not with `toBe`/`toContain`.
 - `it.fails` marks a known bug: remove it once the bug is fixed.
 
+## Squad movement
+- Squads raised in cities march **once per round** to an **adjacent** hex that is accessible, has no squad and is unowned or the player's own (`usePlayer().canMarch`). New squads start with `wasMoved: true`, so they march from the next round. Barbarians never march.
+- Players (human and IA) move with `APP.marchSquad(player, from, to)`, which enforces the rules and returns false otherwise. `APP.moveSquad` skips the rules and is only for conquests (after a won battle or taking undefended land).
+- On the map (`src/use/squads.ts`): a click on a ready squad selects it and highlights its marches (green) and attacks (red); a click on a highlight gives the order. A double click still opens the terrain panel. Moved squads are drawn faded until `runTerrainSets` resets `wasMoved` at the next round.
+
 ## AI
 `useIA().runTurn(player)` plays one living, non-barbarian IA player per round, in this order:
 1. **Upkeep:** dismiss units (highest upkeep first) if food or production would go negative this round.

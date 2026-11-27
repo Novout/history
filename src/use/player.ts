@@ -433,35 +433,61 @@ export const usePlayer = () => {
     return (result / 2).toFixed(0)
   }
 
+  /** A squad that can still act this round: not moved, not fighting, not empty. */
+  const isSquadReady = (player: HistoryPlayer | null, from: HistoryTerrain) =>
+    !!player &&
+    !player.isBarbarian &&
+    from.units?.owner === player.name &&
+    !from.units.wasMoved &&
+    !from.units.inCombat &&
+    getUnitsCountInTerrain(from) > 0
+
+  /**
+   * Squads raised in cities march once per round to an adjacent hex that is
+   * accessible, free of other squads and either unowned or the player's own.
+   */
+  const canMarch = (
+    player: HistoryPlayer | null,
+    from: HistoryTerrain,
+    to: HistoryTerrain
+  ): boolean =>
+    isSquadReady(player, from) &&
+    utils.isAdjacentHex(from, to) &&
+    to.isAccessible &&
+    !to.units &&
+    (!to.owner || to.owner === player!.name)
+
+  /** Hexes the squad on `from` can march to this round. */
+  const getSquadMoves = (
+    player: HistoryPlayer | null,
+    from: HistoryTerrain
+  ): HistoryTerrain[] => APP.terrain.filter((to) => canMarch(player, from, to))
+
+  /** Hexes the squad on `from` can attack this round. */
+  const getSquadAttacks = (
+    player: HistoryPlayer | null,
+    from: HistoryTerrain
+  ): HistoryTerrain[] => {
+    if (!isSquadReady(player, from)) return []
+
+    return APP.terrain.filter((to) => {
+      if (!utils.isAdjacentHex(from, to) || !to.isAccessible) return false
+
+      const owner = to.units ? to.units.owner : to.owner
+
+      return (
+        !!owner &&
+        owner !== player!.name &&
+        !player!.players.allies.includes(owner)
+      )
+    })
+  }
+
   const getPossibleUnitsMove = (
     player: HistoryPlayer | null,
     terrain: HistoryTerrain
   ): HistoryTerrain[] => {
-    if (
-      !player ||
-      player.isBarbarian ||
-      (player.name !== terrain.owner && terrain.owner !== undefined)
-    )
-      return []
-
-    // TODO: Unify troops in terrain units is same owner than tr units
-    if (terrain.units) return []
-
-    const possibleTroops = APP.terrain
-      .filter((tr) => tr.units && tr.units?.owner === player.name)
-      .filter(
-        (tr) =>
-          utils.isAdjacentHex(tr, terrain) &&
-          getUnitsCountInTerrain(tr) > 0 &&
-          !isBarbarian(tr.units?.squad as string) &&
-          !tr.units?.wasMoved
-      )
-      .filter(
-        (tr) =>
-          tr.units?.owner === player.name || (!terrain.owner && !terrain.units)
-      )
-
-    return possibleTroops
+    return APP.terrain.filter((tr) => canMarch(player, tr, terrain))
   }
 
   const getPossibleUnitsAttack = (
@@ -526,5 +552,9 @@ export const usePlayer = () => {
     getMilitaryPower,
     getPossibleUnitsMove,
     getPossibleUnitsAttack,
+    isSquadReady,
+    canMarch,
+    getSquadMoves,
+    getSquadAttacks,
   }
 }

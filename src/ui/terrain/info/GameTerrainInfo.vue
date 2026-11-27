@@ -116,7 +116,9 @@
                 :key="index"
               >
                 <p class="text-xl truncate">{{ tr.units?.squad }}</p>
-                <Button @click="APP.moveSquad(tr, terrain)">Mover</Button>
+                <Button @click="APP.marchSquad(APP.player, tr, terrain)"
+                  >Mover</Button
+                >
               </div>
             </GameTerrainInfoActionContainer>
             <GameTerrainInfoActionContainer

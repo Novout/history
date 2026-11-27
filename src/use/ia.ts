@@ -600,7 +600,7 @@ export const useIA = () => {
       // next to a target that is too strong: hold the position
       if (!path || path.next.id === path.goal.id) continue
 
-      APP.moveSquad(from, path.next)
+      APP.marchSquad(p, from, path.next)
     }
   }
 
