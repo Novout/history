@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useToast } from 'vue-toastification'
 import { useApplicationStore } from '../store/application'
 import { useBattleStore } from '../store/battle'
+import { useCycleState } from '../store/cycle'
 import { OPINION, OPINION_PER_ROUND, useDiplomacy } from '../use/diplomacy'
 import { HistoryPlayer } from '../types/player'
 import { makeGrid, makePlayer, makeUnits, useTestScene } from './helpers'
@@ -117,12 +118,42 @@ describe('land', () => {
     APP().annex(me, at(1, 0))
     expect(useDiplomacy().getOpinion(ia2, me.name)).toBe(0)
 
-    // (4,0) touches IA 2 at (5,0)
+    // (4,0) touches IA 2 at (5,0); one annex per round
     at(3, 0).owner = me.name
+    useCycleState().round++
     APP().annex(me, at(4, 0))
 
     expect(at(4, 0).owner).toBe(me.name)
     expect(useDiplomacy().getOpinion(ia2, me.name)).toBe(OPINION.BORDER_ANNEX)
+  })
+
+  it('annexes only one hex per round', () => {
+    me.resources.influence = 100
+
+    APP().annex(me, at(1, 0))
+    APP().annex(me, at(0, 1))
+
+    expect(at(1, 0).owner).toBe(me.name)
+    expect(at(0, 1).owner).toBeUndefined()
+    expect(me.resources.influence).toBe(100 - 10)
+    expect(APP().canAnnexThisRound(me)).toBe(false)
+    expect(useToast().error).toHaveBeenCalledWith(
+      'Você já anexou um território nesta rodada!'
+    )
+
+    useCycleState().round++
+    APP().annex(me, at(0, 1))
+
+    expect(at(0, 1).owner).toBe(me.name)
+  })
+
+  it('does not use up the round when the annex fails', () => {
+    me.resources.influence = 0
+
+    APP().annex(me, at(1, 0))
+
+    expect(at(1, 0).owner).toBeUndefined()
+    expect(APP().canAnnexThisRound(me)).toBe(true)
   })
 
   it('angers the former owner when land is taken by force', async () => {

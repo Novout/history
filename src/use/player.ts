@@ -192,6 +192,11 @@ export const usePlayer = () => {
           food: COST_DEFINE.CONSTRUCTION_LUMBER_UPGRADE_FOOD[0],
           production: COST_DEFINE.CONSTRUCTION_LUMBER_UPGRADE_PRODUCTION[0],
         }
+      case 'fishery':
+        return {
+          food: COST_DEFINE.CONSTRUCTION_FISHERY_UPGRADE_FOOD[0],
+          production: COST_DEFINE.CONSTRUCTION_FISHERY_UPGRADE_PRODUCTION[0],
+        }
       case 'academic_center':
         return {
           food: COST_DEFINE.CONSTRUCTION_ACADEMIC_CENTER_UPGRADE_FOOD[0],

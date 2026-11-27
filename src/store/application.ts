@@ -14,6 +14,7 @@ import { useMap } from '../use/map'
 import COST_DEFINE from '../defines/cost.json'
 import { useDefines } from '../use/defines'
 import { useOptionsState } from './options'
+import { useCycleState } from './cycle'
 import { HistoryUnitType } from '../types/units'
 import { useUnits } from '../use/units'
 import { useToast } from 'vue-toastification'
@@ -129,6 +130,13 @@ export const useApplicationStore = defineStore('application', {
       )
         return
 
+      if (!this.canAnnexThisRound(player)) {
+        if (!player.isIA)
+          useToast().error('Você já anexou um território nesta rodada!')
+
+        return
+      }
+
       const influenceValue = this.getAnnexCost(player)
 
       if (
@@ -139,10 +147,15 @@ export const useApplicationStore = defineStore('application', {
         useDiplomacy().onAnnex(player, this.terrain[target])
 
         player.resources.influence -= influenceValue
+        player.lastAnnexRound = useCycleState().round
       }
 
       // Only the human closes their own info panel
       if (!player.isIA) this.absolute.terrainInfo = false
+    },
+    /** Each player annexes at most one hex per round. */
+    canAnnexThisRound(player: HistoryPlayer) {
+      return player.lastAnnexRound !== useCycleState().round
     },
     getAnnexCost(player: HistoryPlayer) {
       return (
@@ -480,7 +493,8 @@ export const useApplicationStore = defineStore('application', {
       return true
     },
     async attack(from: HistoryTerrain, to: HistoryTerrain) {
-      if (!from.units) return
+      // squads cannot fight for hexes they cannot enter (water)
+      if (!from.units || !to.isAccessible) return
 
       const attacker = usePlayer().getPlayer(
         from.units.owner as string

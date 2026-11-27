@@ -71,7 +71,6 @@ describe('useIA', () => {
       attackRatio: 1.2,
       warRatio: 1.5,
       graceTurns: 10,
-      maxAnnexPerTurn: 2,
     })
   })
 
@@ -225,14 +224,21 @@ describe('useIA', () => {
       expect(at(2, 2).units?.spearman.count).toBe(2)
     })
 
-    it('annexes the best neighbours it can pay for', () => {
+    it('annexes the best neighbour it can pay for, one per round', () => {
       ia.resources.influence = 100
       at(3, 2).resources = makeResources({ food: 3, production: 3 })
 
-      useIA().annexTerritories(ia, personality())
+      useIA().annexTerritory(ia)
+      useIA().annexTerritory(ia)
 
       expect(at(3, 2).owner).toBe(ia.name)
-      // 2 per turn: 5 * 2 territories, then 5 * 3 territories
+      // 5 * 2 territories; the second call waits for the next round
+      expect(usePlayer().getTerritories(ia)).toHaveLength(2)
+      expect(ia.resources.influence).toBe(100 - 10)
+
+      useCycleState().round++
+      useIA().annexTerritory(ia)
+
       expect(usePlayer().getTerritories(ia)).toHaveLength(3)
       expect(ia.resources.influence).toBe(100 - 10 - 15)
     })
@@ -247,7 +253,7 @@ describe('useIA', () => {
     it('does not annex without influence', () => {
       ia.resources.influence = 0
 
-      useIA().annexTerritories(ia, personality())
+      useIA().annexTerritory(ia)
 
       expect(usePlayer().getTerritories(ia)).toHaveLength(1)
     })

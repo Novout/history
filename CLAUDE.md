@@ -97,6 +97,7 @@ Shared TypeScript types (`map`, `player`, `units`, `battle`, `stores`, `actions`
 - After the round passes, `BATTLE.showPlayerRoundBattles()` opens the battle window on the human's battles still going or fought in the round that just passed (`getPlayerRoundBattles`); the window pages through them and shows the last round's losses and the winner.
 
 ## Squad movement
+- Water is annexable (for fisheries, `buildings/fishery.json`) but not accessible: squads never march into it, and `APP.attack` refuses hexes they cannot enter.
 - Squads raised in cities march **once per round** to an **adjacent** hex that is accessible, has no squad and is unowned or the player's own (`usePlayer().canMarch`). New squads start with `wasMoved: true`, so they march from the next round. Barbarians never march.
 - Players (human and IA) move with `APP.marchSquad(player, from, to)`, which enforces the rules and returns false otherwise. `APP.moveSquad` skips the rules and is only for conquests (after a won battle or taking undefended land).
 - On the map (`src/use/squads.ts`): a click on a ready squad selects it and highlights its marches (green) and attacks (red); a click on a highlight gives the order. A double click still opens the terrain panel. Moved squads are drawn faded until `runTerrainSets` resets `wasMoved` at the next round.
@@ -111,7 +112,7 @@ Shared TypeScript types (`map`, `player`, `units`, `battle`, `stores`, `actions`
 `useIA().runTurn(player)` plays one living, non-barbarian IA player per round, in this order:
 1. **Upkeep:** dismiss units (highest upkeep first) if food or production would go negative this round.
 2. **War:** after `graceTurns`, declare war on the weakest neighbour it dislikes (opinion at most `OPINION.WAR`) when its own army is `warRatio` times stronger. One war at a time; barbarians are always hostile.
-3. **Expansion:** annex up to `maxAnnexPerTurn` best adjacent territories with influence.
+3. **Expansion:** annex the best adjacent territory with influence (one per round, like every player).
 4. **Defense:** build walls up to `wallLevelWhenThreatened` in cities with hostile squads next to them.
 5. **Recruitment:** keep a squad in every city, filling the military capacity (2 spearmen : 1 archer, catapults when there is room) without dropping below the reserves (unless threatened) or making income per round negative.
 6. **Development:** found cities (not next to another city), farms on plains, lumber camps on forests, town hall upgrades, academy upgrades when the army is near capacity.

@@ -2,7 +2,6 @@
   "attackRatio": 1.2,
   "warRatio": 1.5,
   "graceTurns": 10,
-  "maxAnnexPerTurn": 2,
   "foodReserve": 10,
   "productionReserve": 10,
   "minSquadToMove": 6,

@@ -1,0 +1,6 @@
+{
+  "isBuildable": ["water"],
+  "resources": {
+    "food": [2, 3, 4, 5, 6]
+  }
+}

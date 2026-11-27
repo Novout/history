@@ -6,7 +6,11 @@ export type HistoryTerrainType =
   | 'water'
   | 'snow'
   | 'tundra'
-export type HistoryTerrainStructure = 'farm' | 'lumber' | 'academic_center'
+export type HistoryTerrainStructure =
+  | 'farm'
+  | 'lumber'
+  | 'fishery'
+  | 'academic_center'
 export type HistoryTerrainGenerate = 'pangea'
 
 export type HistoryResourcesType =

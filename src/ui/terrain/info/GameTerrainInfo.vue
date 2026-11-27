@@ -57,16 +57,16 @@
           <div class="flex flex-col gap-2 w-full">
             <H2>Ações</H2>
             <GameTerrainInfoActionContainer
-              :class="[player.isAdjacentTerritory(APP.player, terrain) && (APP.player!.resources.influence >= COST_DEFINE.COLONIZE_ANNEX * (usePlayer().getTerritories(APP.player).length + 1)) ? '' : 'pointer-events-none opacity-50']"
+              :class="[player.isAdjacentTerritory(APP.player, terrain) && APP.canAnnexThisRound(APP.player!) && (APP.player!.resources.influence >= APP.getAnnexCost(APP.player!)) ? '' : 'pointer-events-none opacity-50']"
               v-if="!terrain.city && !terrain.owner && terrain.isAttachable"
             >
               <div class="flex gap-2 w-full">
                 <Button @click="APP.annex(APP.player)">Anexar</Button>
-                <Influence>{{
-                  COST_DEFINE.COLONIZE_ANNEX *
-                  (player.getTerritories(APP.player).length + 1)
-                }}</Influence>
+                <Influence>{{ APP.getAnnexCost(APP.player!) }}</Influence>
               </div>
+              <p v-if="!APP.canAnnexThisRound(APP.player!)" class="text-sm">
+                Você já anexou um território nesta rodada.
+              </p>
             </GameTerrainInfoActionContainer>
             <GameTerrainInfoActionContainer
               :class="[APP.player!.resources.food >= COST_DEFINE.COLONIZE_FOOD && APP.player!.resources.production >= COST_DEFINE.COLONIZE_PRODUCTION ? '' : 'pointer-events-none opacity-50']"
@@ -261,7 +261,22 @@
                 >{{ COST_DEFINE.CONSTRUCTION_LUMBER_UPGRADE_FOOD[0] }}
               </Food>
               <Production>{{
-                COST_DEFINE.CONSTRUCTION_ACADEMIC_CENTER_UPGRADE_PRODUCTION[0]
+                COST_DEFINE.CONSTRUCTION_LUMBER_UPGRADE_PRODUCTION[0]
+              }}</Production>
+            </div>
+            <div
+              v-if="FISHERY_DEFINE.isBuildable.includes(terrain.type)"
+              class="flex items-center gap-2 mt-5"
+            >
+              <IconFishery class="w-8 h-8" />
+              <Button @click="APP.setStructure(APP.player, 'fishery', terrain)"
+                >Pesqueiro</Button
+              >
+              <Food
+                >{{ COST_DEFINE.CONSTRUCTION_FISHERY_UPGRADE_FOOD[0] }}
+              </Food>
+              <Production>{{
+                COST_DEFINE.CONSTRUCTION_FISHERY_UPGRADE_PRODUCTION[0]
               }}</Production>
             </div>
             <div
@@ -302,6 +317,11 @@
               :define="LUMBER_DEFINE"
             />
             <GameTerrainInfoStructureItem
+              v-if="terrain.structure === 'fishery'"
+              :terrain="terrain"
+              :define="FISHERY_DEFINE"
+            />
+            <GameTerrainInfoStructureItem
               v-if="terrain.structure === 'academic_center'"
               :terrain="terrain"
               :define="ACADEMIC_CENTER_DEFINE"
@@ -329,6 +349,7 @@
   import COST_DEFINE from '../../../defines/cost.json'
   import FARM_DEFINE from '../../../defines/buildings/farm.json'
   import LUMBER_DEFINE from '../../../defines/buildings/lumber.json'
+  import FISHERY_DEFINE from '../../../defines/buildings/fishery.json'
   import ACADEMIC_CENTER_DEFINE from '../../../defines/buildings/academic_center.json'
   import { useDefines } from '../../../use/defines'
 

@@ -12,6 +12,7 @@ import TUNDRA_DEFINE from '../defines/terrain/tundra.json'
 import SNOW_DEFINE from '../defines/terrain/snow.json'
 import FARM_DEFINE from '../defines/buildings/farm.json'
 import LUMBER_DEFINE from '../defines/buildings/lumber.json'
+import FISHERY_DEFINE from '../defines/buildings/fishery.json'
 import ACADEMIC_CENTER_DEFINE from '../defines/buildings/academic_center.json'
 import DEFAULT_FACTOR_DEFINE from '../defines/factors/default.json'
 import RANDOM_CITY_NAMES_DEFINE from '../defines/random/city_names.json'
@@ -59,6 +60,8 @@ export const useDefines = () => {
         return FARM_DEFINE
       case 'lumber':
         return LUMBER_DEFINE
+      case 'fishery':
+        return FISHERY_DEFINE
       case 'academic_center':
         return ACADEMIC_CENTER_DEFINE
     }

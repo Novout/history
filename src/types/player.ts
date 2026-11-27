@@ -24,6 +24,8 @@ export interface HistoryPlayer {
   }
   /** What this player thinks of each other player, from -100 to 100 */
   opinions: Record<Player, number>
+  /** Round of the last annexed hex: one annex per round */
+  lastAnnexRound?: number
   resources: HistoryResources
   militaryCapability: number
   cityLimit: number

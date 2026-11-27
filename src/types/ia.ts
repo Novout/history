@@ -6,8 +6,6 @@ export interface HistoryIAPersonality {
   warRatio: number
   /** No war is declared before this round. Barbarians are always fair game. */
   graceTurns: number
-  /** Most territories annexed in one turn. */
-  maxAnnexPerTurn: number
   /** Food kept in stock after spending, unless a city is threatened. */
   foodReserve: number
   /** Production kept in stock after spending, unless a city is threatened. */

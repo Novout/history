@@ -1,6 +1,11 @@
 import { useApplicationStore } from '../store/application'
 import { useCycleState } from '../store/cycle'
-import { HistoryTerrain, HistoryTerrainUnits } from '../types/map'
+import {
+  HistoryTerrain,
+  HistoryTerrainStructure,
+  HistoryTerrainType,
+  HistoryTerrainUnits,
+} from '../types/map'
 import { HistoryPlayer, HistoryPlayerIA } from '../types/player'
 import { HistoryIAPersonality, HistoryIARecruitOrder } from '../types/ia'
 import COST_DEFINE from '../defines/cost.json'
@@ -18,6 +23,15 @@ const SQUAD_UNIT_TYPES: SquadUnitType[] = [
   'catapult',
   'dragon',
 ]
+
+// The building the IA puts on each terrain type.
+const STRUCTURE_BY_TERRAIN: Partial<
+  Record<HistoryTerrainType, HistoryTerrainStructure>
+> = {
+  plain: 'farm',
+  forest: 'lumber',
+  water: 'fishery',
+}
 
 // Two spearmen in front for each archer, a catapult when there is room.
 const RECRUIT_PATTERN: SquadUnitType[] = [
@@ -283,27 +297,20 @@ export const useIA = () => {
     }
   }
 
-  const annexTerritories = (
-    p: HistoryPlayer,
-    personality: HistoryIAPersonality
-  ) => {
-    for (let i = 0; i < personality.maxAnnexPerTurn; i++) {
-      if (p.resources.influence < APP.getAnnexCost(p)) return
+  /** Annexes the best adjacent hex: one per round, like every player. */
+  const annexTerritory = (p: HistoryPlayer) => {
+    if (!APP.canAnnexThisRound(p)) return
+    if (p.resources.influence < APP.getAnnexCost(p)) return
 
-      const [best] = player
-        .getAllAdjacentTerritories(p)
-        .filter(
-          (t) =>
-            t.isAttachable && !t.owner && (!t.units || t.units.owner === p.name)
-        )
-        .sort(byBestValue)
+    const [best] = player
+      .getAllAdjacentTerritories(p)
+      .filter(
+        (t) =>
+          t.isAttachable && !t.owner && (!t.units || t.units.owner === p.name)
+      )
+      .sort(byBestValue)
 
-      if (!best) return
-
-      APP.annex(p, best)
-
-      if (best.owner !== p.name) return
-    }
+    if (best) APP.annex(p, best)
   }
 
   /** Founds a city on the best own terrain that does not touch another city. */
@@ -363,7 +370,7 @@ export const useIA = () => {
     })
   }
 
-  /** Farms on plains, lumber camps on forests, best terrain first. */
+  /** Farms on plains, lumber camps on forests, fisheries on water, best terrain first. */
   const buildStructures = (
     p: HistoryPlayer,
     personality: HistoryIAPersonality
@@ -374,12 +381,7 @@ export const useIA = () => {
       .sort(byBestValue)
 
     for (const terrain of free) {
-      const type =
-        terrain.type === 'plain'
-          ? 'farm'
-          : terrain.type === 'forest'
-            ? 'lumber'
-            : undefined
+      const type = STRUCTURE_BY_TERRAIN[terrain.type]
 
       if (!type) continue
 
@@ -624,7 +626,7 @@ export const useIA = () => {
 
     const threatened = getThreatenedCities(p)
 
-    annexTerritories(p, personality)
+    annexTerritory(p)
     buildWalls(p, personality, threatened)
     recruit(p, personality, threatened)
     colonize(p, personality)
@@ -646,7 +648,7 @@ export const useIA = () => {
     getThreatenedCities,
     manageUpkeep,
     declareWars,
-    annexTerritories,
+    annexTerritory,
     colonize,
     buildWalls,
     buildStructures,

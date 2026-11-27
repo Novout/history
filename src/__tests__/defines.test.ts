@@ -37,14 +37,14 @@ describe('useDefines', () => {
     ).toEqual(['forest', 'plain'])
   })
 
-  it('makes water the only terrain that cannot be entered or annexed', () => {
+  it('makes every terrain annexable but water closed to squads', () => {
     const defines = useDefines()
 
     TERRAIN_TYPES.forEach((type) => {
       const define = defines.getTerrainDefine(type)
 
       expect(define.isAccessible).toBe(type !== 'water')
-      expect(define.isAttachable).toBe(type !== 'water')
+      expect(define.isAttachable).toBe(true)
     })
   })
 
@@ -65,6 +65,10 @@ describe('useDefines', () => {
 
     expect(defines.getStructureDefine('farm').resources.food[0]).toBe(2)
     expect(defines.getStructureDefine('lumber').resources.production[0]).toBe(2)
+    expect(defines.getStructureDefine('fishery').resources.food).toEqual(
+      defines.getStructureDefine('farm').resources.food
+    )
+    expect(defines.getStructureDefine('fishery').isBuildable).toEqual(['water'])
     expect(
       defines.getStructureDefine('academic_center').multipliers
     ).toBeDefined()

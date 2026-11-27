@@ -5,6 +5,7 @@
     <div>
       <IconFarm v-if="terrain.structure === 'farm'" class="w-20 h-20" />
       <IconLumber v-if="terrain.structure === 'lumber'" class="w-20 h-20" />
+      <IconFishery v-if="terrain.structure === 'fishery'" class="w-20 h-20" />
       <IconAcademicCenter
         v-if="terrain.structure === 'academic_center'"
         class="w-20 h-20"
