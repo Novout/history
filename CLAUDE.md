@@ -1,0 +1,75 @@
+# CLAUDE.md
+
+This file gives Claude Code guidance for working in this repository.
+
+## Project overview
+
+**History** is a study project: a turn-based 4X strategy game that runs in the browser. It is built with **Vue 3** (UI/HUD), **Pinia** (all game state), **Pixi.js v6** + **pixi-viewport** (hex map rendering) and **Vite 3**. Styling uses **UnoCSS** (Uno + Wind presets, Google fonts Poppins/Raleway).
+
+User-facing text (toasts, labels) is in Portuguese; code identifiers are in English.
+
+## Commands
+
+The package manager is **pnpm**.
+
+```powershell
+pnpm install
+pnpm dev        # Vite dev server on http://localhost:3000
+pnpm build      # production build to dist/
+pnpm preview    # build + preview on port 5000
+pnpm format     # Prettier on src/**/*.{vue,ts}
+```
+
+There is no test suite or linter beyond Prettier and TypeScript.
+
+## Code style
+
+- Prettier: 2-space indent, single quotes, **no semicolons**, indented `<script>`/`<style>` in Vue files.
+- Vue SFCs use `<script setup lang="ts">`.
+- Components under `src/ui/` are **auto-registered globally** by `unplugin-vue-components` (no imports needed in templates; `components.d.ts` is generated).
+- Path alias `@` → `src/`.
+- Custom UnoCSS rules/shortcuts (`bg-blur`, `history-line-item`, etc.) live in `vite.config.ts`.
+
+## Architecture
+
+### Entry and lifecycle
+- `src/main.ts` mounts the app with Pinia, `vue-directive-providers` and `vue-toastification`.
+- `src/App.vue` calls `useStart()` (`src/use/start.ts`), which creates the Pixi `Application` and `Viewport`, loads assets from `public/icons`, then calls `useGame().start()` and sets `CYCLE.started`. Before start, `GameNew` (new-game screen) is shown; after, `GameProvider` (HUD + map).
+
+### State (`src/store/`)
+All game state lives in Pinia stores ("only Vue Pinia statement values").
+- `application.ts` — the core store: Pixi context/viewport, terrain hexes, player, IA players, barbarians, active selections, open windows, and most mutating game actions (owners, cities, structures, units).
+- `cycle.ts` — game started/exists flags and current round.
+- `battle.ts` — battles and their resolution (`runBattles`).
+- `options.ts` — new-game options.
+- `global.ts` — `reset()` that resets all other stores.
+
+### Game logic (`src/use/`)
+Composables named `useX()` that hold logic:
+- `game.ts` — `start()` and `next()` (round cycle) plus watchers that redraw the map when terrain or round changes.
+- `map.ts` — hex map generation and Pixi drawing (graphic hex → territory owner hex → fog hex).
+- `player.ts` — per-player calculations (resources, territories, best-case choices).
+- `ia.ts` — AI: picks actions by weighted factors + heuristic best-case choice.
+- `events.ts` — known players, defeated players, winner detection.
+- `battle.ts`, `units.ts` — troop/battle mechanics.
+- `defines.ts` — loads JSON definitions; `factory.ts`, `name.ts`, `utils.ts`, `listeners.ts` — helpers and Pixi event handlers.
+
+### Round cycle (`useGame().next()`)
+Events → battles → for each IA: run factors + collect resources → player collects resources → `round++` → reset per-round terrain flags.
+
+### Data definitions (`src/defines/`)
+Game balance is data-driven via JSON: terrain types and map generation (`terrain/`), buildings (`buildings/`), units with line/stack/attack/HP/cost/maintenance (`units/`), AI factor weights (`factors/`), random names (`random/`) and costs (`cost.json`). Add new content here and wire it in `src/use/defines.ts`.
+
+### Types (`src/types/`)
+Shared TypeScript types (`map`, `player`, `units`, `battle`, `stores`, `actions`, `sprite`, `game`, `utils`).
+
+### UI (`src/ui/`)
+- `GameHUD*`, `hud/` — HUD (header data, players, cities, battles, round button).
+- `terrain/` — terrain info panel and battle window (rows/slots).
+- `material/` — reusable primitives (buttons, headings, inputs, modal, resource badges).
+- `icons/` — SVG icon components.
+
+## Game design notes
+- Hex-based terrain with per-type settings.
+- Troops are Ikariam-style: grouped per hex, moved hex-to-hex, combat is count- and line-based (front/back lines).
+- Resources: food, production, influence, science.
