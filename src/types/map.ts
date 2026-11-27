@@ -13,6 +13,9 @@ export type HistoryTerrainStructure =
   | 'academic_center'
 export type HistoryTerrainGenerate = 'pangea'
 
+/** What the human sees of a hex: clear, faint (fog ring) or nothing. */
+export type HistoryVisibility = 'visible' | 'fog' | 'black'
+
 export type HistoryResourcesType =
   | 'influence'
   | 'production'

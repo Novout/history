@@ -1,0 +1,104 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { useApplicationStore } from '../store/application'
+import { useMap } from '../use/map'
+import { useUtils } from '../use/utils'
+import { HistoryContainer } from '../types/sprite'
+import { makeGrid, makePlayer, makeUnits, useTestScene } from './helpers'
+
+// 6x6 map: the human owns only (2,2)
+const APP = () => useApplicationStore()
+const at = (x: number, y: number) => APP().terrain[y * 6 + x]
+
+beforeEach(() => {
+  const grid = makeGrid(6, 6)
+  grid[2 * 6 + 2].owner = 'Player 1'
+
+  const store = useTestScene(grid)
+  store.player = makePlayer({ name: 'Player 1' })
+  store.IA = [makePlayer({ name: 'IA 1', isIA: 'default' })]
+  store.barbarians = []
+})
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+describe('visibility', () => {
+  it('shows the land and its neighbours, fogs the next ring and blacks out the rest', () => {
+    const visibility = useMap().getVisibility()
+    const utils = useUtils()
+
+    APP().terrain.forEach((t) => {
+      const distance = utils.getHexDistance(at(2, 2), t)
+      const expected =
+        distance <= 1 ? 'visible' : distance === 2 ? 'fog' : 'black'
+
+      expect(visibility[t.id], `hex ${t.id}`).toBe(expected)
+    })
+  })
+
+  it('lets squads see their neighbours', () => {
+    at(5, 5).units = makeUnits('Player 1', { spearman: 1 })
+
+    const visibility = useMap().getVisibility()
+
+    expect(visibility[at(5, 5).id]).toBe('visible')
+    expect(visibility[at(4, 5).id]).toBe('visible')
+  })
+
+  it('shows the land of players the human knows', () => {
+    at(5, 5).owner = 'IA 1'
+    expect(useMap().getVisibility()[at(5, 5).id]).toBe('black')
+
+    APP().player!.players.known.push('IA 1')
+    expect(useMap().getVisibility()[at(5, 5).id]).toBe('visible')
+  })
+})
+
+describe('load', () => {
+  const fogOf = (id: number) =>
+    (APP().terrainContainer!.children[id] as HistoryContainer).children.find(
+      (c) => c.type === 'fog'
+    ) as HistoryContainer | undefined
+
+  it('draws faint fog on the ring and solid black beyond', () => {
+    useMap().load()
+
+    expect(fogOf(at(2, 2).id)).toBeUndefined()
+    expect(fogOf(at(2, 1).id)).toBeUndefined()
+
+    expect(fogOf(at(2, 0).id)?.visibility).toBe('fog')
+    expect(fogOf(at(5, 5).id)?.visibility).toBe('black')
+  })
+
+  it('keeps one fog layer per hex when loaded again', () => {
+    useMap().load()
+    useMap().load()
+
+    const hex = APP().terrainContainer!.children[
+      at(5, 5).id
+    ] as HistoryContainer
+    expect(hex.children.filter((c) => c.type === 'fog')).toHaveLength(1)
+  })
+
+  it('lifts the black as the territory grows', () => {
+    useMap().load()
+    // 2 hexes away: fog; 3 hexes away: black
+    expect(fogOf(at(4, 2).id)?.visibility).toBe('fog')
+    expect(fogOf(at(5, 2).id)?.visibility).toBe('black')
+
+    at(3, 2).owner = 'Player 1'
+    useMap().load()
+
+    expect(fogOf(at(4, 2).id)).toBeUndefined()
+    expect(fogOf(at(5, 2).id)?.visibility).toBe('fog')
+  })
+
+  it('draws squads on every visible hex, owned or not', () => {
+    at(2, 1).units = makeUnits('IA 1', { spearman: 1 })
+
+    useMap().load()
+
+    expect(APP().setSquadSprite).toHaveBeenCalledWith(at(2, 1))
+  })
+})

@@ -1,14 +1,13 @@
 import { Container, Graphics, Sprite, Text, Texture } from 'pixi.js'
 import { markRaw } from 'vue'
 import { useApplicationStore } from '../store/application'
-import {
-  HistoryContainer,
-  HistorySpriteHexagonOptions,
-} from '../types/sprite'
+import { HistoryContainer, HistorySpriteHexagonOptions } from '../types/sprite'
 import {
   HistoryMapCreateOptions,
   HistoryMapHexagonCreateOptions,
+  HistoryTerrain,
   HistoryTerrainType,
+  HistoryVisibility,
 } from '../types/map'
 import { useOptionsState } from '../store/options'
 import { useUtils } from './utils'
@@ -281,55 +280,82 @@ export const useMap = () => {
     APP.terrainContainer = terrain
   }
 
+  /**
+   * What the human sees of a hex: its own land, the land of players it knows
+   * and every hex next to its land or squads.
+   */
+  const isVisible = (terrain: HistoryTerrain) =>
+    (!!APP.player &&
+      !!terrain.owner &&
+      (terrain.owner === APP.player.name ||
+        player.isKnownPlayer(APP.player, terrain.owner))) ||
+    player.isAdjacentTerritory(APP.player, terrain) ||
+    !!player.isAdjacentUnitOwnerTerritory(APP.player, terrain)
+
+  /**
+   * Visibility of every hex, by terrain id: `visible`, `fog` for the ring of
+   * hexes right around the visible ones, `black` for the rest of the map.
+   */
+  const getVisibility = (): HistoryVisibility[] => {
+    const visible = APP.terrain.filter(isVisible)
+    const visibleIds = new Set(visible.map((t) => t.id))
+
+    return APP.terrain.map((t) => {
+      if (visibleIds.has(t.id)) return 'visible'
+
+      return visible.some((v) => utils.isAdjacentHex(v, t)) ? 'fog' : 'black'
+    })
+  }
+
   const load = () => {
-    APP.terrain.forEach((t1) => {
-      const index = APP.terrain.indexOf(t1)
+    const visibility = getVisibility()
+
+    APP.terrain.forEach((t1, index) => {
       const target = APP.terrainContainer?.children[index] as HistoryContainer
 
       const fog = target.children.find((c) => c.type === 'fog')
 
-      const setVisual = () => {
-        if (fog) target.removeChild(fog)
+      if (fog) target.removeChild(fog)
 
+      if (visibility[index] === 'visible') {
         if (t1.owner) {
           const p = player.getPlayer(t1.owner)
 
           APP.setTerrainColor(p as HistoryPlayer, index, false)
           APP.setCitySprite(index, t1)
-          APP.setSquadSprite(t1)
         }
-      }
 
-      if (
-        APP.player &&
-        t1.owner &&
-        player.isKnownPlayer(APP.player, t1.owner)
-      ) {
-        setVisual()
+        APP.setSquadSprite(t1)
 
         return
       }
 
-      if (
-        !player.isAdjacentTerritory(APP.player, t1) &&
-        !player.getTerritories(APP.player).find((t2) => t1 === t2) &&
-        !player.isAdjacentUnitOwnerTerritory(APP.player, t1)
-      ) {
-        if (fog) target.removeChild(fog)
+      const isBlack = visibility[index] === 'black'
 
-        const hex = factory.hexagon({
-          type: 'fog',
-          radius: OPTIONS.map.radius,
-          color: 0x000000,
-          colorAlpha: 0.8,
-        })
+      // the fog ring still shows the terrain faintly; the rest is unexplored.
+      // Black hexes get a black outline that reaches past their edges, so
+      // the antialiased seams between them do not let the terrain show.
+      const hex = factory.hexagon({
+        type: 'fog',
+        radius: OPTIONS.map.radius,
+        color: 0x000000,
+        colorAlpha: isBlack ? 1 : 0.8,
+        border: isBlack ? 4 : undefined,
+        borderAlpha: 1,
+      })
+      hex.visibility = visibility[index]
 
-        target.addChild(hex)
-      } else {
-        setVisual()
-      }
+      target.addChild(hex)
     })
   }
 
-  return { generateType, hexTerrain, hexOwner, create, load }
+  return {
+    generateType,
+    hexTerrain,
+    hexOwner,
+    create,
+    isVisible,
+    getVisibility,
+    load,
+  }
 }
