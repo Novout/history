@@ -1,4 +1,4 @@
-import { Container, Graphics } from 'pixi.js'
+import { Container, Graphics, Texture } from 'pixi.js'
 import { HistoryContainer } from '../types/sprite'
 
 export const useFactory = () => {
@@ -26,6 +26,7 @@ export const useFactory = () => {
     colorAlpha,
     border,
     borderAlpha,
+    texture,
   }: {
     type: string
     radius: number
@@ -33,6 +34,7 @@ export const useFactory = () => {
     colorAlpha?: number
     border?: number
     borderAlpha?: number
+    texture?: Texture
   }) => {
     const target = new Container() as HistoryContainer
     target.type = type
@@ -54,7 +56,12 @@ export const useFactory = () => {
       -radius / 2,
       -hexagonHeight / 2,
     ])
-    bg.fill({ color, alpha: colorAlpha || 1.0 })
+    // A texture is stretched over the hexagon bounds ('local' texture space).
+    bg.fill(
+      texture
+        ? { texture, alpha: colorAlpha || 1.0 }
+        : { color, alpha: colorAlpha || 1.0 }
+    )
     if (border) bg.stroke({ width: border, color, alpha: borderAlpha || 1.0 })
     target.addChild(bg)
 

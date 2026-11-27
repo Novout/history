@@ -1,5 +1,6 @@
 {
   "backgroundColor": "0x045033",
+  "texture": "/textures/forest.jpg",
   "treeColor": "0x013433",
   "isAccessible": true,
   "isColonizable": true,

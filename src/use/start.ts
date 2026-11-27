@@ -30,6 +30,10 @@ export const useStart = () => {
       { alias: 'icon_production', src: '/icons/production.svg' },
       { alias: 'icon_food', src: '/icons/food.svg' },
       { alias: 'icon_unit', src: '/icons/unit.svg' },
+      '/textures/plain.jpg',
+      '/textures/forest.jpg',
+      '/textures/snow.jpg',
+      '/textures/tundra.jpg',
     ])
 
     const viewport = new Viewport({

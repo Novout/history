@@ -1,4 +1,4 @@
-import { Container, Graphics, Sprite, Text } from 'pixi.js'
+import { Container, Graphics, Sprite, Text, Texture } from 'pixi.js'
 import { markRaw } from 'vue'
 import { useApplicationStore } from '../store/application'
 import {
@@ -79,11 +79,14 @@ export const useMap = () => {
   const hexTerrain = (
     options: HistoryMapHexagonCreateOptions
   ): HistoryContainer => {
+    const texture: string | undefined = options.typeDefine.texture
+
     const target = factory.hexagon({
       type: 'fog',
       radius: OPTIONS.map.radius,
       color: Number(options.typeDefine.backgroundColor),
-      colorAlpha: 0.6,
+      colorAlpha: texture ? 0.95 : 0.6,
+      texture: texture ? Texture.from(texture) : undefined,
     })
 
     const { x, y } = factory.hexagonTile({
@@ -119,6 +122,28 @@ export const useMap = () => {
 
         target.addChild(tree)
       })
+    }
+
+    if (options.type === 'water') {
+      const waves = new Graphics()
+      const rows: [number, number, number][] = [
+        [-60, -45, 3],
+        [-45, -5, 4],
+        [-55, 35, 3],
+      ]
+
+      rows.forEach(([startX, y, count]) => {
+        waves.moveTo(startX, y)
+        for (let i = 0; i < count; i++) {
+          const x = startX + i * 30
+          waves.quadraticCurveTo(x + 7.5, y - 6, x + 15, y)
+          waves.quadraticCurveTo(x + 22.5, y + 6, x + 30, y)
+        }
+      })
+
+      waves.stroke({ width: 2, color: 0xffffff, alpha: 0.35 })
+
+      target.addChild(waves)
     }
 
     const production = new Container()
