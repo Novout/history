@@ -80,3 +80,4 @@ Shared TypeScript types (`map`, `player`, `units`, `battle`, `stores`, `actions`
 - Each terrain hex is a `Container` whose children are tagged with a custom `type` (`'fog'`, `'territory'`, `'city'`, `'unit'`) and looked up/removed by that tag. Only `Container`s hold children; `Graphics` are leaves.
 - Use the v8 Graphics API (`.poly()/.rect()` then `.fill({...})/.stroke({...})`), `new Text({ text, style })`, `Sprite.from('<asset alias>')`, `eventMode = 'static'` and `new Color(str).toNumber()`.
 - Colors in `src/defines/terrain/*.json` are `"0x..."` strings: convert with `Number()` before passing to Pixi.
+- Terrain textures: a terrain JSON may set `"texture": "/textures/<name>.jpg"` (files in `public/textures/`, CC0 from Poly Haven, 256 px). Preload the path in `Assets.load` in `start.ts`; `factory.hexagon({ texture })` stretches it over the hex. Water has no texture and draws waves in `map.ts`.
