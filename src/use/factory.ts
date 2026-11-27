@@ -1,5 +1,5 @@
-import { Graphics } from 'pixi.js'
-import { HistoryGraphics } from '../types/sprite'
+import { Container, Graphics } from 'pixi.js'
+import { HistoryContainer } from '../types/sprite'
 
 export const useFactory = () => {
   const hexagonTile = (options: { radius: number; x: number; y: number }) => {
@@ -34,15 +34,13 @@ export const useFactory = () => {
     border?: number
     borderAlpha?: number
   }) => {
-    const target: HistoryGraphics = new Graphics()
+    const target = new Container() as HistoryContainer
     target.type = type
 
-    const bg: HistoryGraphics = new Graphics()
-    if (border) bg.lineStyle(border, color, borderAlpha || 1.0)
-    bg.beginFill(color, colorAlpha || 1.0)
+    const bg = new Graphics()
 
     const hexagonHeight = radius * Math.sqrt(3)
-    bg.drawPolygon([
+    bg.poly([
       -radius,
       0,
       -radius / 2,
@@ -56,7 +54,8 @@ export const useFactory = () => {
       -radius / 2,
       -hexagonHeight / 2,
     ])
-    bg.endFill()
+    bg.fill({ color, alpha: colorAlpha || 1.0 })
+    if (border) bg.stroke({ width: border, color, alpha: borderAlpha || 1.0 })
     target.addChild(bg)
 
     return target

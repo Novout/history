@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { HistoryPlayer } from '../types/player'
-import { HistoryContainer, HistoryGraphics } from '../types/sprite'
+import { HistoryContainer } from '../types/sprite'
 import { ApplicatonState } from '../types/stores'
 import { useUtils } from '../use/utils'
 import {
@@ -8,7 +8,7 @@ import {
   HistoryTerrainStructure,
   HistoryTerrainUnits,
 } from '../types/map'
-import { Container, Graphics, Loader, Sprite, Text, utils } from 'pixi.js'
+import { Color, Container, Graphics, Sprite, Text } from 'pixi.js'
 import { usePlayer } from '../use/player'
 import { useMap } from '../use/map'
 import COST_DEFINE from '../defines/cost.json'
@@ -83,12 +83,10 @@ export const useApplicationStore = defineStore('application', {
     ) {
       const target = this.terrainContainer?.children[index] as HistoryContainer
 
-      // @ts-expect-error
       const tr = target.children.find((c) => c.type === 'territory')
 
       if (tr) target.removeChild(tr)
 
-      // @ts-expect-error
       const fog = target.children.find((c) => c.type === 'fog')
 
       if (!fog && (!newPlayer || !player.isIA)) {
@@ -96,7 +94,7 @@ export const useApplicationStore = defineStore('application', {
           id: index,
           x: 0,
           y: 0,
-          color: utils.string2hex(player.color),
+          color: new Color(player.color).toNumber(),
         })
 
         target?.addChild(terrain)
@@ -107,10 +105,8 @@ export const useApplicationStore = defineStore('application', {
         terrain.id
       ] as HistoryContainer
 
-      // @ts-expect-error
       const tr = target.children.find((c) => c.type === 'territory')
 
-      // @ts-expect-error
       const city = target.children.find((c) => c.type === 'city')
 
       if (tr) target.removeChild(tr)
@@ -202,7 +198,6 @@ export const useApplicationStore = defineStore('application', {
           index
         ] as HistoryContainer
 
-        // @ts-expect-error
         const fog = target.children.find((c) => c.type === 'fog')
 
         if (!fog && (!newPlayer || !player.isIA)) {
@@ -213,20 +208,21 @@ export const useApplicationStore = defineStore('application', {
     setCitySprite(index: number, terrain: HistoryTerrain) {
       const target = this.terrainContainer?.children[index] as HistoryContainer
 
-      // @ts-expect-error
       const city = target.children.find((c) => c.type === 'city')
 
       if (city) target.removeChild(city)
 
-      const text = new Text(terrain.city?.name, {
-        fontFamily: 'Arial',
-        fontSize: 20,
-        fill: 0xffffff,
-        align: 'center',
-      })
+      const text = new Text({
+        text: terrain.city?.name,
+        style: {
+          fontFamily: 'Arial',
+          fontSize: 20,
+          fill: 0xffffff,
+          align: 'center',
+        },
+      }) as Text & Record<string, any>
       text.x -= text.width / 2
       text.y += 10
-      // @ts-expect-error
       text.type = 'city'
 
       target.addChild(text)
@@ -517,7 +513,6 @@ export const useApplicationStore = defineStore('application', {
 
       this.removeSquadSprite(tr)
 
-      // @ts-expect-error
       const fog = target.children.find((c) => c.type === 'fog')
 
       if (fog) return
@@ -529,30 +524,29 @@ export const useApplicationStore = defineStore('application', {
       const container = new Container() as HistoryContainer
       container.type = 'unit'
 
-      const rect = new Graphics() as HistoryGraphics
-      rect.lineStyle(2, utils.string2hex(player.color))
-      rect.drawRect(0, 0, 80, 50)
+      const rect = new Graphics()
+        .rect(0, 0, 80, 50)
+        .stroke({ width: 2, color: new Color(player.color).toNumber() })
       rect.x = -25
       rect.y += 22
 
-      const icon = Sprite.from(
-        // @ts-expect-error
-        Loader.shared.resources['icon_unit'].texture
-      )
+      const icon = Sprite.from('icon_unit')
       icon.x -= icon.width / 2
       icon.y += 30
       icon.height = 30
       icon.width = 30
 
-      const text = new Text(usePlayer().getUnitsCountByWeightInTerrain(tr), {
-        fontFamily: 'Arial',
-        fontSize: 25,
-        fill: 0xffffff,
-        align: 'center',
-      })
+      const text = new Text({
+        text: usePlayer().getUnitsCountByWeightInTerrain(tr),
+        style: {
+          fontFamily: 'Arial',
+          fontSize: 25,
+          fill: 0xffffff,
+          align: 'center',
+        },
+      }) as Text & Record<string, any>
       text.x -= text.width / 2 - 30
       text.y += 30
-      // @ts-expect-error
       text.type = 'city'
 
       container.addChild(rect)
@@ -564,7 +558,6 @@ export const useApplicationStore = defineStore('application', {
     removeSquadSprite(tr: HistoryTerrain) {
       const target = this.terrainContainer?.children[tr.id] as HistoryContainer
 
-      // @ts-expect-error
       const unit = target.children.find((c) => c.type === 'unit')
       if (unit) target.removeChild(unit)
     },

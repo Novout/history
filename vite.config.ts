@@ -43,6 +43,5 @@ export default defineConfig({
   ],
   build: {
     emptyOutDir: true,
-    minify: 'esbuild'
   },
 })

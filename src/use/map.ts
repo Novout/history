@@ -1,8 +1,8 @@
-import { Container, Graphics, Loader, Sprite, Text } from 'pixi.js'
+import { Container, Graphics, Sprite, Text } from 'pixi.js'
+import { markRaw } from 'vue'
 import { useApplicationStore } from '../store/application'
 import {
   HistoryContainer,
-  HistoryGraphics,
   HistorySpriteHexagonOptions,
 } from '../types/sprite'
 import {
@@ -28,7 +28,6 @@ export const useMap = () => {
   const listeners = useListeners()
   const factory = useFactory()
   const player = usePlayer()
-  const loader = Loader.shared
 
   const getSize = (): { width: number; height: number } => {
     switch (OPTIONS.map.size) {
@@ -83,7 +82,7 @@ export const useMap = () => {
     const target = factory.hexagon({
       type: 'fog',
       radius: OPTIONS.map.radius,
-      color: options.typeDefine.backgroundColor,
+      color: Number(options.typeDefine.backgroundColor),
       colorAlpha: 0.6,
     })
 
@@ -95,113 +94,64 @@ export const useMap = () => {
     target.x = x
     target.y = y
     target.id = options.id
-    target.interactive = true
-    target.buttonMode = true
+    target.eventMode = 'static'
+    target.cursor = 'pointer'
     target.on('click', listeners.onTerrainInfo)
-    target.on('touch', listeners.onTerrainInfo)
+    target.on('tap', listeners.onTerrainInfo)
 
     if (options.type === 'forest') {
-      const tree1: HistoryGraphics = new Graphics()
+      const color = Number(options.typeDefine.treeColor)
+      const positions = [
+        [30, 30],
+        [-20, 0],
+        [40, -20],
+        [10, 0],
+        [-15, 50],
+      ]
 
-      tree1.beginFill(Number(options.typeDefine.borderColor), 1)
-      tree1.lineStyle(0, Number(options.typeDefine.borderColor), 1)
-      tree1.moveTo(30, 0)
-      tree1.lineTo(15, 30)
-      tree1.lineTo(0, 0)
-      tree1.lineTo(15, 0)
-      tree1.endFill()
-      tree1.rotation = 3
-      tree1.x = 30
-      tree1.y = 30
+      positions.forEach(([x, y]) => {
+        const tree = new Graphics()
+          .poly([30, 0, 15, 30, 0, 0, 15, 0])
+          .fill({ color, alpha: 1 })
+        tree.rotation = 3
+        tree.x = x
+        tree.y = y
 
-      const tree2: HistoryGraphics = new Graphics()
-
-      tree2.beginFill(Number(options.typeDefine.borderColor), 1)
-      tree2.lineStyle(0, Number(options.typeDefine.borderColor), 1)
-      tree2.moveTo(30, 0)
-      tree2.lineTo(15, 30)
-      tree2.lineTo(0, 0)
-      tree2.lineTo(15, 0)
-      tree2.endFill()
-      tree2.rotation = 3
-      tree2.x = -20
-      tree2.y = 0
-
-      const tree3: HistoryGraphics = new Graphics()
-
-      tree3.beginFill(Number(options.typeDefine.borderColor), 1)
-      tree3.lineStyle(0, Number(options.typeDefine.borderColor), 1)
-      tree3.moveTo(30, 0)
-      tree3.lineTo(15, 30)
-      tree3.lineTo(0, 0)
-      tree3.lineTo(15, 0)
-      tree3.endFill()
-      tree3.rotation = 3
-      tree3.x = 40
-      tree3.y = -20
-
-      const tree4: HistoryGraphics = new Graphics()
-
-      tree4.beginFill(Number(options.typeDefine.borderColor), 1)
-      tree4.lineStyle(0, Number(options.typeDefine.borderColor), 1)
-      tree4.moveTo(30, 0)
-      tree4.lineTo(15, 30)
-      tree4.lineTo(0, 0)
-      tree4.lineTo(15, 0)
-      tree4.endFill()
-      tree4.rotation = 3
-      tree4.x = 10
-      tree4.y = 0
-
-      const tree5: HistoryGraphics = new Graphics()
-
-      tree5.beginFill(Number(options.typeDefine.borderColor), 1)
-      tree5.lineStyle(0, Number(options.typeDefine.borderColor), 1)
-      tree5.moveTo(30, 0)
-      tree5.lineTo(15, 30)
-      tree5.lineTo(0, 0)
-      tree5.lineTo(15, 0)
-      tree5.endFill()
-      tree5.rotation = 3
-      tree5.x = -15
-      tree5.y = 50
-
-      target.addChild(tree1)
-      target.addChild(tree2)
-      target.addChild(tree3)
-      target.addChild(tree4)
-      target.addChild(tree5)
+        target.addChild(tree)
+      })
     }
 
     const production = new Container()
     production.y = -50
     production.x = 30
-    const productionIcon = Sprite.from(
-      // @ts-expect-error
-      loader.resources['icon_production'].texture
-    )
+    const productionIcon = Sprite.from('icon_production')
     productionIcon.x = -26
     production.addChild(productionIcon)
-    const productionValue = new Text(String(options.resources.production), {
-      fontFamily: 'Arial',
-      fontSize: 16,
-      fill: 0xe0b14a,
-      align: 'center',
+    const productionValue = new Text({
+      text: String(options.resources.production),
+      style: {
+        fontFamily: 'Arial',
+        fontSize: 16,
+        fill: 0xe0b14a,
+        align: 'center',
+      },
     })
     production.addChild(productionValue)
 
     const food = new Container()
     food.y = -25
     food.x = 30
-    // @ts-expect-error
-    const foodIcon = Sprite.from(loader.resources['icon_food'].texture)
+    const foodIcon = Sprite.from('icon_food')
     foodIcon.x = -26
     food.addChild(foodIcon)
-    const foodValue = new Text(String(options.resources.food), {
-      fontFamily: 'Arial',
-      fontSize: 18,
-      fill: 0xe0b14a,
-      align: 'center',
+    const foodValue = new Text({
+      text: String(options.resources.food),
+      style: {
+        fontFamily: 'Arial',
+        fontSize: 18,
+        fill: 0xe0b14a,
+        align: 'center',
+      },
     })
     food.addChild(foodValue)
 
@@ -209,11 +159,14 @@ export const useMap = () => {
     target.addChild(food)
 
     if (OPTIONS.debug) {
-      const text = new Text(String(options.id), {
-        fontFamily: 'Arial',
-        fontSize: 16,
-        fill: 0xff1010,
-        align: 'center',
+      const text = new Text({
+        text: String(options.id),
+        style: {
+          fontFamily: 'Arial',
+          fontSize: 16,
+          fill: 0xff1010,
+          align: 'center',
+        },
       })
       text.y = 50
       text.x = -40
@@ -254,7 +207,7 @@ export const useMap = () => {
     let counterY = 0
     let ID = 0
 
-    const terrain = new Container()
+    const terrain = markRaw(new Container())
 
     for (let y = opts.radius * 2; counterY < height; y += opts.radius * 1.8) {
       for (let x = opts.radius * 2; counterX < width; x += opts.radius * 1.5) {
@@ -308,7 +261,6 @@ export const useMap = () => {
       const index = APP.terrain.indexOf(t1)
       const target = APP.terrainContainer?.children[index] as HistoryContainer
 
-      // @ts-expect-error
       const fog = target.children.find((c) => c.type === 'fog')
 
       const setVisual = () => {

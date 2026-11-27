@@ -1,5 +1,6 @@
-import { Application, Loader } from 'pixi.js'
+import { Application, Assets } from 'pixi.js'
 import { Viewport } from 'pixi-viewport'
+import { markRaw } from 'vue'
 import { useEventListener } from '@vueuse/core'
 import { useApplicationStore } from '../store/application'
 import { useOptionsState } from '../store/options'
@@ -13,45 +14,49 @@ export const useStart = () => {
 
   const game = useGame()
 
-  const create = () => {
-    const app = new Application({
+  const create = async () => {
+    const app = new Application()
+
+    await app.init({
       antialias: true,
       resolution: devicePixelRatio,
+      autoDensity: true,
       backgroundAlpha: 0.75,
+      width: window.innerWidth,
+      height: window.innerHeight,
     })
-    app.renderer.resize(window.innerWidth, window.innerHeight)
 
-    const loader = Loader.shared
-    loader.add('icon_production', '/icons/production.svg')
-    loader.add('icon_food', '/icons/food.svg')
-    loader.add('icon_unit', '/icons/unit.svg')
+    await Assets.load([
+      { alias: 'icon_production', src: '/icons/production.svg' },
+      { alias: 'icon_food', src: '/icons/food.svg' },
+      { alias: 'icon_unit', src: '/icons/unit.svg' },
+    ])
 
     const viewport = new Viewport({
       screenWidth: window.innerWidth,
       screenHeight: window.innerHeight,
       worldWidth: 999999999,
       worldHeight: 999999999,
-      interaction: app.renderer.plugins.interaction,
+      events: app.renderer.events,
     })
 
     app.stage.addChild(viewport)
 
     viewport.drag()
 
-    document.querySelector('#game')?.appendChild(app.view)
+    document.querySelector('#game')?.appendChild(app.canvas)
 
     useEventListener('resize', () => {
       app.renderer.resize(window.innerWidth, window.innerHeight)
+      viewport.resize(window.innerWidth, window.innerHeight)
     })
 
-    APP.context = app
-    APP.viewport = viewport
+    APP.context = markRaw(app)
+    APP.viewport = markRaw(viewport)
 
-    loader.load(() => {
-      game.start()
+    game.start()
 
-      CYCLE.started = true
-    })
+    CYCLE.started = true
   }
 
   const destroy = () => {

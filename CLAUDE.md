@@ -4,7 +4,7 @@ This file gives Claude Code guidance for working in this repository.
 
 ## Project overview
 
-**History** is a study project: a turn-based 4X strategy game that runs in the browser. It is built with **Vue 3** (UI/HUD), **Pinia** (all game state), **Pixi.js v6** + **pixi-viewport** (hex map rendering) and **Vite 3**. Styling uses **UnoCSS** (Uno + Wind presets, Google fonts Poppins/Raleway).
+**History** is a study project: a turn-based 4X strategy game that runs in the browser. It is built with **Vue 3** (UI/HUD), **Pinia** (all game state), **Pixi.js v8** + **pixi-viewport v7** (hex map rendering) and **Vite 8**. Styling uses **UnoCSS** (Uno + Wind presets, Google fonts Poppins/Raleway).
 
 User-facing text (toasts, labels) is in Portuguese; code identifiers are in English.
 
@@ -17,10 +17,11 @@ pnpm install
 pnpm dev        # Vite dev server on http://localhost:3000
 pnpm build      # production build to dist/
 pnpm preview    # build + preview on port 5000
+pnpm type-check # vue-tsc --noEmit
 pnpm format     # Prettier on src/**/*.{vue,ts}
 ```
 
-There is no test suite or linter beyond Prettier and TypeScript.
+There is no test suite. `pnpm type-check` runs `vue-tsc --noEmit` (also run by `pnpm build`). TypeScript is pinned to 6.x because vue-tsc does not support TS 7 yet.
 
 ## Code style
 
@@ -34,7 +35,7 @@ There is no test suite or linter beyond Prettier and TypeScript.
 
 ### Entry and lifecycle
 - `src/main.ts` mounts the app with Pinia, `vue-directive-providers` and `vue-toastification`.
-- `src/App.vue` calls `useStart()` (`src/use/start.ts`), which creates the Pixi `Application` and `Viewport`, loads assets from `public/icons`, then calls `useGame().start()` and sets `CYCLE.started`. Before start, `GameNew` (new-game screen) is shown; after, `GameProvider` (HUD + map).
+- `src/App.vue` calls `useStart()` (`src/use/start.ts`), whose async `create()` initializes the Pixi `Application` (`await app.init`), loads icons from `public/icons` via `Assets` (aliases `icon_production`, `icon_food`, `icon_unit`), creates the `Viewport`, then calls `useGame().start()` and sets `CYCLE.started`. Before start, `GameNew` (new-game screen) is shown; after, `GameProvider` (HUD + map).
 
 ### State (`src/store/`)
 All game state lives in Pinia stores ("only Vue Pinia statement values").
@@ -73,3 +74,9 @@ Shared TypeScript types (`map`, `player`, `units`, `battle`, `stores`, `actions`
 - Hex-based terrain with per-type settings.
 - Troops are Ikariam-style: grouped per hex, moved hex-to-hex, combat is count- and line-based (front/back lines).
 - Resources: food, production, influence, science.
+
+## Pixi v8 conventions
+- Pixi objects stored in Pinia (`context`, `viewport`, `terrainContainer`) are wrapped in `markRaw` so Vue does not proxy them.
+- Each terrain hex is a `Container` whose children are tagged with a custom `type` (`'fog'`, `'territory'`, `'city'`, `'unit'`) and looked up/removed by that tag. Only `Container`s hold children; `Graphics` are leaves.
+- Use the v8 Graphics API (`.poly()/.rect()` then `.fill({...})/.stroke({...})`), `new Text({ text, style })`, `Sprite.from('<asset alias>')`, `eventMode = 'static'` and `new Color(str).toNumber()`.
+- Colors in `src/defines/terrain/*.json` are `"0x..."` strings: convert with `Number()` before passing to Pixi.

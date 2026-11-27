@@ -21,7 +21,6 @@ export const usePlayer = () => {
     const index = APP.terrain.indexOf(terrain)
     const target = APP.terrainContainer?.children[index] as HistoryContainer
 
-    // @ts-expect-error
     const fog = target.children.find((c) => c.type === 'fog')
 
     return !!fog

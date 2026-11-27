@@ -12,13 +12,12 @@ export const useListeners = () => {
 
     if (APP.actives.terrainClicked) {
       const target = APP.terrainContainer?.children[
-        e.target.id
+        e.currentTarget.id
       ] as HistoryContainer
 
-      // @ts-expect-error
       if (target.children.find((c) => c.type === 'fog')) return
 
-      APP.actives.terrain = e.target.id
+      APP.actives.terrain = e.currentTarget.id
 
       await nextTick
 

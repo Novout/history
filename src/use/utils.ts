@@ -1,4 +1,4 @@
-import { BaseTexture, Texture } from 'pixi.js'
+import { Texture } from 'pixi.js'
 import { useApplicationStore } from '../store/application'
 import { HistoryTerrain } from '../types/map'
 
@@ -38,10 +38,7 @@ export const useUtils = () => {
     const img = new Image()
     img.src = url
 
-    const base = new BaseTexture(img)
-    const texture = new Texture(base)
-
-    return texture
+    return Texture.from(img)
   }
 
   const isAdjacentHex = (
