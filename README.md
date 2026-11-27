@@ -29,3 +29,8 @@ A 4X Strategy Game in Web Browser with Pixi.js v6, Vite 3.x and Vue 3.x. Only fo
 - Ikariam-style War;
 - Groups in hex-to-hex;
 - Count + line-type based.
+
+## Credits
+
+- Castle icon by [Delapouite](https://delapouite.com/) from [game-icons.net](https://game-icons.net/1x1/delapouite/castle.html), licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+- Terrain textures from [Poly Haven](https://polyhaven.com/) (CC0).

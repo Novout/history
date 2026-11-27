@@ -212,20 +212,50 @@ export const useApplicationStore = defineStore('application', {
 
       if (city) target.removeChild(city)
 
+      if (!terrain.city) return
+
+      const container = new Container() as HistoryContainer
+      container.type = 'city'
+
+      const owner = terrain.owner
+        ? usePlayer().getPlayer(terrain.owner)
+        : undefined
+
+      const castleX = -32
+      const castleY = -18
+
+      // Light badge keeps the owner-colored castle readable on any terrain
+      const backdrop = new Graphics()
+        .circle(castleX, castleY, 30)
+        .fill({ color: 0xffffff, alpha: 0.8 })
+        .stroke({ width: 2, color: 0x000000, alpha: 0.4 })
+
+      const castle = Sprite.from('icon_castle')
+      castle.anchor.set(0.5)
+      castle.width = 46
+      castle.height = 46
+      castle.x = castleX
+      castle.y = castleY
+      castle.tint = owner ? new Color(owner.color).toNumber() : 0xffffff
+
       const text = new Text({
-        text: terrain.city?.name,
+        text: terrain.city.name,
         style: {
           fontFamily: 'Arial',
           fontSize: 20,
           fill: 0xffffff,
           align: 'center',
+          dropShadow: { color: 0x000000, alpha: 0.8, blur: 2, distance: 1 },
         },
-      }) as Text & Record<string, any>
+      })
       text.x -= text.width / 2
       text.y += 10
-      text.type = 'city'
 
-      target.addChild(text)
+      container.addChild(backdrop)
+      container.addChild(castle)
+      container.addChild(text)
+
+      target.addChild(container)
     },
     upgradeCity(player: HistoryPlayer | null, terrain?: HistoryTerrain) {
       if (!player) return

@@ -30,6 +30,7 @@ export const useStart = () => {
       { alias: 'icon_production', src: '/icons/production.svg' },
       { alias: 'icon_food', src: '/icons/food.svg' },
       { alias: 'icon_unit', src: '/icons/unit.svg' },
+      { alias: 'icon_castle', src: '/icons/castle.svg' },
       '/textures/plain.jpg',
       '/textures/forest.jpg',
       '/textures/snow.jpg',
