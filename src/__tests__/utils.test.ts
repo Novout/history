@@ -79,7 +79,14 @@ describe('useUtils', () => {
     })
 
     it('generates a # prefixed hex color', () => {
-      expect(useUtils().getRandomColor()).toMatch(/^#[0-9a-f]{1,6}$/)
+      expect(useUtils().getRandomColor()).toMatch(/^#[0-9a-f]{6}$/)
+    })
+
+    it('pads small random colors to 6 digits', () => {
+      // 0x0aaf34 would come out as 'aaf34' without padding
+      vi.spyOn(Math, 'random').mockReturnValue(0x0aaf34 / 16777215)
+
+      expect(useUtils().getRandomColor()).toBe('#0aaf34')
     })
   })
 

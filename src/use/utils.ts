@@ -87,7 +87,11 @@ export const useUtils = () => {
   const getRandomColor = (hex?: string): string => {
     hex = hex ? hex.slice(1) : undefined
 
-    const h = hex || Math.floor(Math.random() * 16777215).toString(16)
+    const h =
+      hex ||
+      Math.floor(Math.random() * 16777215)
+        .toString(16)
+        .padStart(6, '0')
 
     return `#${h}`
   }

@@ -149,6 +149,8 @@ export const useGame = () => {
 
     runTerrainSets()
 
+    BATTLE.showPlayerRoundBattles()
+
     if (progress.isLoading) progress.done()
   }
 

@@ -5,7 +5,7 @@
   >
     <H2>Batalhas</H2>
     <div
-      @click="onOpenBattle(index)"
+      @click="onOpenBattle(battle)"
       v-for="(battle, index) in BATTLE.getPlayerBattles"
       :key="index"
       class="cursor-pointer"
@@ -13,13 +13,13 @@
       <div class="flex items-start gap-2">
         <div>
           <IconAttacker
-            v-if="APP.player?.name === battle.attacker.owner"
+            v-if="APP.player?.name === battle.attackerOwner"
             class="w-6 h-6"
           />
           <IconDefender v-else class="w-6 h-6" />
         </div>
         <p class="font-bold truncate">
-          Batalha {{ index }} - {{ battle.round?.value }}
+          Batalha em {{ battle.terrainId }} - {{ battle.round?.value }}
         </p>
       </div>
     </div>
@@ -30,12 +30,15 @@
   import { nextTick } from 'vue'
   import { useApplicationStore } from '../../store/application'
   import { useBattleStore } from '../../store/battle'
+  import { HistoryBattle } from '../../types/battle'
 
   const BATTLE = useBattleStore()
   const APP = useApplicationStore()
 
-  const onOpenBattle = async (id: number) => {
-    APP.actives.terrain = id
+  const onOpenBattle = async (battle: HistoryBattle) => {
+    // the list is filtered: find the battle in the full list
+    APP.actives.battleClicked = BATTLE.battles.indexOf(battle)
+    APP.absolute.terrainInfo = false
 
     await nextTick
 

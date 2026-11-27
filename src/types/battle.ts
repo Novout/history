@@ -14,13 +14,30 @@ export interface HistoryBattleRound {
   defender: HistoryBattleRoundPlayer
 }
 
+/** Units (or wall pieces) lost, by type. */
+export type HistoryBattleLosses = Partial<Record<HistoryUnitType, number>>
+
+/** What happened in the last battle round that was fought. */
+export interface HistoryBattleReport {
+  /** Game round (cycle round) in which it was fought */
+  gameRound: number
+  /** Battle round number that was fought */
+  battleRound: number
+  attacker: HistoryBattleLosses
+  defender: HistoryBattleLosses
+}
+
 export interface HistoryBattle {
   terrainId: number
   isActive: boolean
   winner?: string
   attacker: HistoryTerrain
   defender: HistoryTerrain
+  /** Player names, kept after their squads are gone */
+  attackerOwner?: string
+  defenderOwner?: string
   round?: HistoryBattleRound
+  lastReport?: HistoryBattleReport
 }
 
 export interface HistoryBattleSlotUnit {

@@ -7,6 +7,22 @@ import { useBattle } from '../use/battle'
 import { usePlayer } from '../use/player'
 import { useUtils } from '../use/utils'
 import { useApplicationStore } from './application'
+import { useCycleState } from './cycle'
+
+const getAttackerName = (battle: HistoryBattle) =>
+  battle.attackerOwner ?? battle.attacker.units?.owner
+
+const getDefenderName = (battle: HistoryBattle) =>
+  battle.defenderOwner ?? battle.defender.units?.owner
+
+const isPlayerBattle = (battle: HistoryBattle) => {
+  const name = useApplicationStore().player?.name
+
+  return (
+    !!name &&
+    (getAttackerName(battle) === name || getDefenderName(battle) === name)
+  )
+}
 
 export const useBattleStore = defineStore('battle', {
   state: (): BattleState => ({
@@ -14,23 +30,30 @@ export const useBattleStore = defineStore('battle', {
   }),
   actions: {
     runBattles() {
+      const APP = useApplicationStore()
+      const battles = useBattle()
+      const gameRound = useCycleState().round
+
       this.battles?.forEach((battle) => {
         if (!battle.isActive || !battle.round) return
 
-        const asWall = useBattle().asType(battle.round.defender, 'wall')
+        const attackerBefore = battles.getAliveByType(battle.round.attacker)
+        const defenderBefore = battles.getAliveByType(battle.round.defender)
+
+        const asWall = battles.asType(battle.round.defender, 'wall')
 
         const attackerDmg = asWall
-          ? useBattle().damageInWall(
+          ? battles.damageInWall(
               battle.round.attacker,
               battle.defender.city!.structure.wall === 0
             )
-          : useBattle().damageInUnits(battle.round.attacker)
+          : battles.damageInUnits(battle.round.attacker)
         const defenderDmg = asWall
-          ? useBattle().damageInUnitsWithWall(battle.round.defender)
-          : useBattle().damageInUnits(battle.round.defender)
+          ? battles.damageInUnitsWithWall(battle.round.defender)
+          : battles.damageInUnits(battle.round.defender)
 
         if (asWall) {
-          const result = useBattle().wallSet(
+          const result = battles.wallSet(
             battle.round.defender[0],
             attackerDmg,
             battle.defender.city!.structure.wall
@@ -41,46 +64,69 @@ export const useBattleStore = defineStore('battle', {
               (d) => d[1] !== 'wall'
             )
           } else {
-            battle.round.defender.map((d) => {
-              if (d[1] === 'wall') {
-                let _ = d
-
-                _[2] -= result
-
-                return _
-              }
+            battle.round.defender.forEach((d) => {
+              if (d[1] === 'wall') d[2] -= result
             })
           }
         } else {
-          battle.round.defender = useBattle().killUnits(
+          battle.round.defender = battles.killUnits(
             attackerDmg,
             battle.round.defender
           )
         }
 
-        battle.round.attacker = useBattle().killUnits(
+        battle.round.attacker = battles.killUnits(
           defenderDmg,
           battle.round.attacker
         )
 
+        battle.lastReport = {
+          gameRound,
+          battleRound: battle.round.value,
+          attacker: battles.getLosses(
+            attackerBefore,
+            battles.getAliveByType(battle.round.attacker)
+          ),
+          defender: battles.getLosses(
+            defenderBefore,
+            battles.getAliveByType(battle.round.defender)
+          ),
+        }
+
+        // the dead leave the squads on the map too
+        battles.syncSquad(
+          APP.terrain[battle.attacker.id],
+          battle.round.attacker
+        )
+        battles.syncSquad(
+          APP.terrain[battle.defender.id],
+          battle.round.defender
+        )
+
         const isADefeatedAttacker =
-          useBattle().getCounterUnitsInContext(battle.round.attacker) === 0
+          battles.getCounterUnitsInContext(battle.round.attacker) === 0
         const isADefeatedDefender =
-          useBattle().getCounterUnitsInContext(battle.round.defender) === 0
+          battles.getCounterUnitsInContext(battle.round.defender) === 0
+
+        const attackerName = getAttackerName(battle)
+        const defenderName = getDefenderName(battle)
+        const me = APP.player?.name
 
         if (isADefeatedAttacker) {
           battle.isActive = false
-          battle.winner = battle.defender.units?.owner
+          battle.winner = defenderName
 
-          useApplicationStore().terrain[battle.attacker.id].units = undefined
-          useApplicationStore().removeSquadSprite(battle.attacker)
+          APP.terrain[battle.attacker.id].units = undefined
+          APP.removeSquadSprite(battle.attacker)
 
-          useApplicationStore().terrain[battle.defender.id].units!.inCombat =
-            false
+          if (APP.terrain[battle.defender.id].units)
+            APP.terrain[battle.defender.id].units!.inCombat = false
 
-          if (battle.defender.owner === useApplicationStore().player?.name)
-            useToast().success(`Você ganhou a batalha ${battle.defender.id}!`)
-          if (battle.attacker.owner === useApplicationStore().player?.name)
+          if (defenderName === me)
+            useToast().success(
+              `Você ganhou a batalha em ${battle.defender.id}!`
+            )
+          if (attackerName === me)
             useToast().error(`Você perdeu a batalha em ${battle.defender.id}!`)
 
           return
@@ -88,44 +134,69 @@ export const useBattleStore = defineStore('battle', {
 
         if (isADefeatedDefender) {
           battle.isActive = false
-          battle.winner = battle.attacker.units?.owner
+          battle.winner = attackerName
 
-          useApplicationStore().terrain[battle.defender.id].units = undefined
-          useApplicationStore().removeSquadSprite(battle.defender)
+          APP.terrain[battle.defender.id].units = undefined
+          APP.removeSquadSprite(battle.defender)
 
-          useApplicationStore().terrain[battle.attacker.id].units!.inCombat =
-            false
+          APP.terrain[battle.attacker.id].units!.inCombat = false
 
-          if (battle.defender.owner === useApplicationStore().player?.name)
+          if (defenderName === me)
             useToast().error(`Você perdeu a batalha em ${battle.defender.id}!`)
-          if (battle.attacker.owner === useApplicationStore().player?.name)
+          if (attackerName === me)
             useToast().success(
               `Você ganhou a batalha em ${battle.defender.id}!`
             )
 
           if (useUtils().isAdjacentHex(battle.attacker, battle.defender))
-            useApplicationStore().setTerrainOwner(
+            APP.setTerrainOwner(
               usePlayer().getPlayer(battle.winner as string) as HistoryPlayer,
               battle.terrainId,
               false
             )
 
-          useApplicationStore().moveSquad(battle.attacker, battle.defender)
+          APP.moveSquad(battle.attacker, battle.defender)
 
           return
         }
 
+        APP.setSquadSprite(APP.terrain[battle.attacker.id])
+        APP.setSquadSprite(APP.terrain[battle.defender.id])
+
         battle.round.value++
       })
     },
+    /**
+     * Opens the battle window on the first of the human's battles to look at
+     * after a round: the ones still going and the ones that just ended.
+     */
+    showPlayerRoundBattles() {
+      const [first] = this.getPlayerRoundBattles
+
+      if (!first) return
+
+      const APP = useApplicationStore()
+
+      APP.absolute.terrainInfo = false
+      APP.actives.battleClicked = this.battles.indexOf(first)
+      APP.absolute.battleWindow = true
+    },
   },
   getters: {
-    getPlayerBattles(state) {
+    /** The human's battles that are still going. */
+    getPlayerBattles(state): HistoryBattle[] {
       return state.battles.filter(
-        ({ attacker, defender, winner }) =>
-          (attacker.units?.owner === useApplicationStore().player?.name ||
-            defender.units?.owner === useApplicationStore().player?.name) &&
-          !winner
+        (battle) => isPlayerBattle(battle) && !battle.winner
+      )
+    },
+    /** The human's battles going on or fought in the round that just passed. */
+    getPlayerRoundBattles(state): HistoryBattle[] {
+      const lastRound = useCycleState().round - 1
+
+      return state.battles.filter(
+        (battle) =>
+          isPlayerBattle(battle) &&
+          (battle.isActive || battle.lastReport?.gameRound === lastRound)
       )
     },
   },

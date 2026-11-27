@@ -541,6 +541,8 @@ export const useApplicationStore = defineStore('application', {
         winner: undefined,
         attacker: from,
         defender: to,
+        attackerOwner: attacker.name,
+        defenderOwner: defender.name,
         round: {
           value: 1,
           attacker: useBattle().getUnitsCounter(from, 'attacker'),

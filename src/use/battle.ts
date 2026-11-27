@@ -1,5 +1,6 @@
 import {
   HistoryBattle,
+  HistoryBattleLosses,
   HistoryBattleRoundPlayer,
   HistoryBattleRoundPlayerItem,
 } from '../types/battle'
@@ -333,7 +334,56 @@ export const useBattle = () => {
     }, 0)
   }
 
+  /**
+   * Units still standing per type. Damage can leave a fraction of a unit: a
+   * wounded unit is still standing, so counts round up.
+   */
+  const getAliveByType = (
+    context: HistoryBattleRoundPlayer
+  ): HistoryBattleLosses => {
+    const alive: HistoryBattleLosses = {}
+
+    context.forEach(([type, _, count]) => {
+      alive[type] = (alive[type] || 0) + Math.ceil(Math.max(count, 0))
+    })
+
+    return alive
+  }
+
+  /** Units per type in `before` that are no longer in `after`. */
+  const getLosses = (
+    before: HistoryBattleLosses,
+    after: HistoryBattleLosses
+  ): HistoryBattleLosses => {
+    const losses: HistoryBattleLosses = {}
+
+    ;(Object.keys(before) as HistoryUnitType[]).forEach((type) => {
+      const lost = (before[type] || 0) - (after[type] || 0)
+
+      if (lost > 0) losses[type] = lost
+    })
+
+    return losses
+  }
+
+  /** Makes the squad on the map match the units left in its battle line-up. */
+  const syncSquad = (
+    terrain: HistoryTerrain,
+    context: HistoryBattleRoundPlayer
+  ) => {
+    if (!terrain.units) return
+
+    const alive = getAliveByType(context)
+
+    ;(['spearman', 'archer', 'catapult', 'dragon'] as const).forEach((type) => {
+      terrain.units![type].count = alive[type] || 0
+    })
+  }
+
   return {
+    getAliveByType,
+    getLosses,
+    syncSquad,
     generateRandomBattle,
     splitUnitsByStack,
     getUnitsCounter,
