@@ -26,6 +26,64 @@ export const useUtils = () => {
     return arr[Math.floor(Math.random() * arr.length)]
   }
 
+  /**
+   * Hex steps between two terrains, ignoring obstacles. Matches the layout of
+   * `isAdjacentHex`: columns where even columns sit half a hex lower than odd
+   * ones (map widths are even, so column parity equals id parity).
+   */
+  const getHexDistance = (
+    a: { x: number; y: number },
+    b: { x: number; y: number }
+  ): number => {
+    const toCube = ({ x, y }: { x: number; y: number }) => {
+      const q = x
+      const r = y - (x + (x & 1)) / 2
+
+      return { q, r, s: -q - r }
+    }
+
+    const ca = toCube(a)
+    const cb = toCube(b)
+
+    return Math.max(
+      Math.abs(ca.q - cb.q),
+      Math.abs(ca.r - cb.r),
+      Math.abs(ca.s - cb.s)
+    )
+  }
+
+  /**
+   * Picks a free, colonizable terrain for a new player, as far as possible
+   * from every territory already owned (the other players' starting
+   * positions). The first player starts as far as possible from the centre
+   * of the map, which leaves the most room for the others. Ties are broken
+   * at random.
+   */
+  const getSpawnTerrainID = (): number => {
+    const free = APP.terrain.filter((t) => !t.owner && t.isColonizable)
+
+    if (free.length === 0) throw new Error('No free terrain to spawn a player')
+
+    let taken = APP.terrain.filter((t) => t.owner)
+
+    if (taken.length === 0) {
+      const centre = {
+        x: Math.round(Math.max(...APP.terrain.map((t) => t.x)) / 2),
+        y: Math.round(Math.max(...APP.terrain.map((t) => t.y)) / 2),
+      }
+
+      taken = [centre as HistoryTerrain]
+    }
+
+    const scored = free.map((t) => ({
+      id: t.id,
+      distance: Math.min(...taken.map((o) => getHexDistance(o, t))),
+    }))
+    const farthest = Math.max(...scored.map((s) => s.distance))
+
+    return getRandomInArray(scored.filter((s) => s.distance === farthest)).id
+  }
+
   const getRandomColor = (hex?: string): string => {
     hex = hex ? hex.slice(1) : undefined
 
@@ -74,6 +132,8 @@ export const useUtils = () => {
 
   return {
     loadImage,
+    getHexDistance,
+    getSpawnTerrainID,
     getRandomTerrainID,
     getRandomInArray,
     getRandomColor,

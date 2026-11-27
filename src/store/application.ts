@@ -43,7 +43,7 @@ export const useApplicationStore = defineStore('application', {
   }),
   actions: {
     setNewPlayer(player: HistoryPlayer) {
-      const id = useUtils().getRandomTerrainID()
+      const id = useUtils().getSpawnTerrainID()
 
       this.setTerrainOwner(player, id, true)
 

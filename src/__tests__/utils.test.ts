@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useUtils } from '../use/utils'
 import { useApplicationStore } from '../store/application'
-import { makeGrid, makeTerrain } from './helpers'
+import { usePlayer } from '../use/player'
+import { makeGrid, makePlayer, makeTerrain, useTestScene } from './helpers'
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -108,6 +109,111 @@ describe('useUtils', () => {
       )
 
       expect([...ids]).toEqual([2])
+    })
+  })
+})
+
+describe('spawn positions', () => {
+  describe('getHexDistance', () => {
+    const grid = makeGrid(6, 6)
+
+    it('is 1 exactly for adjacent hexes', () => {
+      const utils = useUtils()
+
+      grid.forEach((a) =>
+        grid.forEach((b) => {
+          expect(utils.getHexDistance(a, b) === 1).toBe(
+            utils.isAdjacentHex(a, b)
+          )
+        })
+      )
+    })
+
+    it('is 0 for the same hex and grows across the map', () => {
+      const utils = useUtils()
+
+      expect(utils.getHexDistance({ x: 2, y: 2 }, { x: 2, y: 2 })).toBe(0)
+      expect(utils.getHexDistance({ x: 0, y: 0 }, { x: 0, y: 5 })).toBe(5)
+      expect(utils.getHexDistance({ x: 0, y: 0 }, { x: 5, y: 0 })).toBe(5)
+      expect(utils.getHexDistance({ x: 0, y: 0 }, { x: 5, y: 5 })).toBe(7)
+    })
+  })
+
+  describe('getSpawnTerrainID', () => {
+    it('starts the first player on the edge of the map', () => {
+      const grid = makeGrid(6, 6)
+      useApplicationStore().terrain = grid
+
+      for (let i = 0; i < 10; i++) {
+        const { x, y } = grid[useUtils().getSpawnTerrainID()]
+
+        expect([x, y].some((v) => v === 0 || v === 5)).toBe(true)
+      }
+    })
+
+    it('spawns as far as possible from the other players', () => {
+      const grid = makeGrid(6, 6)
+      grid[0].owner = 'Player 1'
+      useApplicationStore().terrain = grid
+
+      // (4,5) and (5,5) are the hexes farthest from (0,0), 7 steps away
+      for (let i = 0; i < 10; i++) {
+        expect([34, 35]).toContain(useUtils().getSpawnTerrainID())
+      }
+    })
+
+    it('skips owned and non-colonizable terrain', () => {
+      const grid = makeGrid(6, 6)
+      grid[0].owner = 'Player 1'
+      grid[35].isColonizable = false
+      useApplicationStore().terrain = grid
+
+      const utils = useUtils()
+      const id = utils.getSpawnTerrainID()
+
+      expect(id).not.toBe(35)
+      // (4,5) is still 7 steps away
+      expect(id).toBe(34)
+    })
+
+    it('fails clearly when the map is full', () => {
+      const grid = makeGrid(2, 2)
+      grid.forEach((t) => (t.owner = 'Player 1'))
+      useApplicationStore().terrain = grid
+
+      expect(() => useUtils().getSpawnTerrainID()).toThrow(
+        'No free terrain to spawn a player'
+      )
+    })
+
+    it('keeps every starting city away from the others', () => {
+      for (let game = 0; game < 20; game++) {
+        const APP = useTestScene(makeGrid(6, 6))
+
+        // the default game: the human, 1 barbarian and 2 IAs
+        APP.setNewPlayer(makePlayer({ name: 'Player 1' }))
+        APP.setNewPlayer(
+          makePlayer({
+            name: 'Bárbaros 1',
+            isIA: 'barbarian',
+            isBarbarian: true,
+          })
+        )
+        APP.setNewPlayer(makePlayer({ name: 'Player 2', isIA: 'default' }))
+        APP.setNewPlayer(makePlayer({ name: 'Player 3', isIA: 'default' }))
+
+        const cities = usePlayer().getAllCityTerritories()
+        expect(cities).toHaveLength(4)
+
+        const utils = useUtils()
+        cities.forEach((a) =>
+          cities
+            .filter((b) => b.id !== a.id)
+            .forEach((b) => {
+              expect(utils.getHexDistance(a, b)).toBeGreaterThanOrEqual(3)
+            })
+        )
+      }
     })
   })
 })
