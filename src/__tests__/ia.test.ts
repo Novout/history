@@ -161,6 +161,17 @@ describe('useIA', () => {
     beforeEach(() => {
       at(3, 2).owner = human.name
       at(2, 2).units = makeUnits(ia.name, { spearman: 5 })
+      // the IA dislikes the human enough for war
+      ia.opinions[human.name] = -40
+    })
+
+    it('keeps the peace with neighbours it does not dislike', () => {
+      useCycleState().round = 10
+      ia.opinions[human.name] = -10
+
+      useIA().declareWars(ia, personality())
+
+      expect(ia.players.enemies).toEqual([])
     })
 
     it('keeps the peace during the grace period', () => {

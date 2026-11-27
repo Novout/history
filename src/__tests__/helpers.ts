@@ -96,6 +96,7 @@ export const makePlayer = (
   isBarbarian: false,
   isAlive: true,
   players: { known: [], allies: [], enemies: [] },
+  opinions: {},
   resources: makeResources({
     influence: 5,
     food: 30,

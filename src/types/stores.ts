@@ -19,11 +19,14 @@ export interface ApplicatonState {
     battleClicked: number
     /** Terrain id of the squad selected on the map, -1 for none */
     squad: number
+    /** Player shown in the diplomacy window */
+    diplomacy: string
   }
   absolute: {
     battleWindow: boolean
     battleInfo: boolean
     terrainInfo: boolean
+    diplomacy: boolean
   }
 }
 

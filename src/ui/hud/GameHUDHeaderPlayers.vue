@@ -27,6 +27,7 @@
         class="shadow-lg bg-blur border-b-5 rounded-b-md w-18"
         :style="{ borderColor: ia.color }"
         v-if="ia.isAlive"
+        @click="openDiplomacy(ia.name)"
       >
         <p
           v-if="APP.player?.players.known.includes(ia.name)"
@@ -48,6 +49,17 @@
           <IconMilitaryPower class="w-5 h-5" />
           <p>{{ player.getMilitaryPower(ia) }}</p>
         </div>
+        <div
+          v-if="APP.player?.players.known.includes(ia.name)"
+          class="flex text-sm items-center justify-between gap-1"
+          :title="`Opinião de ${ia.name} sobre você`"
+        >
+          <span
+            class="w-3 h-3 rounded-full"
+            :class="RELATION_DOT[diplomacy.getRelation(APP.player!, ia.name)]"
+          />
+          <p>{{ signed(diplomacy.getOpinion(ia, APP.player!.name)) }}</p>
+        </div>
       </div>
     </div>
   </header>
@@ -56,8 +68,32 @@
 <script setup lang="ts">
   import { useApplicationStore } from '../../store/application'
   import { usePlayer } from '../../use/player'
+  import { useDiplomacy } from '../../use/diplomacy'
+  import { HistoryRelation } from '../../types/player'
+
+  const RELATION_DOT: Record<HistoryRelation, string> = {
+    neutral: 'bg-gray-400',
+    ally: 'bg-green-500',
+    enemy: 'bg-red-500',
+  }
 
   const APP = useApplicationStore()
 
   const player = usePlayer()
+  const diplomacy = useDiplomacy()
+
+  const signed = (value: number) => {
+    const rounded = Math.round(value)
+
+    return rounded > 0 ? `+${rounded}` : `${rounded}`
+  }
+
+  const openDiplomacy = (name: string) => {
+    if (!APP.player?.players.known.includes(name)) return
+
+    APP.absolute.terrainInfo = false
+    APP.absolute.battleWindow = false
+    APP.actives.diplomacy = name
+    APP.absolute.diplomacy = true
+  }
 </script>

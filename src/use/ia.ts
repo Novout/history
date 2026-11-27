@@ -6,6 +6,7 @@ import { HistoryIAPersonality, HistoryIARecruitOrder } from '../types/ia'
 import COST_DEFINE from '../defines/cost.json'
 import DEFAULT_PERSONALITY from '../defines/factors/default.json'
 import { useDefines } from './defines'
+import { OPINION, useDiplomacy } from './diplomacy'
 import { usePlayer } from './player'
 import { useUtils } from './utils'
 
@@ -187,7 +188,8 @@ export const useIA = () => {
 
   /**
    * Fights one war at a time: after the grace period, declares war on the
-   * weakest neighbour if its own army is `warRatio` times stronger.
+   * weakest neighbour it dislikes (opinion at most `OPINION.WAR`) if its own
+   * army is `warRatio` times stronger.
    */
   const declareWars = (p: HistoryPlayer, personality: HistoryIAPersonality) => {
     if (CYCLE.round < personality.graceTurns) return
@@ -205,7 +207,12 @@ export const useIA = () => {
     if (power === 0) return
 
     const [target] = getNeighbourPlayers(p)
-      .filter((o) => !o.isBarbarian && !p.players.allies.includes(o.name))
+      .filter(
+        (o) =>
+          !o.isBarbarian &&
+          !p.players.allies.includes(o.name) &&
+          useDiplomacy().getOpinion(p, o.name) <= OPINION.WAR
+      )
       .sort((a, b) => getArmyStrength(a) - getArmyStrength(b))
 
     if (target && power >= getArmyStrength(target) * personality.warRatio)

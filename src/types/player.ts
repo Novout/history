@@ -9,6 +9,8 @@ export interface HistoryPlayerRelations {
 
 export type HistoryPlayerIA = 'default' | 'barbarian'
 
+export type HistoryRelation = 'neutral' | 'ally' | 'enemy'
+
 export interface HistoryPlayer {
   name: Player
   color: string
@@ -20,6 +22,8 @@ export interface HistoryPlayer {
     allies: string[]
     enemies: string[]
   }
+  /** What this player thinks of each other player, from -100 to 100 */
+  opinions: Record<Player, number>
   resources: HistoryResources
   militaryCapability: number
   cityLimit: number

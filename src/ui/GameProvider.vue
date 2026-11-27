@@ -2,6 +2,7 @@
   <GameHUD />
   <GameTerrainInfo v-if="APP.absolute.terrainInfo" />
   <GameTerrainBattle v-else-if="APP.absolute.battleWindow" />
+  <GameDiplomacy v-else-if="APP.absolute.diplomacy" />
 </template>
 
 <script setup lang="ts">

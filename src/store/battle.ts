@@ -6,6 +6,7 @@ import { BattleState } from '../types/stores'
 import { useBattle } from '../use/battle'
 import { usePlayer } from '../use/player'
 import { useUtils } from '../use/utils'
+import { useDiplomacy } from '../use/diplomacy'
 import { useApplicationStore } from './application'
 import { useCycleState } from './cycle'
 
@@ -148,12 +149,15 @@ export const useBattleStore = defineStore('battle', {
               `Você ganhou a batalha em ${battle.defender.id}!`
             )
 
-          if (useUtils().isAdjacentHex(battle.attacker, battle.defender))
-            APP.setTerrainOwner(
-              usePlayer().getPlayer(battle.winner as string) as HistoryPlayer,
-              battle.terrainId,
-              false
-            )
+          if (useUtils().isAdjacentHex(battle.attacker, battle.defender)) {
+            const winner = usePlayer().getPlayer(
+              battle.winner as string
+            ) as HistoryPlayer
+            const formerOwner = APP.terrain[battle.terrainId].owner
+
+            APP.setTerrainOwner(winner, battle.terrainId, false)
+            useDiplomacy().onLandTaken(winner, formerOwner)
+          }
 
           APP.moveSquad(battle.attacker, battle.defender)
 

@@ -101,10 +101,16 @@ Shared TypeScript types (`map`, `player`, `units`, `battle`, `stores`, `actions`
 - Players (human and IA) move with `APP.marchSquad(player, from, to)`, which enforces the rules and returns false otherwise. `APP.moveSquad` skips the rules and is only for conquests (after a won battle or taking undefended land).
 - On the map (`src/use/squads.ts`): a click on a ready squad selects it and highlights its marches (green) and attacks (red); a click on a highlight gives the order. A double click still opens the terrain panel. Moved squads are drawn faded until `runTerrainSets` resets `wasMoved` at the next round.
 
+## Diplomacy
+`src/use/diplomacy.ts`. Every player has `opinions` (-100 to 100) of the others; the relation is `neutral`, `ally` (`players.allies`) or `enemy` (`players.enemies`). Barbarians are always enemies and have no opinions. Limits and amounts are the `OPINION` and `OPINION_PER_ROUND` constants.
+- **Events:** attacking a squad or land declares war (`APP.declareWar` → `diplomacy.declareWar`): both become enemies, an alliance between them ends, the defender and its allies think worse of the attacker. Annexing next to someone (`onAnnex`) and taking their land (`onLandTaken`) also cost opinion.
+- **Each round** (`runRound`, after the battles): between players that met, opinion drifts by `getOpinionModifiers` (no border +, border -, war with/without battles, alliance, common enemy). Then IAs make peace or ally on their own when both opinions pass the limits, and an IA breaks an alliance (also with the human) when its opinion falls too low.
+- **Human:** the HUD player cards show the relation dot and the IA's opinion of the human; a click opens `GameDiplomacy.vue` to propose peace or an alliance (the IA accepts by opinion, `canAcceptPeace` / `canAcceptAlliance`) or break an alliance.
+
 ## AI
 `useIA().runTurn(player)` plays one living, non-barbarian IA player per round, in this order:
 1. **Upkeep:** dismiss units (highest upkeep first) if food or production would go negative this round.
-2. **War:** after `graceTurns`, declare war on the weakest neighbour when its own army is `warRatio` times stronger. One war at a time; barbarians are always hostile.
+2. **War:** after `graceTurns`, declare war on the weakest neighbour it dislikes (opinion at most `OPINION.WAR`) when its own army is `warRatio` times stronger. One war at a time; barbarians are always hostile.
 3. **Expansion:** annex up to `maxAnnexPerTurn` best adjacent territories with influence.
 4. **Defense:** build walls up to `wallLevelWhenThreatened` in cities with hostile squads next to them.
 5. **Recruitment:** keep a squad in every city, filling the military capacity (2 spearmen : 1 archer, catapults when there is room) without dropping below the reserves (unless threatened) or making income per round negative.

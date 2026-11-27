@@ -20,6 +20,7 @@ import { useToast } from 'vue-toastification'
 import { nextTick } from 'vue'
 import { useBattleStore } from './battle'
 import { useBattle } from '../use/battle'
+import { useDiplomacy } from '../use/diplomacy'
 
 export const useApplicationStore = defineStore('application', {
   state: (): ApplicatonState => ({
@@ -35,11 +36,13 @@ export const useApplicationStore = defineStore('application', {
       terrainClicked: false,
       battleClicked: 0,
       squad: -1,
+      diplomacy: '',
     },
     absolute: {
       battleWindow: false,
       battleInfo: false,
       terrainInfo: false,
+      diplomacy: false,
     },
   }),
   actions: {
@@ -133,6 +136,7 @@ export const useApplicationStore = defineStore('application', {
         !this.terrain[target].owner
       ) {
         this.setTerrainOwner(player, target)
+        useDiplomacy().onAnnex(player, this.terrain[target])
 
         player.resources.influence -= influenceValue
       }
@@ -499,6 +503,7 @@ export const useApplicationStore = defineStore('application', {
         if (to.structure) to.structure = undefined
 
         this.setTerrainOwner(attacker, this.terrain[to.id].id, false)
+        useDiplomacy().onLandTaken(attacker, owner ? owner.name : undefined)
 
         if (owner && owner === this.player)
           useToast().error(
@@ -583,9 +588,7 @@ export const useApplicationStore = defineStore('application', {
       )
         return false
 
-      attacker.players.enemies.unshift(defender.name)
-      if (!defender.players.enemies.includes(attacker.name))
-        defender.players.enemies.unshift(attacker.name)
+      useDiplomacy().declareWar(attacker, defender)
 
       if (defender === this.player)
         useToast().error(`${attacker.name} declarou guerra contra você!`)

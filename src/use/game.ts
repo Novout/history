@@ -13,6 +13,7 @@ import { useBattleStore } from '../store/battle'
 import { useToast } from 'vue-toastification'
 import { useNProgress } from '@vueuse/integrations/useNProgress'
 import { useSquads } from './squads'
+import { useDiplomacy } from './diplomacy'
 
 export const useGame = () => {
   const APP = useApplicationStore()
@@ -42,6 +43,7 @@ export const useGame = () => {
         allies: [],
         enemies: [],
       },
+      opinions: {},
       resources: {
         influence: import.meta.env.DEV ? 99999 : 5,
         food: import.meta.env.DEV ? 99999 : 30,
@@ -71,6 +73,7 @@ export const useGame = () => {
           allies: [],
           enemies: [],
         },
+        opinions: {},
         resources: {
           influence: 5,
           food: 30,
@@ -101,6 +104,7 @@ export const useGame = () => {
           allies: [],
           enemies: [],
         },
+        opinions: {},
         resources: {
           influence: 5,
           food: 30,
@@ -136,6 +140,8 @@ export const useGame = () => {
     runEvents()
 
     BATTLE.runBattles()
+
+    useDiplomacy().runRound()
 
     APP.IA.forEach((p) => {
       ia.runTurn(p)
