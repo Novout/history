@@ -4,6 +4,7 @@ import { useCycleState } from '../store/cycle'
 import { useMap } from './map'
 import { usePlayer } from './player'
 import { useSave } from './save'
+import { useProfile } from './profile'
 
 export const useEvents = () => {
   const APP = useApplicationStore()
@@ -77,6 +78,9 @@ export const useEvents = () => {
 
     CYCLE.exists = false
     CYCLE.result = { outcome, winner, round: CYCLE.round }
+
+    // a finished game pays its XP (shown on the result screen)
+    useProfile().awardMatch('end')
 
     // a finished game has nothing to continue
     useSave().clear()

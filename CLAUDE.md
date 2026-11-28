@@ -151,6 +151,13 @@ Sizes (`OPTIONS.map.size`, `map.getSize()`) come from `src/defines/terrain/sizes
 - UI: the HUD button (`GameHUDTechnology.vue`, bottom left) opens `GameTechnologies.vue`, a tree laid out by `getTreeLayout()` (one column per tier from `getTier`, each technology on the average row of its requirements) with SVG lines from requirements to technologies: white once the technology is researched, grey before. Cards use `box-border` so their fixed height includes padding. The city panel greys out locked structures, unit inputs and trade routes with the technology they need.
 - IA: `researchTechnologies` (each turn, after upkeep) buys what it can afford in `RESEARCH_ORDER`; recruiting and building skip what is locked.
 
+## Player levels
+The player's XP is kept between games in `useProfileStore` (`src/store/profile.ts`), saved in localStorage under `history:profile` (`history:profile:dev` in dev, so dev play never touches it); it is not reset with a game. Logic in `src/use/profile.ts`, numbers in `src/defines/levels.json`.
+- Levels: `getLevel(xp)`; level L needs `firstLevelXp + (L - 1) × levelXpStep` more XP.
+- `awardMatch(reason)` pays the game: `xpPerRound` for every round since `CYCLE.xpRound` (then set to the current round, and saved, so a game carried on later never pays the same rounds twice; an older save starts from its round), and when the game ended (`endGame`, `reason: 'end'`) also the outcome (victory or participation), `perCity` for the human's cities and `perEmpireDefeated`. The IA difficulty multiplies it (`difficulty`). A game left before its end pays its rounds (`reason: 'interrupt'`): "Menu principal" (`useStart().exit`, with a toast) and closing the page (`pagehide`).
+- UI: `GameProfileLevel.vue` (level, XP bar, next reward) on the new game screen and on the result screen, whose "Experiência" block lists the award (`PROFILE.lastAward`, cleared when a game starts) and a level-up line.
+- Rewards: `rewards` in `levels.json` (`HistoryLevelReward`: `level`, `kind` nation or biome, `id`, `name`), empty for now. `isRewardUnlocked(kind, id)` (true for anything not listed), `getUnlockedRewards`, `getNextRewards`: gate exclusive nation powers and new biomes with these.
+
 ## Gold
 `src/use/gold.ts`, prices in `src/defines/gold.json`. `player.gold` (optional: older saves count 0; human and IAs start with `start`, barbarians with none).
 - Income: every living empire gets `basePerRound` (3) each round (barbarians none), and both ends of a trade route get more (`trade.json` `origin.gold` 3 for the sender, `destination.gold` 2 for the receiver, through `getTradeBonus`); `game.runActions` adds `getGoldIncome`. The HUD header shows it.

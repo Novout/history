@@ -81,6 +81,35 @@
         </table>
       </div>
 
+      <div
+        v-if="award"
+        data-game-over="xp"
+        class="flex flex-col gap-2 p-4 rounded-lg bg-white bg-opacity-10"
+      >
+        <div class="flex items-center justify-between">
+          <H2>Experiência</H2>
+          <p class="text-2xl font-bold text-amber-300">+{{ award.total }} XP</p>
+        </div>
+        <div class="flex flex-wrap gap-x-5 gap-y-1 text-sm opacity-90">
+          <span v-for="item in award.items" :key="item.label"
+            >{{ item.label }}: +{{ item.xp }}</span
+          >
+          <span v-if="award.difficulty !== 'medium'" class="opacity-80"
+            >IA {{ award.difficulty === 'strong' ? 'Forte' : 'Fraca' }}: ×{{
+              LEVELS_DEFINE.difficulty[award.difficulty]
+            }}</span
+          >
+        </div>
+        <p
+          v-if="award.levelAfter > award.levelBefore"
+          data-game-over="level-up"
+          class="text-lg font-bold text-amber-300"
+        >
+          Subiu para o nível {{ award.levelAfter }}!
+        </p>
+        <GameProfileLevel compact />
+      </div>
+
       <Button data-game-over="menu" @click="toMainMenu"
         >Voltar ao menu principal</Button
       >
@@ -95,6 +124,8 @@
   import { useStart } from '../use/start'
   import { useSummary } from '../use/summary'
   import { usePlayer } from '../use/player'
+  import { useProfileStore } from '../store/profile'
+  import { LEVELS_DEFINE } from '../use/profile'
 
   const APP = useApplicationStore()
   const CYCLE = useCycleState()
@@ -102,7 +133,13 @@
   const player = usePlayer()
   const { exit } = useStart()
 
+  const PROFILE = useProfileStore()
+
   const result = computed(() => CYCLE.result)
+  // the XP this game just paid (set when it ended)
+  const award = computed(() =>
+    PROFILE.lastAward?.reason === 'end' ? PROFILE.lastAward : null
+  )
   const isVictory = computed(() => result.value?.outcome === 'victory')
 
   const subtitle = computed(() => {

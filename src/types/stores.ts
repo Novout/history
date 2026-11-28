@@ -52,6 +52,8 @@ export interface CycleState {
   round: number
   /** Set when the game is over: shows the victory or defeat screen */
   result: HistoryGameResult | null
+  /** Round the player's XP was last given for (levels: no round paid twice) */
+  xpRound: number
 }
 
 export interface BattleState {

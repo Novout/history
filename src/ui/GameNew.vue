@@ -5,6 +5,8 @@
     <div
       class="flex flex-col gap-4 max-h-screen md:max-h-3/4 p-6 rounded-xl shadow-xl bg-blur"
     >
+      <!-- the player's level, kept between games -->
+      <GameProfileLevel />
       <!-- the auto-saved game, above the new game options -->
       <div
         v-if="summary"

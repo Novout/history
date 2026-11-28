@@ -8,6 +8,9 @@ import { useCycleState } from '../store/cycle'
 import { useDefines } from './defines'
 import { HistorySave, useSave } from './save'
 import { useGlobalStore } from '../store/global'
+import { useProfile } from './profile'
+import { useProfileStore } from '../store/profile'
+import { useToast } from 'vue-toastification'
 
 /**
  * The running game's watchers (map redraws) and window listeners. They are
@@ -32,6 +35,9 @@ export const useStart = () => {
 
   /** Starts a new game, or carries on `save` (a restored auto-save). */
   const create = async (save?: HistorySave) => {
+    // a new game shows only its own XP on the result screen
+    useProfileStore().lastAward = null
+
     scope?.stop()
     const gameScope = effectScope(true)
     scope = gameScope
@@ -91,8 +97,25 @@ export const useStart = () => {
       useEventListener(document, 'visibilitychange', () => {
         if (document.visibilityState === 'hidden') autoSave.save()
       })
-      useEventListener(window, 'pagehide', () => autoSave.save())
+      // closing the page leaves the game: its new rounds pay XP
+      useEventListener(window, 'pagehide', () => {
+        awardInterrupted()
+        autoSave.save()
+      })
     })
+  }
+
+  /**
+   * A game left before its end still pays XP for its new rounds. The round
+   * is remembered (and saved), so carrying the game on later never pays the
+   * same rounds twice.
+   */
+  const awardInterrupted = () => {
+    if (!CYCLE.started || !CYCLE.exists || CYCLE.result) return
+
+    const award = useProfile().awardMatch('interrupt')
+
+    if (award) useToast().info(`+${award.total} XP pela partida`)
   }
 
   /** Stops the game's watchers and listeners and removes the Pixi canvas. */
@@ -110,6 +133,8 @@ export const useStart = () => {
    * the game is over.
    */
   const exit = ({ save = true }: { save?: boolean } = {}) => {
+    awardInterrupted()
+
     if (save) useSave().save()
 
     teardown()

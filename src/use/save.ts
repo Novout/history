@@ -20,6 +20,8 @@ export interface HistorySave {
   /** Date.now() of the save */
   savedAt: number
   round: number
+  /** Round the player's XP was last given for (older saves: the round) */
+  xpRound?: number
   options: {
     map: HistoryMapCreateOptions
     game: HistoryGameOptions
@@ -72,6 +74,7 @@ export const useSave = (
     version: SAVE_VERSION,
     savedAt: Date.now(),
     round: CYCLE.round,
+    xpRound: CYCLE.xpRound,
     options: plain({ map: OPTIONS.map, game: OPTIONS.game }),
     application: plain({
       terrain: APP.terrain,
@@ -154,6 +157,8 @@ export const useSave = (
     const data = plain(save)
 
     CYCLE.round = data.round
+    // an older save gave no XP yet: pay only from now on
+    CYCLE.xpRound = data.xpRound ?? data.round
     CYCLE.exists = true
 
     APP.player = data.application.player

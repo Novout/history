@@ -1,0 +1,10 @@
+{
+  "xpPerRound": 10,
+  "outcome": { "victory": 300, "defeat": 50 },
+  "perCity": 20,
+  "perEmpireDefeated": 75,
+  "difficulty": { "weak": 0.75, "medium": 1, "strong": 1.5 },
+  "firstLevelXp": 200,
+  "levelXpStep": 100,
+  "rewards": []
+}
