@@ -5,6 +5,7 @@ import {
   HistoryTerrainUnits,
 } from '../types/map'
 import PANGEA_GENERATE_DEFINE from '../defines/terrain/generate/pangea.json'
+import CONTINENTS_GENERATE_DEFINE from '../defines/terrain/generate/continents.json'
 import FOREST_DEFINE from '../defines/terrain/forest.json'
 import PLAIN_DEFINE from '../defines/terrain/plain.json'
 import WATER_DEFINE from '../defines/terrain/water.json'
@@ -32,7 +33,10 @@ export const useDefines = () => {
 
   const getTerrainGenerateDefine = (type: HistoryTerrainGenerate) => {
     switch (type) {
+      case 'continents':
+        return CONTINENTS_GENERATE_DEFINE
       case 'pangea':
+      default:
         return PANGEA_GENERATE_DEFINE
     }
   }

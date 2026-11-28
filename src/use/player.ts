@@ -13,6 +13,7 @@ import COST_DEFINE from '../defines/cost.json'
 import { HistoryContainer } from '../types/sprite'
 import { useNation } from './nation'
 import { useTrade } from './trade'
+import { useTechnology } from './technology'
 
 export const usePlayer = () => {
   const APP = useApplicationStore()
@@ -456,6 +457,18 @@ export const usePlayer = () => {
   }
 
   /** A squad that can still act this round: not moved, not fighting, not empty. */
+  /**
+   * Whether the player's squads may stand on a hex: land they can walk, or
+   * water once they know Navegação.
+   */
+  const canEnter = (
+    player: HistoryPlayer | null | undefined,
+    to: HistoryTerrain
+  ): boolean =>
+    to.isAccessible ||
+    (to.type === 'water' &&
+      useTechnology().isUnlocked(player, { kind: 'feature', id: 'navigation' }))
+
   const isSquadReady = (player: HistoryPlayer | null, from: HistoryTerrain) =>
     !!player &&
     !player.isBarbarian &&
@@ -475,7 +488,7 @@ export const usePlayer = () => {
   ): boolean =>
     isSquadReady(player, from) &&
     utils.isAdjacentHex(from, to) &&
-    to.isAccessible &&
+    canEnter(player, to) &&
     !to.units &&
     (!to.owner || to.owner === player!.name) &&
     // a city under siege only fights with the walls it had
@@ -495,7 +508,7 @@ export const usePlayer = () => {
     if (!isSquadReady(player, from)) return []
 
     return APP.terrain.filter((to) => {
-      if (!utils.isAdjacentHex(from, to) || !to.isAccessible) return false
+      if (!utils.isAdjacentHex(from, to) || !canEnter(player, to)) return false
 
       const owner = to.units ? to.units.owner : to.owner
 
@@ -540,6 +553,7 @@ export const usePlayer = () => {
   }
 
   return {
+    canEnter,
     isFogTerrain,
     isAdjacentTerritory,
     isAdjacentUnitOwnerTerritory,

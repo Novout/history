@@ -244,7 +244,8 @@ describe('tree layout', () => {
     expect(links).toContainEqual({ from: 'woodworking', to: 'blacksmith' })
     expect(links).toContainEqual({ from: 'center_1', to: 'center_2' })
     expect(links).toContainEqual({ from: 'center_2', to: 'center_3' })
-    expect(links).toHaveLength(7)
+    expect(links).toContainEqual({ from: 'fishing', to: 'navigation' })
+    expect(links).toHaveLength(8)
   })
 
   it('never puts two technologies in the same place', () => {

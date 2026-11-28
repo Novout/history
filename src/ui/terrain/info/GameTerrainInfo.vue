@@ -58,7 +58,15 @@
           <div class="flex flex-col gap-2 w-full">
             <H2>Ações</H2>
             <GameTerrainInfoActionContainer
-              :class="[player.isAdjacentTerritory(APP.player, terrain) && APP.canAnnexThisRound(APP.player!) && (APP.player!.resources.influence >= APP.getAnnexCost(APP.player!)) && (APP.player!.resources.food >= APP.getAnnexFoodCost(APP.player!)) ? '' : 'pointer-events-none opacity-50']"
+              :class="[
+                player.isAdjacentTerritory(APP.player, terrain) &&
+                APP.canAnnexThisRound(APP.player!) &&
+                APP.player!.resources.influence >=
+                  APP.getAnnexCost(APP.player!) &&
+                APP.player!.resources.food >= APP.getAnnexFoodCost(APP.player!)
+                  ? ''
+                  : 'pointer-events-none opacity-50',
+              ]"
               v-if="!terrain.city && !terrain.owner && terrain.isAttachable"
             >
               <div class="flex gap-2 w-full">
@@ -71,7 +79,13 @@
               </p>
             </GameTerrainInfoActionContainer>
             <GameTerrainInfoActionContainer
-              :class="[APP.player!.resources.food >= COST_DEFINE.COLONIZE_FOOD && APP.player!.resources.production >= COST_DEFINE.COLONIZE_PRODUCTION ? '' : 'pointer-events-none opacity-50']"
+              :class="[
+                APP.player!.resources.food >= COST_DEFINE.COLONIZE_FOOD &&
+                APP.player!.resources.production >=
+                  COST_DEFINE.COLONIZE_PRODUCTION
+                  ? ''
+                  : 'pointer-events-none opacity-50',
+              ]"
               v-else-if="
                 !terrain.city &&
                 terrain.owner === APP.player?.name &&
@@ -104,7 +118,7 @@
             </GameTerrainInfoActionContainer>
             <GameTerrainInfoActionContainer
               v-if="
-                terrain.isAccessible &&
+                player.canEnter(APP.player, terrain) &&
                 player.getPossibleUnitsMove(APP.player, terrain).length > 0
               "
             >
@@ -251,7 +265,9 @@
               <Button @click="APP.setStructure(APP.player, 'farm', terrain)"
                 >Fazenda</Button
               >
-              <Food>{{ player.getStructureCost('farm', APP.player).food }} </Food>
+              <Food
+                >{{ player.getStructureCost('farm', APP.player).food }}
+              </Food>
               <Production>{{
                 player.getStructureCost('farm', APP.player).production
               }}</Production>
@@ -262,7 +278,9 @@
             <div
               v-if="LUMBER_DEFINE.isBuildable.includes(terrain.type)"
               class="flex flex-wrap items-center gap-2 mt-5"
-              :class="lockedBy('lumber') ? 'opacity-50 pointer-events-none' : ''"
+              :class="
+                lockedBy('lumber') ? 'opacity-50 pointer-events-none' : ''
+              "
             >
               <IconLumber class="w-8 h-8" />
               <Button @click="APP.setStructure(APP.player, 'lumber', terrain)"
@@ -281,7 +299,9 @@
             <div
               v-if="FISHERY_DEFINE.isBuildable.includes(terrain.type)"
               class="flex flex-wrap items-center gap-2 mt-5"
-              :class="lockedBy('fishery') ? 'opacity-50 pointer-events-none' : ''"
+              :class="
+                lockedBy('fishery') ? 'opacity-50 pointer-events-none' : ''
+              "
             >
               <IconFishery class="w-8 h-8" />
               <Button @click="APP.setStructure(APP.player, 'fishery', terrain)"
@@ -300,7 +320,11 @@
             <div
               v-if="ACADEMIC_CENTER_DEFINE.isBuildable.includes(terrain.type)"
               class="flex flex-wrap items-center gap-2 mt-5"
-              :class="lockedBy('academic_center') ? 'opacity-50 pointer-events-none' : ''"
+              :class="
+                lockedBy('academic_center')
+                  ? 'opacity-50 pointer-events-none'
+                  : ''
+              "
             >
               <IconAcademicCenter class="w-8 h-8" />
               <Button
@@ -310,10 +334,13 @@
                 >Centro Acadêmico</Button
               >
               <Food
-                >{{ player.getStructureCost('academic_center', APP.player).food }}
+                >{{
+                  player.getStructureCost('academic_center', APP.player).food
+                }}
               </Food>
               <Production>{{
-                player.getStructureCost('academic_center', APP.player).production
+                player.getStructureCost('academic_center', APP.player)
+                  .production
               }}</Production>
               <p v-if="lockedBy('academic_center')" class="w-full text-xs">
                 Requer a tecnologia {{ lockedBy('academic_center') }}
@@ -394,8 +421,8 @@
   const lockedBy = (id: HistoryTerrainStructure) =>
     technology.isUnlocked(APP.player, { kind: 'structure', id })
       ? ''
-      : technology.getRequiredTechnology({ kind: 'structure', id })?.name ??
-        ''
+      : (technology.getRequiredTechnology({ kind: 'structure', id })?.name ??
+        '')
 
   /** The wall reached the highest level allowed without Alvenaria. */
   const wallLocked = computed(

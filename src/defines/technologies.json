@@ -135,5 +135,13 @@
     "cost": 8,
     "requires": [],
     "unlocks": { "structures": [], "units": [], "features": ["advancedWalls"] }
+  },
+  {
+    "id": "navigation",
+    "name": "Navegação",
+    "description": "Barcos que levam as tropas pelos mares.",
+    "cost": 10,
+    "requires": ["fishing"],
+    "unlocks": { "structures": [], "units": [], "features": ["navigation"] }
   }
 ]

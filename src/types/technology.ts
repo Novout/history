@@ -15,9 +15,11 @@ export type HistoryTechnologyId =
   | 'center_2'
   | 'center_3'
   | 'masonry'
+  | 'navigation'
 
 /** Game features a technology can unlock, besides structures and units. */
-export type HistoryTechnologyFeature = 'tradeRoutes' | 'advancedWalls'
+export type HistoryTechnologyFeature =
+  'tradeRoutes' | 'advancedWalls' | 'navigation'
 
 export interface HistoryTechnology {
   id: HistoryTechnologyId

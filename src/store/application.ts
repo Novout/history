@@ -582,7 +582,14 @@ export const useApplicationStore = defineStore('application', {
     moveSquad(from: HistoryTerrain, to: HistoryTerrain) {
       const squad = from.units as HistoryTerrainUnits
 
-      if (squad.inCombat || !to.isAccessible) return
+      if (
+        squad.inCombat ||
+        !usePlayer().canEnter(
+          usePlayer().getPlayer(squad.owner ?? '') || null,
+          to
+        )
+      )
+        return
 
       squad.wasMoved = true
 
@@ -605,14 +612,14 @@ export const useApplicationStore = defineStore('application', {
       return true
     },
     async attack(from: HistoryTerrain, to: HistoryTerrain) {
-      // squads cannot fight for hexes they cannot enter (water)
-      if (!from.units || !to.isAccessible) return
+      if (!from.units) return
 
       const attacker = usePlayer().getPlayer(
         from.units.owner as string
       ) as HistoryPlayer
 
-      if (!attacker) return
+      // squads cannot fight for hexes they cannot enter (water before Navegação)
+      if (!attacker || !usePlayer().canEnter(attacker, to)) return
 
       // a city with no squad is still defended by its barrier or wall
       const isEmptyCity =
@@ -659,8 +666,6 @@ export const useApplicationStore = defineStore('application', {
 
         return
       }
-
-      if (!to.isAccessible) return
 
       if (!this.declareWar(attacker, defender)) return
 

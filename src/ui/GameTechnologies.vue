@@ -127,6 +127,7 @@
   const FEATURE_NAMES: Record<string, string> = {
     tradeRoutes: 'Rotas comerciais',
     advancedWalls: 'Muralha acima do nível 1',
+    navigation: 'Tropas sobre a água',
   }
 
   const APP = useApplicationStore()

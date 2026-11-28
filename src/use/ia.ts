@@ -52,6 +52,7 @@ const RESEARCH_ORDER: HistoryTechnologyId[] = [
   'engineering',
   'writing',
   'center_3',
+  'navigation',
   'dragons',
 ]
 
@@ -183,13 +184,13 @@ export const useIA = () => {
 
   /** Terrain the squad can fight for: a hostile squad or hostile land with no squad. */
   const isTarget = (p: HistoryPlayer, terrain: HistoryTerrain) =>
-    terrain.isAccessible &&
+    player.canEnter(p, terrain) &&
     (terrain.units
       ? isHostile(p, terrain.units.owner)
       : isHostile(p, terrain.owner))
 
   const canWalk = (p: HistoryPlayer, terrain: HistoryTerrain) =>
-    terrain.isAccessible &&
+    player.canEnter(p, terrain) &&
     !terrain.units &&
     (!terrain.owner || terrain.owner === p.name)
 

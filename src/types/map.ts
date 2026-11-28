@@ -1,26 +1,16 @@
 import { HistoryUnit } from './units'
 
 export type HistoryTerrainType =
-  | 'forest'
-  | 'plain'
-  | 'water'
-  | 'snow'
-  | 'tundra'
+  'forest' | 'plain' | 'water' | 'snow' | 'tundra'
 export type HistoryTerrainStructure =
-  | 'farm'
-  | 'lumber'
-  | 'fishery'
-  | 'academic_center'
-export type HistoryTerrainGenerate = 'pangea'
+  'farm' | 'lumber' | 'fishery' | 'academic_center'
+export type HistoryTerrainGenerate = 'pangea' | 'continents' | 'continents'
 
 /** What the human sees of a hex: clear, faint (fog ring) or nothing. */
 export type HistoryVisibility = 'visible' | 'fog' | 'black'
 
 export type HistoryResourcesType =
-  | 'influence'
-  | 'production'
-  | 'food'
-  | 'science'
+  'influence' | 'production' | 'food' | 'science'
 
 export interface HistoryResourcesBase {
   influence: number

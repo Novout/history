@@ -19,6 +19,7 @@ import { usePlayer } from './player'
 import { HistoryPlayer } from '../types/player'
 import { useTrade } from './trade'
 import { HistoryTradeRoute } from '../types/trade'
+import CONTINENTS_DEFINE from '../defines/terrain/generate/continents.json'
 
 export const useMap = () => {
   const APP = useApplicationStore()
@@ -41,14 +42,60 @@ export const useMap = () => {
     }
   }
 
-  const generateType = ({ y }: Coordinates): HistoryTerrainType => {
+  /**
+   * The sea of the continents map: a channel of columns running from the top
+   * to the bottom of the map, wandering one column at a time, that splits the
+   * land in two continents. Each row also covers the channel of the row above,
+   * so no diagonal land bridge crosses it. Wide maps get a ragged coast.
+   */
+  const getContinentsSea = (width: number, height: number): Set<string> => {
+    const define = CONTINENTS_DEFINE
+    const sea = new Set<string>()
+    const channel = Math.max(1, Math.round(width * define.channel))
+    // at least two land columns on each side
+    const min = 2
+    const max = Math.max(min, width - channel - 2)
+
+    let start = Math.floor((width - channel) / 2)
+    let previous = start
+
+    for (let y = 0; y < height; y++) {
+      start = Math.min(
+        max,
+        Math.max(min, start + utils.getRandomInArray([-1, 0, 0, 1]))
+      )
+
+      const from = Math.min(start, previous)
+      const to = Math.max(start, previous) + channel - 1
+
+      for (let x = from; x <= to; x++) sea.add(`${x},${y}`)
+
+      if (width >= 10) {
+        if (utils.getRandomPercentage() <= define.coast)
+          sea.add(`${from - 1},${y}`)
+        if (utils.getRandomPercentage() <= define.coast)
+          sea.add(`${to + 1},${y}`)
+      }
+
+      previous = start
+    }
+
+    return sea
+  }
+
+  const generateType = (
+    { x, y }: Coordinates,
+    sea?: Set<string>
+  ): HistoryTerrainType => {
     const define = defines.getTerrainGenerateDefine(OPTIONS.map.type)
 
     const random = utils.getRandomPercentage()
 
     const { height } = getSize()
 
-    if (OPTIONS.map.type === 'pangea') {
+    if (sea?.has(`${x},${y}`)) return 'water'
+
+    if (OPTIONS.map.type === 'pangea' || OPTIONS.map.type === 'continents') {
       if (
         (y <= define.snow[0] && random > define.snow[1]) ||
         (height - 1 - define.snow[0] <= y && random > define.snow[1])
@@ -235,9 +282,14 @@ export const useMap = () => {
 
     const terrain = markRaw(new Container())
 
+    const sea =
+      OPTIONS.map.type === 'continents'
+        ? getContinentsSea(width, height)
+        : undefined
+
     for (let y = opts.radius * 2; counterY < height; y += opts.radius * 1.8) {
       for (let x = opts.radius * 2; counterX < width; x += opts.radius * 1.5) {
-        const type = generateType({ x: counterX, y: counterY })
+        const type = generateType({ x: counterX, y: counterY }, sea)
         const typeDefine = defines.getTerrainDefine(type)
 
         const resourcesSet = utils.getRandomInArray(typeDefine.resources)
@@ -435,6 +487,7 @@ export const useMap = () => {
   }
 
   return {
+    getContinentsSea,
     generateType,
     hexTerrain,
     hexOwner,

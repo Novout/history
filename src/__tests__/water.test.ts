@@ -63,6 +63,11 @@ afterEach(() => {
 })
 
 describe('water', () => {
+  // makePlayer knows every technology: these rules hold before Navegação
+  beforeEach(() => {
+    me.technologies = me.technologies.filter((t) => t !== 'navigation')
+  })
+
   it('can be annexed', () => {
     APP().annex(me, at(3, 2))
 
@@ -105,6 +110,75 @@ describe('water', () => {
     expect(at(3, 2).owner).toBe(ia.name)
     expect(at(2, 2).units?.owner).toBe(me.name)
     expect(useBattleStore().battles).toHaveLength(0)
+  })
+})
+
+describe('water with Navegação', () => {
+  it('lets squads march into water', () => {
+    expect(usePlayer().canEnter(me, at(3, 2))).toBe(true)
+    expect(APP().marchSquad(me, at(2, 2), at(3, 2))).toBe(true)
+    expect(at(3, 2).units?.owner).toBe(me.name)
+  })
+
+  it('keeps squads without it out of water', () => {
+    ia.technologies = []
+
+    expect(usePlayer().canEnter(ia, at(3, 2))).toBe(false)
+    expect(usePlayer().canEnter(ia, at(2, 2))).toBe(true)
+  })
+
+  it('lets squads fight a squad on water', async () => {
+    at(3, 2).units = makeUnits(ia.name, { spearman: 1 })
+
+    await APP().attack(at(2, 2), at(3, 2))
+
+    expect(useBattleStore().battles).toHaveLength(1)
+  })
+
+  it('protects a squad on water from players without it', async () => {
+    at(3, 2).units = makeUnits(me.name, { spearman: 5 })
+    at(4, 2).units = makeUnits(ia.name, { spearman: 20 })
+    ia.technologies = []
+
+    expect(
+      usePlayer()
+        .getSquadAttacks(ia, at(4, 2))
+        .map((t) => t.id)
+    ).not.toContain(at(3, 2).id)
+
+    await APP().attack(at(4, 2), at(3, 2))
+
+    expect(useBattleStore().battles).toHaveLength(0)
+  })
+
+  describe('IA squads', () => {
+    // a lake column splits the IA squad at (4,2) from its target at (2,2)
+    const march = () => {
+      makeWater(3, 1)
+      makeWater(3, 3)
+      at(4, 2).owner = ia.name
+      at(4, 2).units = makeUnits(ia.name, { spearman: 30 })
+      ia.players.enemies.push(me.name)
+      at(2, 2).units = undefined
+
+      useIA().moveSquads(ia, {
+        ...useIA().getPersonality(ia),
+        minSquadToMove: 1,
+        attackRatio: 1000,
+      })
+
+      return APP().terrain.find((t) => t.units?.owner === ia.name)
+    }
+
+    it('sail toward a target across water', () => {
+      expect(march()?.type).toBe('water')
+    })
+
+    it('stay on land without Navegação', () => {
+      ia.technologies = []
+
+      expect(march()?.type).not.toBe('water')
+    })
   })
 })
 

@@ -1,0 +1,9 @@
+{
+  "forest": 3,
+  "plain": 25,
+  "water": 2,
+  "tundra": [1, 60],
+  "snow": [0, 0],
+  "channel": 0.15,
+  "coast": 25
+}
