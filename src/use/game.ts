@@ -17,6 +17,7 @@ import { useDiplomacy } from './diplomacy'
 import { useNation } from './nation'
 import { useTrade } from './trade'
 import { useRecruit } from './recruit'
+import { useTechnology } from './technology'
 import { HistorySave, useSave } from './save'
 import { GOLD_DEFINE, useGold } from './gold'
 
@@ -145,6 +146,9 @@ export const useGame = () => {
 
   /** Draws the map state, centres the camera on the capital, starts redraws. */
   const show = () => {
+    // what is affordable at the start is not news
+    APP.research.affordable = useTechnology().getAffordable(APP.player)
+
     map.load()
 
     // start with the camera on the human's capital
@@ -195,6 +199,9 @@ export const useGame = () => {
     runActions(APP.player as HistoryPlayer)
 
     CYCLE.round++
+
+    // the new round: tell the human what it can now research
+    useTechnology().checkResearchNotice()
 
     runTerrainSets()
 

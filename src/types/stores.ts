@@ -6,6 +6,7 @@ import { HistoryGameOptions, HistoryGameResult } from './game'
 import { HistoryBattle } from './battle'
 import { HistoryTradeRoute } from './trade'
 import { HistoryRecruitOrder } from './recruit'
+import { HistoryTechnologyId } from './technology'
 
 export interface ApplicatonState {
   context: Application | null
@@ -20,6 +21,12 @@ export interface ApplicatonState {
   explored: number[]
   /** Units being trained, one order per city */
   recruitQueue: HistoryRecruitOrder[]
+  research: {
+    /** Technologies the human could afford at the start of the last round */
+    affordable: HistoryTechnologyId[]
+    /** Newly affordable ones, shown above the Tecnologias button */
+    notice: HistoryTechnologyId[]
+  }
   actives: {
     terrain: number
     terrainClicked: boolean

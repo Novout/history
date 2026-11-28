@@ -40,5 +40,7 @@
     APP.absolute.battleWindow = false
     APP.absolute.diplomacy = false
     APP.absolute.technologies = true
+    // the window shows what can be researched: the notice is read
+    technology.dismissResearchNotice()
   }
 </script>

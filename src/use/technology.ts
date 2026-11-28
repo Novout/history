@@ -1,5 +1,6 @@
 import TECHNOLOGIES_DEFINE from '../defines/technologies.json'
 import { HistoryPlayer } from '../types/player'
+import { useApplicationStore } from '../store/application'
 import { HistoryResourcesType } from '../types/map'
 import {
   HistoryTechnology,
@@ -97,6 +98,10 @@ export const useTechnology = () => {
     p!.resources.science -= technology.cost
     p!.technologies = [...(p!.technologies ?? []), id]
 
+    // researched: no longer news
+    const APP = useApplicationStore()
+    APP.research.notice = APP.research.notice.filter((n) => n !== id)
+
     applyEffects(p!, technology)
 
     return true
@@ -120,6 +125,40 @@ export const useTechnology = () => {
         ),
       0
     )
+
+  /** Technologies the player can research right now (enough science). */
+  const getAffordable = (p: HistoryPlayer | null): HistoryTechnologyId[] =>
+    TECHNOLOGIES.filter((t) => canResearch(p, t.id)).map((t) => t.id)
+
+  /**
+   * At the start of a round: the technologies the human can now afford that
+   * it could not before become the notice above the Tecnologias button.
+   * A round with nothing new keeps the notice already shown.
+   */
+  const checkResearchNotice = () => {
+    const APP = useApplicationStore()
+    const affordable = getAffordable(APP.player)
+    const fresh = affordable.filter(
+      (id) => !APP.research.affordable.includes(id)
+    )
+
+    APP.research.affordable = affordable
+    // drop what was researched or can no longer be paid
+    APP.research.notice = APP.research.notice.filter((id) =>
+      affordable.includes(id)
+    )
+
+    if (fresh.length > 0)
+      APP.research.notice = [
+        ...APP.research.notice,
+        ...fresh.filter((id) => !APP.research.notice.includes(id)),
+      ]
+  }
+
+  /** The notice is read: it goes until something new can be researched. */
+  const dismissResearchNotice = () => {
+    useApplicationStore().research.notice = []
+  }
 
   /** Highest wall level a player may build: 1 until Alvenaria, then all of them. */
   const getWallLimit = (p: HistoryPlayer | null | undefined): number =>
@@ -185,6 +224,9 @@ export const useTechnology = () => {
   return {
     getTier,
     getWallLimit,
+    getAffordable,
+    checkResearchNotice,
+    dismissResearchNotice,
     getTileYieldBonus,
     getTreeLayout,
     getTechnologies,

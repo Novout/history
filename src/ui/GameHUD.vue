@@ -8,6 +8,7 @@
   <div class="fixed bottom-5 left-5 z-max flex items-end gap-3">
     <div class="flex flex-col items-start gap-3">
       <GameHUDRecruits />
+      <GameHUDResearchNotice />
       <GameHUDTechnology />
     </div>
     <GameHUDMinimap />
