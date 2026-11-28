@@ -23,6 +23,7 @@ export const useTestScene = (terrain: HistoryTerrain[]) => {
   const noop = () => {}
   vi.spyOn(APP, 'setTerrainColor').mockImplementation(noop)
   vi.spyOn(APP, 'setCitySprite').mockImplementation(noop)
+  vi.spyOn(APP, 'setStructureSprite').mockImplementation(noop)
   vi.spyOn(APP, 'setSquadSprite').mockImplementation(noop)
   vi.spyOn(APP, 'removeSquadSprite').mockImplementation(noop)
   vi.spyOn(APP, 'resetTerrain').mockImplementation(noop)

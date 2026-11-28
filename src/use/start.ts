@@ -6,6 +6,7 @@ import { useApplicationStore } from '../store/application'
 import { useGame } from './game'
 import { useCycleState } from '../store/cycle'
 import { useDefines } from './defines'
+import { STRUCTURE_TYPES } from '../store/application'
 import { HistorySave, useSave } from './save'
 import { useGlobalStore } from '../store/global'
 import { useProfile } from './profile'
@@ -59,6 +60,11 @@ export const useStart = () => {
       { alias: 'icon_unit', src: '/icons/unit.svg' },
       { alias: 'icon_castle', src: '/icons/castle.svg' },
       { alias: 'icon_wonder', src: '/icons/wonder.svg' },
+      // map badges of the buildings (scripts/generate-structure-icons.mjs)
+      ...STRUCTURE_TYPES.map((type) => ({
+        alias: `structure_${type}`,
+        src: `/icons/structures/${type}.svg`,
+      })),
       ...useDefines().getAllTerrainTextures(),
     ])
 

@@ -697,6 +697,7 @@ export const useMap = () => {
           APP.setCitySprite(index, t1)
         }
 
+        APP.setStructureSprite(index, t1)
         APP.setSquadSprite(t1)
 
         return

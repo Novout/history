@@ -28,6 +28,15 @@ import { useRecruit } from '../use/recruit'
 import { MAX_ACADEMY_LEVEL, useTechnology } from '../use/technology'
 import { useGold } from '../use/gold'
 
+/** Every building type, for the map badges (public/icons/structures). */
+export const STRUCTURE_TYPES: HistoryTerrainStructure[] = [
+  'farm',
+  'lumber',
+  'fishery',
+  'academy',
+  'altar',
+]
+
 export const useApplicationStore = defineStore('application', {
   state: (): ApplicatonState => ({
     context: null,
@@ -126,6 +135,8 @@ export const useApplicationStore = defineStore('application', {
 
       if (tr) target.removeChild(tr)
       if (city) target.removeChild(city)
+      // the building went with its owner
+      this.setStructureSprite(terrain.id, terrain)
     },
     annex(player: HistoryPlayer | null, terrain?: HistoryTerrain) {
       if (!player) return
@@ -272,6 +283,46 @@ export const useApplicationStore = defineStore('application', {
           this.setCitySprite(index, this.terrain[index])
         }
       }
+    },
+    /**
+     * The building on a hex: its badge where a city's castle would be (a
+     * hex with a building never has a city). Redrawn only when it changed.
+     */
+    setStructureSprite(index: number, terrain: HistoryTerrain) {
+      const target = this.terrainContainer?.children[index] as
+        HistoryContainer | undefined
+
+      if (!target) return
+
+      const current = target.children.find(
+        (c) => (c as HistoryContainer).type === 'structure'
+      ) as (HistoryContainer & { structure?: string }) | undefined
+
+      if (current?.structure === terrain.structure) return
+
+      if (current) {
+        target.removeChild(current)
+        current.destroy({ children: true })
+      }
+
+      if (!terrain.structure) return
+
+      const badge = new Container() as HistoryContainer & {
+        structure?: string
+      }
+      badge.type = 'structure'
+      badge.structure = terrain.structure
+      badge.eventMode = 'none'
+
+      const icon = Sprite.from(`structure_${terrain.structure}`)
+      icon.anchor.set(0.5)
+      icon.width = 58
+      icon.height = 58
+      icon.x = -32
+      icon.y = -18
+
+      badge.addChild(icon)
+      target.addChild(badge)
     },
     setCitySprite(index: number, terrain: HistoryTerrain) {
       const target = this.terrainContainer?.children[index] as HistoryContainer
