@@ -76,9 +76,8 @@ describe('useDefines', () => {
       defines.getStructureDefine('farm').resources.food
     )
     expect(defines.getStructureDefine('fishery').isBuildable).toEqual(['water'])
-    expect(
-      defines.getStructureDefine('academic_center').multipliers
-    ).toBeDefined()
+    expect(defines.getStructureDefine('academy').multipliers).toBeDefined()
+    expect(defines.getStructureDefine('academy').resources.science[0]).toBe(3)
     expect(defines.getIAType('default')).toHaveProperty('attackRatio')
   })
 

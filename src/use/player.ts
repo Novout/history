@@ -111,7 +111,7 @@ export const usePlayer = () => {
 
   /**
    * A player's multiplier for a resource: its own (nation, technologies) plus
-   * the global bonus of every structure it owns (the Centro Acadêmico's
+   * the global bonus of every structure it owns (the Academia's
    * science, level 0 of the building's `multipliers`).
    */
   const getMultiplier = (
@@ -137,13 +137,14 @@ export const usePlayer = () => {
   const getTerritoryYield = (
     player: HistoryPlayer | null,
     terrain: HistoryTerrain,
-    resource: 'food' | 'production'
+    resource: 'food' | 'production' | 'science'
   ): number => {
     const base =
       (terrain.city
         ? terrain.resources[resource] +
           terrain.city.resources[resource] +
-          terrain.city.structure.townHall
+          // the town hall adds food and production, not science
+          (resource === 'science' ? 0 : terrain.city.structure.townHall)
         : 0) +
       (terrain.structure
         ? getStructureValue(terrain, terrain.structure)[resource]
@@ -212,14 +213,12 @@ export const usePlayer = () => {
   const getScience = (player: HistoryPlayer | null) => {
     if (player === null) return 0
 
+    // each hex's science; Educação adds 1 to every hex already making some
     const add =
-      getTerritories(player).reduce((sum, acc) => {
-        return (sum +=
-          (acc.city
-            ? acc.resources.science + acc.city.resources.science
-            : 0.0) +
-          (acc.structure ? getStructureValue(acc, acc.structure).science : 0.0))
-      }, 0.0) * getMultiplier(player, 'science')
+      getTerritories(player).reduce(
+        (sum, t) => sum + getTerritoryYield(player, t, 'science'),
+        0
+      ) * getMultiplier(player, 'science')
 
     const sub = getUnitsMaintenance(player, 'science')
 
@@ -271,12 +270,6 @@ export const usePlayer = () => {
         return {
           food: COST_DEFINE.CONSTRUCTION_ACADEMY_UPGRADE_FOOD[0],
           production: COST_DEFINE.CONSTRUCTION_ACADEMY_UPGRADE_PRODUCTION[0],
-        }
-      case 'academic_center':
-        return {
-          food: COST_DEFINE.CONSTRUCTION_ACADEMIC_CENTER_UPGRADE_FOOD[0],
-          production:
-            COST_DEFINE.CONSTRUCTION_ACADEMIC_CENTER_UPGRADE_PRODUCTION[0],
         }
     }
   }

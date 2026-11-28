@@ -146,6 +146,15 @@ describe('auto-save', () => {
     expect(autoSave().read()).toBeNull()
   })
 
+  it('turns an old Centro Acadêmico into an Academia', () => {
+    autoSave().save()
+    const save = JSON.parse(storage.getItem(SAVE_KEY)!)
+    save.application.terrain[0].structure = 'academic_center'
+    storage.setItem(SAVE_KEY, JSON.stringify(save))
+
+    expect(autoSave().read()!.application.terrain[0].structure).toBe('academy')
+  })
+
   it('keeps no link to the live game', () => {
     autoSave().save()
     APP().player!.resources.food = 999

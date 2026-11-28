@@ -133,6 +133,12 @@ export const useSave = (
       )
         return null
 
+      // the Centro Acadêmico was merged into the Academia
+      save.application.terrain.forEach((t) => {
+        if ((t.structure as string) === 'academic_center')
+          t.structure = 'academy'
+      })
+
       return save
     } catch {
       return null

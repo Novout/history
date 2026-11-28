@@ -15,7 +15,6 @@ import SNOW_DEFINE from '../defines/terrain/snow.json'
 import FARM_DEFINE from '../defines/buildings/farm.json'
 import LUMBER_DEFINE from '../defines/buildings/lumber.json'
 import FISHERY_DEFINE from '../defines/buildings/fishery.json'
-import ACADEMIC_CENTER_DEFINE from '../defines/buildings/academic_center.json'
 import ACADEMY_DEFINE from '../defines/buildings/academy.json'
 import ALTAR_DEFINE from '../defines/buildings/altar.json'
 import DEFAULT_FACTOR_DEFINE from '../defines/factors/default.json'
@@ -98,8 +97,6 @@ export const useDefines = () => {
         return ACADEMY_DEFINE
       case 'altar':
         return ALTAR_DEFINE
-      case 'academic_center':
-        return ACADEMIC_CENTER_DEFINE
     }
   }
 

@@ -370,9 +370,9 @@ describe('useIA', () => {
       expect(at(2, 1).structure).toBe('altar')
     })
 
-    it('builds no academy before Educação', () => {
+    it('builds no academy before Escrita', () => {
       rich(ia)
-      ia.technologies = ia.technologies.filter((t) => t !== 'education')
+      ia.technologies = ia.technologies.filter((t) => t !== 'writing')
       at(2, 1).owner = ia.name
       at(2, 1).type = 'snow'
 

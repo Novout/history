@@ -117,7 +117,6 @@
     farm: 'Fazenda',
     lumber: 'Madeireira',
     fishery: 'Pesqueiro',
-    academic_center: 'Centro Acadêmico',
     academy: 'Academia',
     altar: 'Altar',
   }

@@ -171,8 +171,8 @@ describe('usePlayer', () => {
         food: 10,
         production: 20,
       })
-      expect(player.getStructureCost('academic_center')).toEqual({
-        food: 0,
+      expect(player.getStructureCost('academy')).toEqual({
+        food: 10,
         production: 30,
       })
     })
@@ -184,11 +184,12 @@ describe('usePlayer', () => {
       expect(value.production).toBe(0)
     })
 
-    it('gives multipliers for the academic center', () => {
-      const value = usePlayer().getStructureValue(at(3, 2), 'academic_center')
+    it('gives the academy its science and its empire multiplier', () => {
+      const value = usePlayer().getStructureValue(at(3, 2), 'academy')
 
       expect(value.food).toBe(0)
-      expect(value.multipliers.science[0]).toBe(0.2)
+      expect(value.science).toBe(3)
+      expect(value.multipliers.science[0]).toBe(0.1)
     })
   })
 

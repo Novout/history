@@ -350,44 +350,6 @@
               </p>
             </div>
             <div
-              v-if="ACADEMIC_CENTER_DEFINE.isBuildable.includes(terrain.type)"
-              class="flex flex-wrap items-center gap-2 mt-5"
-              :class="
-                lockedBy('academic_center')
-                  ? 'opacity-50 pointer-events-none'
-                  : ''
-              "
-            >
-              <IconAcademicCenter class="w-8 h-8" />
-              <Button
-                @click="
-                  APP.setStructure(APP.player, 'academic_center', terrain)
-                "
-                >Centro Acadêmico</Button
-              >
-              <Food
-                >{{
-                  player.getStructureCost('academic_center', APP.player).food
-                }}
-              </Food>
-              <Production>{{
-                player.getStructureCost('academic_center', APP.player)
-                  .production
-              }}</Production>
-              <Button
-                class="!py-1 !px-2"
-                :data-buy="'academic_center'"
-                title="Comprar com ouro"
-                @click="buy('academic_center')"
-                ><Gold>{{
-                  gold.getStructureGoldCost('academic_center', APP.player)
-                }}</Gold></Button
-              >
-              <p v-if="lockedBy('academic_center')" class="w-full text-xs">
-                Requer a tecnologia {{ lockedBy('academic_center') }}
-              </p>
-            </div>
-            <div
               v-if="ACADEMY_DEFINE.isBuildable.includes(terrain.type)"
               data-structure="academy"
               class="flex flex-wrap items-center gap-2 mt-5"
@@ -415,6 +377,9 @@
                 }}</Gold></Button
               >
               <Science>+{{ ACADEMY_DEFINE.resources.science[0] }}</Science>
+              <Science title="Ciência de todo o império"
+                >+{{ ACADEMY_DEFINE.multipliers.science[0] * 100 }}%</Science
+              >
               <p v-if="lockedBy('academy')" class="w-full text-xs">
                 Requer a tecnologia {{ lockedBy('academy') }}
               </p>
@@ -474,11 +439,6 @@
               :define="FISHERY_DEFINE"
             />
             <GameTerrainInfoStructureItem
-              v-if="terrain.structure === 'academic_center'"
-              :terrain="terrain"
-              :define="ACADEMIC_CENTER_DEFINE"
-            />
-            <GameTerrainInfoStructureItem
               v-if="terrain.structure === 'academy'"
               :terrain="terrain"
               :define="ACADEMY_DEFINE"
@@ -512,7 +472,6 @@
   import FARM_DEFINE from '../../../defines/buildings/farm.json'
   import LUMBER_DEFINE from '../../../defines/buildings/lumber.json'
   import FISHERY_DEFINE from '../../../defines/buildings/fishery.json'
-  import ACADEMIC_CENTER_DEFINE from '../../../defines/buildings/academic_center.json'
   import ACADEMY_DEFINE from '../../../defines/buildings/academy.json'
   import ALTAR_DEFINE from '../../../defines/buildings/altar.json'
   import { useDefines } from '../../../use/defines'

@@ -72,8 +72,9 @@ describe('technology tree', () => {
   it('locks every structure, every unit but the spearman, and trade routes', () => {
     const technology = useTechnology()
 
-    ;(['farm', 'lumber', 'fishery', 'academic_center'] as const).forEach((id) =>
-      expect(technology.isUnlocked(me, { kind: 'structure', id })).toBe(false)
+    ;(['farm', 'lumber', 'fishery', 'academy', 'altar'] as const).forEach(
+      (id) =>
+        expect(technology.isUnlocked(me, { kind: 'structure', id })).toBe(false)
     )
     ;(['archer', 'catapult', 'dragon'] as const).forEach((id) =>
       expect(technology.isUnlocked(me, { kind: 'unit', id })).toBe(false)

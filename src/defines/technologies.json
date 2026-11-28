@@ -49,7 +49,7 @@
     "cost": 8,
     "requires": [],
     "unlocks": {
-      "structures": ["academic_center"],
+      "structures": ["academy"],
       "units": [],
       "features": []
     }
@@ -170,10 +170,18 @@
   {
     "id": "education",
     "name": "Educação",
-    "description": "Academias que formam estudiosos em todo o império.",
+    "description": "Escolas que formam estudiosos em todo o império.",
     "cost": 12,
     "requires": ["writing"],
-    "unlocks": { "structures": ["academy"], "units": [], "features": [] }
+    "unlocks": { "structures": [], "units": [], "features": [] },
+    "effects": [
+      {
+        "type": "tileYield",
+        "resource": "science",
+        "value": 1,
+        "label": "+1 de ciência por hexágono produtivo"
+      }
+    ]
   },
   {
     "id": "advanced_agriculture",
