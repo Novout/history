@@ -19,7 +19,11 @@
     </template>
 
     <template v-else-if="terrain.owner === APP.player?.name">
-      <p v-if="partners.length === 0" class="text-sm opacity-80">
+      <p v-if="isFull" class="text-sm opacity-80">
+        Limite de rotas atingido ({{ opened }}/{{ limit }}). Cancele uma rota
+        para abrir outra.
+      </p>
+      <p v-else-if="partners.length === 0" class="text-sm opacity-80">
         Nenhuma cidade disponível. É preciso conhecer outro império que não
         esteja em guerra com você, com uma cidade sem rota.
       </p>
@@ -43,7 +47,8 @@
         <Button @click="create">Criar rota</Button>
       </template>
       <p class="text-xs opacity-70">
-        Cada cidade tem uma rota. A rota é cancelada em caso de guerra.
+        Rotas abertas: {{ opened }}/{{ limit }}. Cada cidade tem uma rota. A
+        rota é cancelada em caso de guerra.
       </p>
     </template>
 
@@ -69,6 +74,9 @@
 
   const route = computed(() => trade.getCityRoute(props.terrain.id))
   const partners = computed(() => trade.getPartnerCities(APP.player))
+  const opened = computed(() => trade.getOpenedRoutes(APP.player).length)
+  const limit = computed(() => trade.getRouteLimit(APP.player))
+  const isFull = computed(() => opened.value >= limit.value)
   const isMine = computed(
     () =>
       !!route.value &&

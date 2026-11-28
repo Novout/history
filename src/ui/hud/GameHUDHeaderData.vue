@@ -11,6 +11,11 @@
         APP.player?.cityLimit
       }}</City
     >
+    <Trade title="Rotas comerciais abertas por você / limite"
+      >{{ trade.getOpenedRoutes(APP.player).length }}/{{
+        trade.getRouteLimit(APP.player)
+      }}</Trade
+    >
     <Militar
       >{{ computed(() => player.getAllUnitsCount(APP.player)) }}/{{
         computed(() => player.getMilitaryCapacity(APP.player))
@@ -36,8 +41,10 @@
   import { computed } from 'vue'
   import { useApplicationStore } from '../../store/application'
   import { usePlayer } from '../../use/player'
+  import { useTrade } from '../../use/trade'
 
   const player = usePlayer()
+  const trade = useTrade()
 
   const APP = useApplicationStore()
 </script>

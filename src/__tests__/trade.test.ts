@@ -5,6 +5,7 @@ import { useTrade } from '../use/trade'
 import { useDiplomacy, OPINION_PER_ROUND } from '../use/diplomacy'
 import { usePlayer } from '../use/player'
 import { useIA } from '../use/ia'
+import { useNation } from '../use/nation'
 import TRADE_DEFINE from '../defines/trade.json'
 import { HistoryPlayer } from '../types/player'
 import { makeCity, makeGrid, makePlayer, useTestScene } from './helpers'
@@ -211,6 +212,70 @@ describe('cancelling', () => {
 
     expect(APP().tradeRoutes).toEqual([])
     expect(trade.createRoute(me, at(0, 0), at(5, 0))).toBe(true)
+  })
+})
+
+describe('limit', () => {
+  beforeEach(() => {
+    // a third city for each side
+    Object.assign(at(2, 2), {
+      owner: me.name,
+      city: makeCity({ name: 'Nápoles' }),
+    })
+    Object.assign(at(2, 5), {
+      owner: ia1.name,
+      city: makeCity({ name: 'Útica' }),
+    })
+  })
+
+  it('lets a player open 2 routes', () => {
+    const trade = useTrade()
+
+    expect(trade.getRouteLimit(me)).toBe(2)
+    expect(trade.createRoute(me, at(0, 0), at(5, 5))).toBe(true)
+    expect(trade.createRoute(me, at(0, 5), at(5, 0))).toBe(true)
+    expect(trade.createRoute(me, at(2, 2), at(2, 5))).toBe(false)
+
+    expect(trade.getOpenedRoutes(me)).toHaveLength(2)
+  })
+
+  it('does not count routes other players open to its cities', () => {
+    const trade = useTrade()
+    trade.createRoute(ia1, at(5, 5), at(0, 0))
+    trade.createRoute(ia2, at(5, 0), at(0, 5))
+
+    expect(trade.getOpenedRoutes(me)).toHaveLength(0)
+    expect(trade.createRoute(me, at(2, 2), at(2, 5))).toBe(true)
+  })
+
+  it('frees a slot when a route is cancelled', () => {
+    const trade = useTrade()
+    trade.createRoute(me, at(0, 0), at(5, 5))
+    trade.createRoute(me, at(0, 5), at(5, 0))
+
+    trade.cancelRoute(APP().tradeRoutes[0], 'cancelada por você')
+
+    expect(trade.createRoute(me, at(2, 2), at(2, 5))).toBe(true)
+  })
+
+  it('gives Mercantil nations 2 more routes', () => {
+    useNation().applyNation(me, 'mercantile')
+    const trade = useTrade()
+
+    expect(trade.getRouteLimit(me)).toBe(4)
+    expect(trade.createRoute(me, at(0, 0), at(5, 5))).toBe(true)
+    expect(trade.createRoute(me, at(0, 5), at(5, 0))).toBe(true)
+    expect(trade.createRoute(me, at(2, 2), at(2, 5))).toBe(true)
+  })
+
+  it('keeps the IA within its limit', () => {
+    Object.assign(at(3, 3), { owner: ia1.name, city: makeCity() })
+    ia1.opinions[me.name] = 10
+    ia1.opinions[ia2.name] = 10
+
+    useIA().openTradeRoutes(ia1)
+
+    expect(useTrade().getOpenedRoutes(ia1)).toHaveLength(2)
   })
 })
 

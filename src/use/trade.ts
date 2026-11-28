@@ -7,6 +7,7 @@ import { HistoryPlayer } from '../types/player'
 import { HistoryTradeRoute } from '../types/trade'
 import { useDiplomacy } from './diplomacy'
 import { usePlayer } from './player'
+import { useNation } from './nation'
 
 export interface HistoryTradeBonus {
   food: number
@@ -60,6 +61,14 @@ export const useTrade = () => {
     )
   }
 
+  /** Routes `p` opened (as origin). Routes others open to it do not count. */
+  const getOpenedRoutes = (p: HistoryPlayer | null): HistoryTradeRoute[] =>
+    p ? APP.tradeRoutes.filter((r) => r.fromOwner === p.name) : []
+
+  /** How many routes `p` may open: `routesPerPlayer` plus its nation bonus. */
+  const getRouteLimit = (p: HistoryPlayer | null): number =>
+    TRADE_DEFINE.routesPerPlayer + useNation().getBonus(p, 'tradeRoutes')
+
   const canCreateRoute = (
     p: HistoryPlayer | null,
     origin: HistoryTerrain,
@@ -69,6 +78,7 @@ export const useTrade = () => {
     !!origin.city &&
     origin.owner === p.name &&
     !getCityRoute(origin.id) &&
+    getOpenedRoutes(p).length < getRouteLimit(p) &&
     getPartnerCities(p).some((t) => t.id === destination.id)
 
   const createRoute = (
@@ -167,6 +177,8 @@ export const useTrade = () => {
     getRoutes,
     getCityRoute,
     getRoutesBetween,
+    getOpenedRoutes,
+    getRouteLimit,
     getPartnerCities,
     canCreateRoute,
     createRoute,

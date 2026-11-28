@@ -99,11 +99,12 @@ describe('bonuses on the player', () => {
     expect(withNation('militarist').militaryCapability).toBe(6)
   })
 
-  it('mercantile: more influence and production', () => {
+  it('mercantile: more influence and two more trade routes', () => {
     const p = withNation('mercantile')
 
     expect(p.influenceBase).toBe(5)
-    expect(p.resources.multipliers.production).toBe(1.2)
+    expect(p.resources.multipliers.production).toBe(1)
+    expect(useNation().getBonus(p, 'tradeRoutes')).toBe(2)
   })
 
   it('expansionist: one more city and influence', () => {

@@ -26,7 +26,7 @@
     "bonuses": [
       { "type": "influenceBase", "value": 2, "label": "+2 de influência por rodada" },
       { "type": "annexCost", "value": 0.7, "label": "Anexar custa 30% menos" },
-      { "type": "multiplier", "resource": "production", "value": 0.2, "label": "+20% de produção" }
+      { "type": "tradeRoutes", "value": 2, "label": "+2 rotas comerciais" }
     ]
   },
   {

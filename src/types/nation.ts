@@ -14,6 +14,8 @@ export type HistoryNationBonus = { label: string } & (
   | { type: 'cityLimit'; value: number }
   /** Extra hexes the player may annex per round */
   | { type: 'annexPerRound'; value: number }
+  /** Extra trade routes the player may open */
+  | { type: 'tradeRoutes'; value: number }
   /** Multiplies the influence cost of annexing */
   | { type: 'annexCost'; value: number }
   /** Multiplies the food and production cost of buildings */
