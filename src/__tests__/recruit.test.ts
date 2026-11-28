@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useToast } from 'vue-toastification'
 import { useApplicationStore } from '../store/application'
-import { useRecruit } from '../use/recruit'
+import { EMPIRE_RECRUIT_SHARE, useRecruit } from '../use/recruit'
 import { usePlayer } from '../use/player'
 import { HistoryPlayer } from '../types/player'
 import {
@@ -156,7 +156,7 @@ describe('ordering', () => {
 })
 
 describe('each round', () => {
-  it('moves the order forward by the city production', () => {
+  it('moves the order forward by the city production and the empire share', () => {
     const recruit = useRecruit()
     APP().recruitUnits(me, at(2, 2), order({ spearman: 2, archer: 1 }))
     const queued = recruit.getCityOrder(at(2, 2).id)!
@@ -165,8 +165,9 @@ describe('each round', () => {
 
     recruit.runRecruitment()
 
-    expect(queued.progress).toBe(3)
-    expect(recruit.getProgress(queued)).toBeCloseTo(0.3)
+    // the city's 3 + 10% of the empire's 3 production a round
+    expect(queued.progress).toBeCloseTo(3.3)
+    expect(recruit.getProgress(queued)).toBeCloseTo(0.33)
     expect(recruit.getRoundsLeft(queued)).toBe(3)
   })
 
@@ -220,5 +221,66 @@ describe('each round', () => {
 
     expect(APP().recruitQueue).toEqual([])
     expect(usePlayer().getAllUnitsCount(me)).toBe(0)
+  })
+})
+
+describe('empire production in recruitment', () => {
+  // a second city at (4,4) and a rich province: the empire makes 3 + 3 + 24
+  beforeEach(() => {
+    Object.assign(at(4, 4), {
+      owner: me.name,
+      resources: makeResources({ production: 1 }),
+      city: makeCity({ resources: makeResources({ production: 1 }) }),
+    })
+    Object.assign(at(0, 0), {
+      owner: me.name,
+      type: 'forest',
+      structure: 'lumber',
+      resources: makeResources({ production: 22 }),
+    })
+  })
+
+  it('adds a low share of the empire production to the city', () => {
+    const recruit = useRecruit()
+    const empire = usePlayer().getProduction(me)
+
+    expect(empire).toBe(30)
+    // planning a first order: 3 of the city + 10% of 30
+    expect(
+      recruit.getRecruitProduction(at(2, 2), { planning: true })
+    ).toBeCloseTo(3 + empire * EMPIRE_RECRUIT_SHARE)
+  })
+
+  it('keeps recruiting a matter of rounds, not instant', () => {
+    const recruit = useRecruit()
+
+    // 2 spearmen and an archer need 10 production: 3 + 3 a round
+    expect(
+      recruit.getRecruitRounds(at(2, 2), order({ spearman: 2, archer: 1 }))
+    ).toBe(2)
+    expect(EMPIRE_RECRUIT_SHARE).toBeLessThanOrEqual(0.1)
+  })
+
+  it('splits the empire share among the orders', () => {
+    const recruit = useRecruit()
+    APP().recruitUnits(me, at(2, 2), order({ spearman: 1 }))
+    APP().recruitUnits(me, at(4, 4), order({ spearman: 1 }))
+
+    // 10% of 30 = 3, half for each city
+    expect(recruit.getRecruitProduction(at(2, 2))).toBeCloseTo(3 + 1.5)
+    expect(recruit.getRecruitProduction(at(4, 4))).toBeCloseTo(3 + 1.5)
+
+    // planning a third order elsewhere would split it in three
+    expect(recruit.getEmpireBonus(me, 3)).toBeCloseTo(1)
+  })
+
+  it('gives nothing when the empire makes no production', () => {
+    const recruit = useRecruit()
+    // no income, and an army whose upkeep costs production
+    me.resources.multipliers.production = 0
+    at(1, 1).units = makeUnits(me.name, { catapult: 10 })
+
+    expect(usePlayer().getProduction(me)).toBeLessThan(0)
+    expect(recruit.getEmpireBonus(me, 1)).toBe(0)
   })
 })

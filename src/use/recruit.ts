@@ -11,10 +11,18 @@ import { usePlayer } from './player'
 const SQUAD_UNIT_TYPES = ['spearman', 'archer', 'catapult', 'dragon'] as const
 
 /**
+ * Share of the empire's production per round that also goes into training,
+ * split among the empire's recruit orders. Kept low so a big empire recruits
+ * faster without recruiting at once.
+ */
+export const EMPIRE_RECRUIT_SHARE = 0.1
+
+/**
  * Recruitment takes time: an order needs as much production as its units cost
- * and the city puts its own production into it every round. One order per
- * city; when done, the units join the city's squad (a new squad if there is
- * none).
+ * and every round the city puts its own production into it, plus a small
+ * share of the empire's production (`EMPIRE_RECRUIT_SHARE`, split among the
+ * empire's orders). One order per city; when done, the units join the city's
+ * squad (a new squad if there is none).
  */
 export const useRecruit = () => {
   const APP = useApplicationStore()
@@ -36,6 +44,40 @@ export const useRecruit = () => {
     return Math.max(1, production)
   }
 
+  /**
+   * The empire's help to one recruit order this round: its share of the
+   * owner's production per round (never negative), split among `orders`.
+   */
+  const getEmpireBonus = (
+    owner: HistoryPlayer | null | undefined,
+    orders: number
+  ): number => {
+    if (!owner) return 0
+
+    const empire = Math.max(0, player.getProduction(owner))
+
+    return (empire * EMPIRE_RECRUIT_SHARE) / Math.max(1, orders)
+  }
+
+  /**
+   * Production a city puts into recruitment every round: its own plus the
+   * empire's share. With `planning` (the estimate before ordering) the new
+   * order counts among the empire's orders.
+   */
+  const getRecruitProduction = (
+    terrain: HistoryTerrain,
+    { planning = false }: { planning?: boolean } = {}
+  ): number => {
+    if (!terrain.city) return 0
+
+    const owner = terrain.owner ? player.getPlayer(terrain.owner) || null : null
+    const orders =
+      getPlayerOrders(owner).length +
+      (planning && !getCityOrder(terrain.id) ? 1 : 0)
+
+    return getCityProduction(terrain) + getEmpireBonus(owner, orders)
+  }
+
   /** Production needed to train `units`: their production cost (at least 1). */
   const getRequiredProduction = (units: Record<HistoryUnitType, number>) => {
     const define = defines.getUnits()
@@ -48,11 +90,15 @@ export const useRecruit = () => {
     return Math.max(1, required)
   }
 
-  /** Rounds a city needs to train `units`. */
+  /** Rounds a city needs to train `units` (an order not placed yet). */
   const getRecruitRounds = (
     terrain: HistoryTerrain,
     units: Record<HistoryUnitType, number>
-  ) => Math.ceil(getRequiredProduction(units) / getCityProduction(terrain))
+  ) =>
+    Math.ceil(
+      getRequiredProduction(units) /
+        getRecruitProduction(terrain, { planning: true })
+    )
 
   const getCityOrder = (id: number): HistoryRecruitOrder | undefined =>
     APP.recruitQueue.find((o) => o.terrainId === id)
@@ -62,7 +108,7 @@ export const useRecruit = () => {
     const city = APP.terrain[order.terrainId]
     const left = order.required - order.progress
 
-    return Math.max(1, Math.ceil(left / getCityProduction(city)))
+    return Math.max(1, Math.ceil(left / getRecruitProduction(city)))
   }
 
   const getProgress = (order: HistoryRecruitOrder): number =>
@@ -148,6 +194,12 @@ export const useRecruit = () => {
    * lost.
    */
   const runRecruitment = () => {
+    // the empire's share is split among the orders it has this round
+    const orders = new Map<string, number>()
+    APP.recruitQueue.forEach((o) =>
+      orders.set(o.owner, (orders.get(o.owner) ?? 0) + 1)
+    )
+
     ;[...APP.recruitQueue].forEach((order) => {
       const city = APP.terrain[order.terrainId]
 
@@ -157,9 +209,13 @@ export const useRecruit = () => {
         return
       }
 
+      const owner = player.getPlayer(order.owner) || null
+
       order.progress = Math.min(
         order.required,
-        order.progress + getCityProduction(city)
+        order.progress +
+          getCityProduction(city) +
+          getEmpireBonus(owner, orders.get(order.owner) ?? 1)
       )
 
       if (order.progress >= order.required && deliver(order)) removeOrder(order)
@@ -168,6 +224,8 @@ export const useRecruit = () => {
 
   return {
     getCityProduction,
+    getEmpireBonus,
+    getRecruitProduction,
     getRequiredProduction,
     getRecruitRounds,
     getCityOrder,

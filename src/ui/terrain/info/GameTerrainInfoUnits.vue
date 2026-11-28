@@ -39,9 +39,10 @@
       <div v-if="order" class="flex flex-col gap-2">
         <H3>Recrutando</H3>
         <GameRecruitProgress :order="order" />
-        <p class="text-xs opacity-70">
-          A cidade produz {{ cityProduction }} por rodada para o recrutamento.
-          Só é possível recrutar de novo quando as tropas ficarem prontas.
+        <p class="text-xs opacity-70" data-recruit="production">
+          Por rodada, a cidade põe {{ cityProduction }} de produção no
+          recrutamento, mais {{ empireBonus }} do império. Só é possível
+          recrutar de novo quando as tropas ficarem prontas.
         </p>
       </div>
       <template v-else>
@@ -159,8 +160,9 @@
         <p v-if="totalRecruit > 0">
           Tempo: <b>{{ recruitRounds }}</b>
           {{ recruitRounds === 1 ? 'rodada' : 'rodadas' }}
-          <span class="text-sm opacity-70"
-            >(a cidade produz {{ cityProduction }} por rodada)</span
+          <span class="text-sm opacity-70" data-recruit="production"
+            >({{ cityProduction }} da cidade + {{ planningBonus }} do império
+            por rodada)</span
           >
         </p>
         <Button v-if="terrain.units?.squad" @click="onRecruit">Recrutar</Button>
@@ -204,11 +206,26 @@
   const unitLockedBy = (id: HistoryUnitType) =>
     technology.isUnlocked(APP.player, { kind: 'unit', id })
       ? ''
-      : technology.getRequiredTechnology({ kind: 'unit', id })?.name ?? ''
+      : (technology.getRequiredTechnology({ kind: 'unit', id })?.name ?? '')
 
   const order = computed(() => recruitQueue.getCityOrder(props.terrain.id))
   const cityProduction = computed(() =>
     Number(recruitQueue.getCityProduction(props.terrain).toFixed(1))
+  )
+  // the empire's share: now, and for an order not placed yet (one more order
+  // to split it with)
+  const round1 = (n: number) => Number(n.toFixed(1))
+  const empireBonus = computed(() =>
+    round1(
+      recruitQueue.getRecruitProduction(props.terrain) -
+        recruitQueue.getCityProduction(props.terrain)
+    )
+  )
+  const planningBonus = computed(() =>
+    round1(
+      recruitQueue.getRecruitProduction(props.terrain, { planning: true }) -
+        recruitQueue.getCityProduction(props.terrain)
+    )
   )
   const totalRecruit = computed(() => player.getUnitsCountInRecord(recruit))
   const recruitRounds = computed(() =>

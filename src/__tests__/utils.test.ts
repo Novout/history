@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { useUtils } from '../use/utils'
+import { SPAWN_SPREAD, useUtils } from '../use/utils'
 import { useApplicationStore } from '../store/application'
 import { usePlayer } from '../use/player'
 import { makeGrid, makePlayer, makeTerrain, useTestScene } from './helpers'
@@ -147,40 +147,71 @@ describe('spawn positions', () => {
   })
 
   describe('getSpawnTerrainID', () => {
-    it('starts the first player on the edge of the map', () => {
+    const isEdge = ({ x, y }: { x: number; y: number }) =>
+      x === 0 || y === 0 || x === 5 || y === 5
+
+    it('starts the first player anywhere: the centre too', () => {
       const grid = makeGrid(6, 6)
       useApplicationStore().terrain = grid
 
-      for (let i = 0; i < 10; i++) {
-        const { x, y } = grid[useUtils().getSpawnTerrainID()]
+      const spots = Array.from(
+        { length: 300 },
+        () => grid[useUtils().getSpawnTerrainID()]
+      )
 
-        expect([x, y].some((v) => v === 0 || v === 5)).toBe(true)
-      }
+      expect(spots.some(isEdge)).toBe(true)
+      expect(spots.some((t) => !isEdge(t))).toBe(true)
     })
 
-    it('spawns as far as possible from the other players', () => {
+    it('starts the next player far from the others, not only at the farthest hex', () => {
       const grid = makeGrid(6, 6)
       grid[0].owner = 'Player 1'
       useApplicationStore().terrain = grid
 
-      // (4,5) and (5,5) are the hexes farthest from (0,0), 7 steps away
-      for (let i = 0; i < 10; i++) {
-        expect([34, 35]).toContain(useUtils().getSpawnTerrainID())
+      const utils = useUtils()
+      const spots = new Set<number>()
+
+      // the farthest hexes from (0,0) are 7 steps away: anything from
+      // ceil(7 x SPAWN_SPREAD) = 5 steps on may be picked
+      for (let i = 0; i < 200; i++) {
+        const id = utils.getSpawnTerrainID()
+
+        expect(utils.getHexDistance(grid[0], grid[id])).toBeGreaterThanOrEqual(
+          Math.ceil(7 * SPAWN_SPREAD)
+        )
+        spots.add(id)
       }
+
+      expect(spots.size).toBeGreaterThan(2)
     })
 
     it('skips owned and non-colonizable terrain', () => {
       const grid = makeGrid(6, 6)
       grid[0].owner = 'Player 1'
       grid[35].isColonizable = false
+      grid[34].owner = 'Player 2'
       useApplicationStore().terrain = grid
 
-      const utils = useUtils()
-      const id = utils.getSpawnTerrainID()
+      for (let i = 0; i < 100; i++)
+        expect([0, 34, 35]).not.toContain(useUtils().getSpawnTerrainID())
+    })
 
-      expect(id).not.toBe(35)
-      // (4,5) is still 7 steps away
-      expect(id).toBe(34)
+    it('can start a player in the centre of a medium map', () => {
+      let centre = 0
+
+      for (let game = 0; game < 100; game++) {
+        const APP = useTestScene(makeGrid(12, 8))
+
+        APP.setNewPlayer(makePlayer({ name: 'Player 1' }))
+        APP.setNewPlayer(makePlayer({ name: 'Player 2', isIA: 'default' }))
+        APP.setNewPlayer(makePlayer({ name: 'Player 3', isIA: 'default' }))
+
+        centre += usePlayer()
+          .getAllCityTerritories()
+          .filter((t) => t.x >= 3 && t.x <= 8 && t.y >= 2 && t.y <= 5).length
+      }
+
+      expect(centre).toBeGreaterThan(0)
     })
 
     it('fails clearly when the map is full', () => {
@@ -194,7 +225,7 @@ describe('spawn positions', () => {
     })
 
     it('keeps every starting city away from the others', () => {
-      for (let game = 0; game < 20; game++) {
+      for (let game = 0; game < 200; game++) {
         const APP = useTestScene(makeGrid(6, 6))
 
         // the default game: the human, 1 barbarian and 2 IAs
