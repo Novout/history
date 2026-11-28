@@ -40,6 +40,9 @@ export const useMap = () => {
         return { width: 12, height: 8 }
       case 'large':
         return { width: 30, height: 8 }
+      // widths stay even: neighbours rely on id parity matching column parity
+      case 'giant':
+        return { width: 40, height: 16 }
     }
   }
 
@@ -369,11 +372,22 @@ export const useMap = () => {
     return target
   }
 
+  /**
+   * The point handed to `factory.hexagonTile` for a hex, which snaps it to the
+   * grid. It comes from the column and row, never from a running sum: rows
+   * once stepped by 1.8 radius while a row is 1.73 radius tall, the error
+   * grew row by row and from the 10th row on even columns skipped a row
+   * (black holes on tall maps). Row r sits at (r + 1.2) hex heights, which
+   * snaps to row r + 1 in every column.
+   */
+  const getTileOrigin = (column: number, row: number, radius: number) => ({
+    x: radius * 2 + column * radius * 1.5,
+    y: (row + 1.2) * radius * Math.sqrt(3),
+  })
+
   const create = (opts: HistoryMapCreateOptions) => {
     const { width, height } = getSize()
 
-    let counterX = 0
-    let counterY = 0
     let ID = 0
 
     const terrain = markRaw(new Container())
@@ -385,8 +399,9 @@ export const useMap = () => {
           ? getArchipelagoSea(width, height)
           : undefined
 
-    for (let y = opts.radius * 2; counterY < height; y += opts.radius * 1.8) {
-      for (let x = opts.radius * 2; counterX < width; x += opts.radius * 1.5) {
+    for (let counterY = 0; counterY < height; counterY++) {
+      for (let counterX = 0; counterX < width; counterX++) {
+        const { x, y } = getTileOrigin(counterX, counterY, opts.radius)
         const type = generateType({ x: counterX, y: counterY }, sea)
         const typeDefine = defines.getTerrainDefine(type)
 
@@ -419,14 +434,8 @@ export const useMap = () => {
         })
 
         ID++
-        counterX++
       }
-
-      counterY++
-      counterX = 0
     }
-
-    counterY = 0
 
     APP.viewport?.addChild(terrain)
     APP.terrainContainer = terrain
@@ -585,6 +594,8 @@ export const useMap = () => {
   }
 
   return {
+    getSize,
+    getTileOrigin,
     getContinentsSea,
     getArchipelagoSea,
     getNeighbourCoords,

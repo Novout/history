@@ -8,6 +8,7 @@ const SIZES = [
   [6, 6],
   [12, 8],
   [30, 8],
+  [40, 16],
 ]
 
 /** The land hexes of a generated sea, each one on its continent. */

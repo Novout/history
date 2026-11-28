@@ -77,6 +77,6 @@ export interface HistoryMapHexagonCreateOptions {
 }
 export interface HistoryMapCreateOptions {
   radius: number
-  size: 'small' | 'medium' | 'large'
+  size: 'small' | 'medium' | 'large' | 'giant'
   type: HistoryTerrainGenerate
 }

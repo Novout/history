@@ -62,6 +62,7 @@
             <option value="small">Pequeno</option>
             <option value="medium">Médio</option>
             <option value="large">Grande</option>
+            <option value="giant">Gigante</option>
           </select>
         </div>
         <div class="flex flex-col w-full gap-2">

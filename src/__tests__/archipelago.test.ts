@@ -9,6 +9,7 @@ const SIZES = [
   [6, 6],
   [12, 8],
   [30, 8],
+  [40, 16],
 ]
 const [, MAX_SIZE] = ARCHIPELAGO_DEFINE.islandSize
 

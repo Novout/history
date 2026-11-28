@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useApplicationStore } from '../store/application'
 import { useMap } from '../use/map'
+import { useFactory } from '../use/factory'
+import { useOptionsState } from '../store/options'
 import { useUtils } from '../use/utils'
 import { HistoryContainer } from '../types/sprite'
 import { makeGrid, makePlayer, makeUnits, useTestScene } from './helpers'
@@ -198,5 +200,64 @@ describe('explored hexes', () => {
     const fog = hex.children.find((c) => c.type === 'fog') as HistoryContainer
 
     expect(fog.visibility).toBe('fog')
+  })
+})
+
+describe('map size', () => {
+  it('grows from Pequeno to Gigante', () => {
+    const OPTIONS = useOptionsState()
+    const sizes = (['small', 'medium', 'large', 'giant'] as const).map(
+      (size) => {
+        OPTIONS.map.size = size
+
+        return useMap().getSize()
+      }
+    )
+
+    expect(sizes).toEqual([
+      { width: 6, height: 6 },
+      { width: 12, height: 8 },
+      { width: 30, height: 8 },
+      { width: 40, height: 16 },
+    ])
+    // widths stay even: neighbours rely on id parity matching column parity
+    sizes.forEach(({ width }) => expect(width % 2).toBe(0))
+  })
+})
+
+describe('hex positions', () => {
+  it.each([
+    [6, 6],
+    [12, 8],
+    [30, 8],
+    [40, 16],
+  ])('gives every hex of a %ix%i map its own place', (width, height) => {
+    const radius = 100
+    const hexHeight = radius * Math.sqrt(3)
+    const place = (column: number, row: number) =>
+      useFactory().hexagonTile({
+        radius,
+        ...useMap().getTileOrigin(column, row, radius),
+      })
+
+    const seen = new Set<string>()
+
+    for (let column = 0; column < width; column++) {
+      for (let row = 0; row < height; row++) {
+        const { x, y } = place(column, row)
+        seen.add(`${Math.round(x)},${Math.round(y)}`)
+
+        // rows one hex height apart: no row skipped (the black holes)
+        if (row > 0) expect(y - place(column, row - 1).y).toBeCloseTo(hexHeight)
+      }
+
+      // even columns sit half a hex lower, as isAdjacentHex expects
+      if (column % 2 === 1)
+        expect(place(column - 1, 0).y - place(column, 0).y).toBeCloseTo(
+          hexHeight / 2
+        )
+    }
+
+    expect(seen.size).toBe(width * height)
   })
 })
