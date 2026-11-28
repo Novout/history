@@ -105,23 +105,69 @@ describe('useEvents', () => {
       expect(at(5, 5).units?.owner).toBe(me.name)
     })
 
-    it('ends the game when one player is left', () => {
+    it('ends the game in victory when the human is the last one left', () => {
       vi.useFakeTimers()
+      useCycleState().round = 12
       at(5, 5).city = undefined
 
       useEvents().defeatedPlayer()
 
       const CYCLE = useCycleState()
-      expect(useToast().success).toHaveBeenCalledWith(
-        'Jogador Player 1 venceu!'
-      )
       expect(CYCLE.exists).toBe(false)
+      expect(CYCLE.result).toEqual({
+        outcome: 'victory',
+        winner: 'Player 1',
+        round: 12,
+      })
+      expect(ia.defeatedRound).toBe(12)
 
-      // the game resets 5 seconds later
-      CYCLE.round = 10
-      vi.advanceTimersByTime(5000)
-      expect(CYCLE.round).toBe(1)
-      expect(CYCLE.exists).toBe(true)
+      // the result screen stays until the player goes back to the menu
+      vi.advanceTimersByTime(60_000)
+      expect(CYCLE.result?.outcome).toBe('victory')
+      expect(CYCLE.round).toBe(12)
+    })
+
+    it('ends the game in defeat when the human loses its last city', () => {
+      const other = makePlayer({ name: 'IA 2', isIA: 'default' })
+      Object.assign(at(0, 5), { owner: other.name, city: makeCity() })
+      useApplicationStore().IA = [ia, other]
+      useCycleState().round = 7
+      at(2, 2).city = undefined
+
+      useEvents().defeatedPlayer()
+
+      // two IAs still fight on, but the human is out
+      expect(useCycleState().exists).toBe(false)
+      expect(useCycleState().result).toEqual({
+        outcome: 'defeat',
+        winner: undefined,
+        round: 7,
+      })
+      expect(me.isAlive).toBe(false)
+      expect(me.defeatedRound).toBe(7)
+    })
+
+    it('names the winner when the human was the last one beaten', () => {
+      at(2, 2).city = undefined
+
+      useEvents().defeatedPlayer()
+
+      expect(useCycleState().result).toMatchObject({
+        outcome: 'defeat',
+        winner: 'IA 1',
+      })
+    })
+
+    it('closes open windows for the result screen', () => {
+      const APP = useApplicationStore()
+      APP.absolute.terrainInfo = true
+      APP.absolute.technologies = true
+      at(5, 5).city = undefined
+
+      useEvents().defeatedPlayer()
+
+      expect(APP.absolute.terrainInfo).toBe(false)
+      expect(APP.absolute.technologies).toBe(false)
     })
 
     it('does not count barbarians as players left', () => {

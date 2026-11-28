@@ -2,7 +2,7 @@ import { Application, Container } from 'pixi.js'
 import { Viewport } from 'pixi-viewport'
 import { HistoryMapCreateOptions, HistoryTerrain } from './map'
 import { HistoryPlayer } from './player'
-import { HistoryGameOptions } from './game'
+import { HistoryGameOptions, HistoryGameResult } from './game'
 import { HistoryBattle } from './battle'
 import { HistoryTradeRoute } from './trade'
 import { HistoryRecruitOrder } from './recruit'
@@ -50,6 +50,8 @@ export interface CycleState {
   exists: boolean
   started: boolean
   round: number
+  /** Set when the game is over: shows the victory or defeat screen */
+  result: HistoryGameResult | null
 }
 
 export interface BattleState {

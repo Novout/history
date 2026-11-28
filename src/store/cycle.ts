@@ -6,6 +6,7 @@ export const useCycleState = defineStore('cycle', {
     exists: true,
     started: false,
     round: 1,
+    result: null,
   }),
 })
 

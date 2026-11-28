@@ -31,6 +31,8 @@ export interface HistoryPlayer {
   annexesThisRound?: number
   /** Nation type, with its three bonuses (barbarians have none) */
   nation?: HistoryNationId
+  /** Round the player lost its last city */
+  defeatedRound?: number
   /** Technologies researched */
   technologies: HistoryTechnologyId[]
   resources: HistoryResources
