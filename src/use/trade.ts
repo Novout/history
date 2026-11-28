@@ -69,8 +69,14 @@ export const useTrade = () => {
     p ? APP.tradeRoutes.filter((r) => r.fromOwner === p.name) : []
 
   /** How many routes `p` may open: `routesPerPlayer` plus its nation bonus. */
+  /**
+   * Routes a player may open: the base for everyone, plus its nation's bonus
+   * (Mercantil) and its technologies' (Comércio).
+   */
   const getRouteLimit = (p: HistoryPlayer | null): number =>
-    TRADE_DEFINE.routesPerPlayer + useNation().getBonus(p, 'tradeRoutes')
+    TRADE_DEFINE.routesPerPlayer +
+    useNation().getBonus(p, 'tradeRoutes') +
+    useTechnology().getTradeRouteBonus(p)
 
   const canCreateRoute = (
     p: HistoryPlayer | null,
@@ -78,7 +84,6 @@ export const useTrade = () => {
     destination: HistoryTerrain
   ) =>
     !!p &&
-    useTechnology().isUnlocked(p, { kind: 'feature', id: 'tradeRoutes' }) &&
     !!origin.city &&
     origin.owner === p.name &&
     !getCityRoute(origin.id) &&

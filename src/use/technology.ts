@@ -86,6 +86,7 @@ export const useTechnology = () => {
           break
         // read every round by getTileYieldBonus, nothing to keep
         case 'tileYield':
+        case 'tradeRouteLimit':
           break
       }
     })
@@ -125,6 +126,18 @@ export const useTechnology = () => {
         (t.effects ?? []).reduce(
           (s, e) =>
             e.type === 'tileYield' && e.resource === resource ? s + e.value : s,
+          0
+        ),
+      0
+    )
+
+  /** More trade routes the player may open, from its technologies (Comércio). */
+  const getTradeRouteBonus = (p: HistoryPlayer | null | undefined): number =>
+    TECHNOLOGIES.filter((t) => hasTechnology(p, t.id)).reduce(
+      (sum, t) =>
+        sum +
+        (t.effects ?? []).reduce(
+          (s, e) => (e.type === 'tradeRouteLimit' ? s + e.value : s),
           0
         ),
       0
@@ -242,6 +255,7 @@ export const useTechnology = () => {
     checkResearchNotice,
     dismissResearchNotice,
     getTileYieldBonus,
+    getTradeRouteBonus,
     getTreeLayout,
     getTechnologies,
     getTechnology,

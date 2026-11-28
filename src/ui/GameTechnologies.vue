@@ -126,7 +126,6 @@
     dragon: 'Dragão',
   }
   const FEATURE_NAMES: Record<string, string> = {
-    tradeRoutes: 'Rotas comerciais',
     advancedWalls: 'Muralha acima do nível 1',
     advancedAcademy: 'Militar acima do nível 2',
     navigation: 'Tropas sobre a água',

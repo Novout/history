@@ -81,9 +81,6 @@ describe('technology tree', () => {
     expect(technology.isUnlocked(me, { kind: 'unit', id: 'spearman' })).toBe(
       true
     )
-    expect(
-      technology.isUnlocked(me, { kind: 'feature', id: 'tradeRoutes' })
-    ).toBe(false)
   })
 
   it('names the technology that unlocks each thing', () => {
@@ -92,10 +89,6 @@ describe('technology tree', () => {
     expect(
       technology.getRequiredTechnology({ kind: 'structure', id: 'farm' })?.id
     ).toBe('agriculture')
-    expect(
-      technology.getRequiredTechnology({ kind: 'feature', id: 'tradeRoutes' })
-        ?.id
-    ).toBe('trade')
     expect(
       technology.getRequiredTechnology({ kind: 'unit', id: 'spearman' })
     ).toBeUndefined()
@@ -165,20 +158,19 @@ describe('locked actions', () => {
     expect(APP().recruitUnits(me, at(2, 2), order({ spearman: 1 }))).toBe(true)
   })
 
-  it('opens trade routes only after Comércio', () => {
-    const trade = useTrade()
-
-    expect(trade.createRoute(me, at(2, 2), at(5, 5))).toBe(false)
-
-    me.technologies = ['agriculture', 'trade']
-    expect(trade.createRoute(me, at(2, 2), at(5, 5))).toBe(true)
+  it('opens trade routes without any technology', () => {
+    expect(useTrade().createRoute(me, at(2, 2), at(5, 5))).toBe(true)
   })
 
-  it('lets a player without Comércio receive routes', () => {
-    ia.technologies = ['agriculture', 'trade']
-    ia.players.known.push(me.name)
+  it('gives 2 more trade routes with Comércio', () => {
+    const trade = useTrade()
+    const base = trade.getRouteLimit(me)
 
-    expect(useTrade().createRoute(ia, at(5, 5), at(2, 2))).toBe(true)
+    me.technologies = ['agriculture', 'trade']
+
+    expect(trade.getRouteLimit(me)).toBe(base + 2)
+    expect(useTechnology().getTradeRouteBonus(me)).toBe(2)
+    expect(useTechnology().getTechnology('trade')?.unlocks.features).toEqual([])
   })
 })
 

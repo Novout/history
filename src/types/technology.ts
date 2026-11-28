@@ -23,7 +23,7 @@ export type HistoryTechnologyId =
 
 /** Game features a technology can unlock, besides structures and units. */
 export type HistoryTechnologyFeature =
-  'tradeRoutes' | 'advancedWalls' | 'advancedAcademy' | 'navigation'
+  'advancedWalls' | 'advancedAcademy' | 'navigation'
 
 export interface HistoryTechnology {
   id: HistoryTechnologyId
@@ -47,6 +47,8 @@ export type HistoryTechnologyEffect = { label: string } & (
   | { type: 'cityLimit'; value: number }
   /** +value on every own hex already yielding at least 1 of the resource */
   | { type: 'tileYield'; resource: HistoryResourcesType; value: number }
+  /** +value trade routes the player may open (Comércio) */
+  | { type: 'tradeRouteLimit'; value: number }
 )
 
 /** What a technology can unlock, as asked by `isUnlocked`. */

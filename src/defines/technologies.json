@@ -37,7 +37,10 @@
     "description": "Caravanas entre as cidades de impérios diferentes.",
     "cost": 8,
     "requires": ["agriculture"],
-    "unlocks": { "structures": [], "units": [], "features": ["tradeRoutes"] }
+    "unlocks": { "structures": [], "units": [], "features": [] },
+    "effects": [
+      { "type": "tradeRouteLimit", "value": 2, "label": "+2 rotas comerciais" }
+    ]
   },
   {
     "id": "writing",
