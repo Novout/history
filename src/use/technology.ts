@@ -8,6 +8,10 @@ import {
 
 const TECHNOLOGIES = TECHNOLOGIES_DEFINE as HistoryTechnology[]
 
+/** Wall levels: anyone builds the first; Alvenaria opens the rest. */
+export const BASE_WALL_LEVEL = 1
+export const MAX_WALL_LEVEL = 5
+
 /**
  * Technologies: researched with science, they unlock structures, units and
  * features (trade routes). Anything no technology unlocks is free (the
@@ -94,6 +98,12 @@ export const useTechnology = () => {
     return true
   }
 
+  /** Highest wall level a player may build: 1 until Alvenaria, then all of them. */
+  const getWallLimit = (p: HistoryPlayer | null | undefined): number =>
+    isUnlocked(p, { kind: 'feature', id: 'advancedWalls' })
+      ? MAX_WALL_LEVEL
+      : BASE_WALL_LEVEL
+
   /** How many requirement steps a technology is from the root ones. */
   const getTier = (id: HistoryTechnologyId): number => {
     const requires = getTechnology(id)?.requires ?? []
@@ -151,6 +161,7 @@ export const useTechnology = () => {
 
   return {
     getTier,
+    getWallLimit,
     getTreeLayout,
     getTechnologies,
     getTechnology,

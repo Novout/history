@@ -44,6 +44,7 @@ const RESEARCH_ORDER: HistoryTechnologyId[] = [
   'center_1',
   'woodworking',
   'trade',
+  'masonry',
   'blacksmith',
   'fishing',
   'center_2',
@@ -395,8 +396,14 @@ export const useIA = () => {
     personality: HistoryIAPersonality,
     threatened: HistoryTerrain[]
   ) => {
+    // above level 1 walls need Alvenaria
+    const target = Math.min(
+      personality.wallLevelWhenThreatened,
+      useTechnology().getWallLimit(p)
+    )
+
     threatened.forEach((city) => {
-      while (city.city!.structure.wall < personality.wallLevelWhenThreatened) {
+      while (city.city!.structure.wall < target) {
         const level = city.city!.structure.wall
 
         if (
@@ -410,7 +417,7 @@ export const useIA = () => {
         )
           return
 
-        APP.upgradeWall(p, city)
+        if (!APP.upgradeWall(p, city)) return
       }
     })
   }

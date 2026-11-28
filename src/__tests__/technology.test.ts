@@ -6,7 +6,13 @@ import { useTrade } from '../use/trade'
 import { useIA } from '../use/ia'
 import { usePlayer } from '../use/player'
 import { HistoryPlayer } from '../types/player'
-import { makeCity, makeGrid, makePlayer, useTestScene } from './helpers'
+import {
+  makeCity,
+  makeGrid,
+  makePlayer,
+  makeUnits,
+  useTestScene,
+} from './helpers'
 
 // 6x6 map: the human (no technology) has a city at (2,2) and a plain at (3,2);
 // IA 1 has a city at (5,5)
@@ -316,5 +322,64 @@ describe('technology effects', () => {
     technology.research(me, 'center_1')
 
     expect(me.cityLimit).toBe(limit)
+  })
+})
+
+describe('Alvenaria', () => {
+  it('limits walls to level 1 until researched', () => {
+    const technology = useTechnology()
+
+    expect(technology.getWallLimit(me)).toBe(1)
+
+    me.resources.science = 8
+    technology.research(me, 'masonry')
+
+    expect(technology.getWallLimit(me)).toBe(5)
+  })
+
+  it('lets anyone build the first wall level', () => {
+    expect(APP().upgradeWall(me, at(2, 2))).toBe(true)
+    expect(at(2, 2).city?.structure.wall).toBe(1)
+  })
+
+  it('refuses a wall above level 1 without Alvenaria', () => {
+    at(2, 2).city!.structure.wall = 1
+    const food = me.resources.food
+
+    expect(APP().upgradeWall(me, at(2, 2))).toBe(false)
+
+    expect(at(2, 2).city?.structure.wall).toBe(1)
+    expect(me.resources.food).toBe(food)
+    expect(useToast().error).toHaveBeenCalledWith(
+      'Pesquise Alvenaria para construir muralhas acima do nível 1!'
+    )
+  })
+
+  it('builds higher walls after Alvenaria', () => {
+    at(2, 2).city!.structure.wall = 1
+    me.resources.science = 8
+    useTechnology().research(me, 'masonry')
+
+    expect(APP().upgradeWall(me, at(2, 2))).toBe(true)
+    expect(at(2, 2).city?.structure.wall).toBe(2)
+  })
+
+  it('keeps the IA walls at level 1 without it', () => {
+    ia.resources.food = 500
+    ia.resources.production = 500
+    at(5, 4).units = makeUnits('Bárbaros 1', { spearman: 3 })
+    APP().barbarians = [
+      makePlayer({ name: 'Bárbaros 1', isIA: 'barbarian', isBarbarian: true }),
+    ]
+
+    const personality = useIA().getPersonality(ia)
+    useIA().buildWalls(ia, personality, useIA().getThreatenedCities(ia))
+    expect(at(5, 5).city?.structure.wall).toBe(1)
+
+    ia.technologies = ['masonry']
+    useIA().buildWalls(ia, personality, useIA().getThreatenedCities(ia))
+    expect(at(5, 5).city?.structure.wall).toBe(
+      personality.wallLevelWhenThreatened
+    )
   })
 })

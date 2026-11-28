@@ -347,27 +347,46 @@ export const useApplicationStore = defineStore('application', {
         player.resources.production -= production
       }
     },
-    upgradeWall(player: HistoryPlayer | null, terrain?: HistoryTerrain) {
-      if (!player) return
+    /**
+     * Raises a city's wall one level. Above level 1 it needs Alvenaria.
+     * Returns false if the wall did not go up.
+     */
+    upgradeWall(
+      player: HistoryPlayer | null,
+      terrain?: HistoryTerrain
+    ): boolean {
+      if (!player) return false
 
       const target = terrain ? terrain.id : this.actives.terrain
       const city = this.terrain[target].city
 
-      if (!city) return
+      if (!city) return false
+
+      if (city.structure.wall >= useTechnology().getWallLimit(player)) {
+        if (!player.isIA)
+          useToast().error(
+            'Pesquise Alvenaria para construir muralhas acima do nível 1!'
+          )
+
+        return false
+      }
 
       const food = COST_DEFINE.CITY_WALL_UPGRADE_FOOD[city.structure.wall]
       const production =
         COST_DEFINE.CITY_WALL_UPGRADE_PRODUCTION[city.structure.wall]
 
       if (
-        player.resources.food >= food &&
-        player.resources.production >= production
-      ) {
-        city.structure.wall++
+        player.resources.food < food ||
+        player.resources.production < production
+      )
+        return false
 
-        player.resources.food -= food
-        player.resources.production -= production
-      }
+      city.structure.wall++
+
+      player.resources.food -= food
+      player.resources.production -= production
+
+      return true
     },
     upgradeMilitarAcademy(
       player: HistoryPlayer | null,

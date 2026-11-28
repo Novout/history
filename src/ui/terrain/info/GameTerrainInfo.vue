@@ -181,11 +181,12 @@
               :class="[
                 terrain.city.structure.townHall <=
                   terrain.city.structure.wall ||
-                terrain.city.structure.wall === 5
+                terrain.city.structure.wall === 5 ||
+                wallLocked
                   ? 'pointer-events-none opacity-50'
                   : '',
               ]"
-              class="flex items-center gap-2 mt-5"
+              class="flex flex-wrap items-center gap-2 mt-5"
             >
               <ButtonValue
                 @click="APP.upgradeWall(APP.player)"
@@ -201,6 +202,9 @@
                   terrain.city.structure.wall
                 ]
               }}</Production>
+              <p v-if="wallLocked" class="w-full text-xs">
+                Requer a tecnologia Alvenaria para passar do nível 1
+              </p>
             </div>
             <div
               :class="[
@@ -392,4 +396,13 @@
       ? ''
       : technology.getRequiredTechnology({ kind: 'structure', id })?.name ??
         ''
+
+  /** The wall reached the highest level allowed without Alvenaria. */
+  const wallLocked = computed(
+    () =>
+      !!terrain.value.city &&
+      terrain.value.city.structure.wall >=
+        technology.getWallLimit(APP.player) &&
+      terrain.value.city.structure.wall < 5
+  )
 </script>
