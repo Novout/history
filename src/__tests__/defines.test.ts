@@ -5,6 +5,9 @@ import { HistoryTerrainType } from '../types/map'
 import CITY_NAMES from '../defines/random/city_names.json'
 import { makePlayer } from './helpers'
 
+/** The texture files in public/textures, as /public/textures/<name>.svg */
+const TEXTURE_FILES = Object.keys(import.meta.glob('/public/textures/*.svg'))
+
 const TERRAIN_TYPES: HistoryTerrainType[] = [
   'forest',
   'plain',
@@ -48,16 +51,20 @@ describe('useDefines', () => {
     })
   })
 
-  it('points textured terrain to files in public/textures', () => {
+  it('points textured terrain to its variants in public/textures', () => {
     const defines = useDefines()
 
     ;(['forest', 'plain', 'snow', 'tundra'] as const).forEach((type) => {
-      expect(defines.getTerrainDefine(type)).toHaveProperty(
-        'texture',
-        `/textures/${type}.svg`
-      )
+      const textures = defines.getTerrainTextures(type)
+
+      expect(textures).toHaveLength(8)
+      textures.forEach((texture, i) => {
+        expect(texture).toBe(`/textures/${type}-${i + 1}.svg`)
+        expect(TEXTURE_FILES).toContain(`/public${texture}`)
+      })
     })
-    expect(defines.getTerrainDefine('water')).not.toHaveProperty('texture')
+    expect(defines.getTerrainTextures('water')).toEqual([])
+    expect(defines.getAllTerrainTextures()).toHaveLength(32)
   })
 
   it('returns the structure and IA definitions', () => {

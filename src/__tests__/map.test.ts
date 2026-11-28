@@ -261,3 +261,45 @@ describe('hex positions', () => {
     expect(seen.size).toBe(width * height)
   })
 })
+
+describe('texture variants', () => {
+  it('never shows the same variant on two neighbouring hexes', () => {
+    const map = useMap()
+    const width = 40
+    const height = 16
+
+    for (let run = 0; run < 5; run++) {
+      const placed = new Map<string, string>()
+
+      // drawn in row order, like map.create
+      for (let y = 0; y < height; y++)
+        for (let x = 0; x < width; x++)
+          placed.set(`${x},${y}`, map.pickTexture('forest', x, y, placed)!)
+
+      placed.forEach((texture, key) => {
+        const [x, y] = key.split(',').map(Number)
+
+        map.getNeighbourCoords(x, y).forEach(([nx, ny]) => {
+          const other = placed.get(`${nx},${ny}`)
+
+          if (other) expect(other).not.toBe(texture)
+        })
+      })
+    }
+  })
+
+  it('uses every variant across a map', () => {
+    const map = useMap()
+    const placed = new Map<string, string>()
+
+    for (let y = 0; y < 8; y++)
+      for (let x = 0; x < 12; x++)
+        placed.set(`${x},${y}`, map.pickTexture('plain', x, y, placed)!)
+
+    expect(new Set(placed.values()).size).toBe(8)
+  })
+
+  it('has no texture for water', () => {
+    expect(useMap().pickTexture('water', 0, 0, new Map())).toBeUndefined()
+  })
+})

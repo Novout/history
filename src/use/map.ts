@@ -225,7 +225,7 @@ export const useMap = () => {
   const hexTerrain = (
     options: HistoryMapHexagonCreateOptions
   ): HistoryContainer => {
-    const texture: string | undefined = options.typeDefine.texture
+    const texture: string | undefined = options.texture
 
     const target = factory.hexagon({
       type: 'fog',
@@ -385,10 +385,34 @@ export const useMap = () => {
     y: (row + 1.2) * radius * Math.sqrt(3),
   })
 
+  /**
+   * Picks a texture variant for the hex at (x, y), never one a neighbour
+   * already shows, so the same trees or rocks never sit side by side.
+   * `placed` holds the texture of each hex drawn so far.
+   */
+  const pickTexture = (
+    type: HistoryTerrainType,
+    x: number,
+    y: number,
+    placed: Map<string, string>
+  ): string | undefined => {
+    const textures = defines.getTerrainTextures(type)
+
+    if (textures.length === 0) return undefined
+
+    const taken = getNeighbourCoords(x, y).map(([nx, ny]) =>
+      placed.get(`${nx},${ny}`)
+    )
+    const free = textures.filter((t) => !taken.includes(t))
+
+    return utils.getRandomInArray(free.length > 0 ? free : textures)
+  }
+
   const create = (opts: HistoryMapCreateOptions) => {
     const { width, height } = getSize()
 
     let ID = 0
+    const placed = new Map<string, string>()
 
     const terrain = markRaw(new Container())
 
@@ -404,6 +428,8 @@ export const useMap = () => {
         const { x, y } = getTileOrigin(counterX, counterY, opts.radius)
         const type = generateType({ x: counterX, y: counterY }, sea)
         const typeDefine = defines.getTerrainDefine(type)
+        const texture = pickTexture(type, counterX, counterY, placed)
+        if (texture) placed.set(`${counterX},${counterY}`, texture)
 
         const resourcesSet = utils.getRandomInArray(typeDefine.resources)
         const hex = hexTerrain({
@@ -413,6 +439,7 @@ export const useMap = () => {
           x,
           y,
           typeDefine,
+          texture,
           resources: resourcesSet,
         })
 
@@ -596,6 +623,7 @@ export const useMap = () => {
   return {
     getSize,
     getTileOrigin,
+    pickTexture,
     getContinentsSea,
     getArchipelagoSea,
     getNeighbourCoords,

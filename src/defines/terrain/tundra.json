@@ -1,6 +1,7 @@
 {
   "backgroundColor": "0xAAAAAA",
-  "texture": "/textures/tundra.svg",
+  "texture": "/textures/tundra-{n}.svg",
+  "textureVariants": 8,
   "isAccessible": true,
   "isColonizable": false,
   "isAttachable": true,

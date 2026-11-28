@@ -62,6 +62,29 @@ export const useDefines = () => {
     }
   }
 
+  /**
+   * Texture files of a terrain type: its `texture` path with `{n}` replaced
+   * by 1..`textureVariants`, or none (water).
+   */
+  const getTerrainTextures = (type: HistoryTerrainType): string[] => {
+    const define = getTerrainDefine(type) as {
+      texture?: string
+      textureVariants?: number
+    }
+
+    if (!define.texture) return []
+
+    return Array.from({ length: define.textureVariants ?? 1 }, (_, i) =>
+      define.texture!.replace('{n}', String(i + 1))
+    )
+  }
+
+  /** Every terrain texture file, to preload. */
+  const getAllTerrainTextures = (): string[] =>
+    (
+      ['plain', 'forest', 'snow', 'tundra', 'water'] as HistoryTerrainType[]
+    ).flatMap(getTerrainTextures)
+
   const getStructureDefine = (type: HistoryTerrainStructure): any => {
     switch (type) {
       case 'farm':
@@ -225,6 +248,8 @@ export const useDefines = () => {
   return {
     getTerrainGenerateDefine,
     getTerrainDefine,
+    getTerrainTextures,
+    getAllTerrainTextures,
     getStructureDefine,
     getIAType,
     getRandomCityName,

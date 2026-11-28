@@ -4,7 +4,8 @@ export type HistoryTerrainType =
   'forest' | 'plain' | 'water' | 'snow' | 'tundra'
 export type HistoryTerrainStructure =
   'farm' | 'lumber' | 'fishery' | 'academic_center' | 'academy'
-export type HistoryTerrainGenerate = 'pangea' | 'continents' | 'archipelago' | 'continents'
+export type HistoryTerrainGenerate =
+  'pangea' | 'continents' | 'archipelago' | 'continents'
 
 /** What the human sees of a hex: clear, faint (fog ring) or nothing. */
 export type HistoryVisibility = 'visible' | 'fog' | 'black'
@@ -70,6 +71,8 @@ export interface HistoryMapHexagonCreateOptions {
   x: number
   y: number
   typeDefine: any
+  /** Texture file of this hex (one of its terrain's variants) */
+  texture?: string
   resources: {
     food: number
     production: number

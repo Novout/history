@@ -6,6 +6,7 @@ import { useApplicationStore } from '../store/application'
 import { useOptionsState } from '../store/options'
 import { useGame } from './game'
 import { useCycleState } from '../store/cycle'
+import { useDefines } from './defines'
 
 export const useStart = () => {
   const APP = useApplicationStore()
@@ -31,10 +32,7 @@ export const useStart = () => {
       { alias: 'icon_food', src: '/icons/food.svg' },
       { alias: 'icon_unit', src: '/icons/unit.svg' },
       { alias: 'icon_castle', src: '/icons/castle.svg' },
-      '/textures/plain.svg',
-      '/textures/forest.svg',
-      '/textures/snow.svg',
-      '/textures/tundra.svg',
+      ...useDefines().getAllTerrainTextures(),
     ])
 
     const viewport = new Viewport({
