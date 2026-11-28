@@ -16,6 +16,8 @@ export interface ApplicatonState {
   IA: HistoryPlayer[]
   barbarians: HistoryPlayer[]
   tradeRoutes: HistoryTradeRoute[]
+  /** Terrain ids the human has seen at least once (shown in fog later) */
+  explored: number[]
   /** Units being trained, one order per city */
   recruitQueue: HistoryRecruitOrder[]
   actives: {

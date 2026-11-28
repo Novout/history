@@ -154,3 +154,49 @@ describe('trade route lines', () => {
     expect(useMap().isRouteShown(route('IA 1', 'IA 2'), allVisible)).toBe(true)
   })
 })
+
+describe('explored hexes', () => {
+  it('stay in fog after the squad that saw them leaves', () => {
+    // a scout at (5,5), far from the human's land at (2,2)
+    at(5, 5).units = makeUnits('Player 1', { spearman: 1 })
+    useMap().load()
+    expect(useMap().getVisibility()[at(4, 5).id]).toBe('visible')
+
+    // the scout leaves
+    at(5, 5).units = undefined
+    useMap().load()
+
+    const visibility = useMap().getVisibility()
+    expect(visibility[at(5, 5).id]).toBe('fog')
+    expect(visibility[at(4, 5).id]).toBe('fog')
+  })
+
+  it('keep hexes never seen black', () => {
+    useMap().load()
+
+    expect(useMap().getVisibility()[at(5, 5).id]).toBe('black')
+    expect(APP().explored).not.toContain(at(5, 5).id)
+  })
+
+  it('remember each hex once', () => {
+    useMap().load()
+    useMap().load()
+
+    expect(new Set(APP().explored).size).toBe(APP().explored.length)
+    expect(APP().explored).toContain(at(2, 2).id)
+  })
+
+  it('draw explored hexes with fog, not black', () => {
+    at(5, 5).units = makeUnits('Player 1', { spearman: 1 })
+    useMap().load()
+    at(5, 5).units = undefined
+    useMap().load()
+
+    const hex = APP().terrainContainer!.children[
+      at(5, 5).id
+    ] as HistoryContainer
+    const fog = hex.children.find((c) => c.type === 'fog') as HistoryContainer
+
+    expect(fog.visibility).toBe('fog')
+  })
+})

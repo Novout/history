@@ -353,17 +353,29 @@ export const useMap = () => {
     !!player.isAdjacentUnitOwnerTerritory(APP.player, terrain)
 
   /**
-   * Visibility of every hex, by terrain id: `visible`, `fog` for the ring of
-   * hexes right around the visible ones, `black` for the rest of the map.
+   * Visibility of every hex, by terrain id: `visible`; `fog` for the ring of
+   * hexes right around the visible ones and for hexes seen before (explored);
+   * `black` for the rest of the map.
    */
   const getVisibility = (): HistoryVisibility[] => {
     const visible = APP.terrain.filter(isVisible)
     const visibleIds = new Set(visible.map((t) => t.id))
+    const explored = new Set(APP.explored)
 
     return APP.terrain.map((t) => {
       if (visibleIds.has(t.id)) return 'visible'
+      if (explored.has(t.id)) return 'fog'
 
       return visible.some((v) => utils.isAdjacentHex(v, t)) ? 'fog' : 'black'
+    })
+  }
+
+  /** Remembers the hexes seen now, so they stay in fog instead of black. */
+  const explore = (visibility: HistoryVisibility[]) => {
+    const explored = new Set(APP.explored)
+
+    visibility.forEach((v, id) => {
+      if (v === 'visible' && !explored.has(id)) APP.explored.push(id)
     })
   }
 
@@ -378,6 +390,8 @@ export const useMap = () => {
 
   const load = () => {
     const visibility = getVisibility()
+
+    explore(visibility)
 
     APP.terrain.forEach((t1, index) => {
       const target = APP.terrainContainer?.children[index] as HistoryContainer
@@ -427,6 +441,7 @@ export const useMap = () => {
     create,
     isVisible,
     getVisibility,
+    explore,
     focusOn,
     isRouteShown,
     load,
