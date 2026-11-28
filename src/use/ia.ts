@@ -36,6 +36,9 @@ const STRUCTURE_BY_TERRAIN: Partial<
   plain: 'farm',
   forest: 'lumber',
   water: 'fishery',
+  // land with nothing else to give hosts the academies
+  snow: 'academy',
+  tundra: 'academy',
 }
 
 // Economy first, then the army, then trade and the late technologies.
@@ -51,6 +54,7 @@ const RESEARCH_ORDER: HistoryTechnologyId[] = [
   'center_2',
   'engineering',
   'writing',
+  'education',
   'center_3',
   'navigation',
   'dragons',

@@ -280,7 +280,7 @@ describe('useIA', () => {
       expect(at(4, 2).city).toBeUndefined()
     })
 
-    it('builds farms on plains and lumber camps on forests', () => {
+    it('builds farms on plains, lumber camps on forests and academies on snow', () => {
       rich(ia)
       at(3, 2).owner = ia.name
       at(1, 2).owner = ia.name
@@ -292,8 +292,19 @@ describe('useIA', () => {
 
       expect(at(3, 2).structure).toBe('farm')
       expect(at(1, 2).structure).toBe('lumber')
-      expect(at(2, 1).structure).toBeUndefined()
+      expect(at(2, 1).structure).toBe('academy')
       expect(at(2, 2).structure).toBeUndefined()
+    })
+
+    it('builds no academy before Educação', () => {
+      rich(ia)
+      ia.technologies = ia.technologies.filter((t) => t !== 'education')
+      at(2, 1).owner = ia.name
+      at(2, 1).type = 'tundra'
+
+      useIA().buildStructures(ia, personality())
+
+      expect(at(2, 1).structure).toBeUndefined()
     })
 
     it('upgrades the town hall when it can afford it', () => {

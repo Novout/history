@@ -346,6 +346,29 @@
                 Requer a tecnologia {{ lockedBy('academic_center') }}
               </p>
             </div>
+            <div
+              v-if="ACADEMY_DEFINE.isBuildable.includes(terrain.type)"
+              data-structure="academy"
+              class="flex flex-wrap items-center gap-2 mt-5"
+              :class="
+                lockedBy('academy') ? 'opacity-50 pointer-events-none' : ''
+              "
+            >
+              <IconAcademy class="w-8 h-8" />
+              <Button @click="APP.setStructure(APP.player, 'academy', terrain)"
+                >Academia</Button
+              >
+              <Food
+                >{{ player.getStructureCost('academy', APP.player).food }}
+              </Food>
+              <Production>{{
+                player.getStructureCost('academy', APP.player).production
+              }}</Production>
+              <Science>+{{ ACADEMY_DEFINE.resources.science[0] }}</Science>
+              <p v-if="lockedBy('academy')" class="w-full text-xs">
+                Requer a tecnologia {{ lockedBy('academy') }}
+              </p>
+            </div>
           </div>
           <div
             class="flex flex-col gap-1 w-full"
@@ -375,6 +398,11 @@
               :terrain="terrain"
               :define="ACADEMIC_CENTER_DEFINE"
             />
+            <GameTerrainInfoStructureItem
+              v-if="terrain.structure === 'academy'"
+              :terrain="terrain"
+              :define="ACADEMY_DEFINE"
+            />
           </div>
           <GameTerrainInfoUnits
             v-if="
@@ -400,6 +428,7 @@
   import LUMBER_DEFINE from '../../../defines/buildings/lumber.json'
   import FISHERY_DEFINE from '../../../defines/buildings/fishery.json'
   import ACADEMIC_CENTER_DEFINE from '../../../defines/buildings/academic_center.json'
+  import ACADEMY_DEFINE from '../../../defines/buildings/academy.json'
   import { useDefines } from '../../../use/defines'
   import { useTechnology } from '../../../use/technology'
   import { HistoryTerrainStructure } from '../../../types/map'

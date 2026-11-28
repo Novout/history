@@ -107,6 +107,25 @@ export const usePlayer = () => {
     return APP.terrain.filter((t) => t.city)
   }
 
+  /**
+   * A player's multiplier for a resource: its own (nation, technologies) plus
+   * the global bonus of every structure it owns (the Centro Acadêmico's
+   * science, level 0 of the building's `multipliers`).
+   */
+  const getMultiplier = (
+    player: HistoryPlayer,
+    resource: HistoryResourcesType
+  ): number =>
+    getTerritories(player).reduce((sum, t) => {
+      if (!t.structure) return sum
+
+      const bonus = defines.getStructureDefine(t.structure)?.multipliers?.[
+        resource
+      ]?.[0]
+
+      return sum + (bonus || 0)
+    }, player.resources.multipliers[resource])
+
   const getFood = (player: HistoryPlayer | null) => {
     if (player === null) return 0
 
@@ -119,7 +138,7 @@ export const usePlayer = () => {
               acc.city.structure.townHall
             : 0) +
           (acc.structure ? getStructureValue(acc, acc.structure).food : 0))
-      }, 0) * player.resources.multipliers.food
+      }, 0) * getMultiplier(player, 'food')
 
     const sub = getUnitsMaintenance(player, 'food')
 
@@ -140,7 +159,7 @@ export const usePlayer = () => {
           (acc.structure
             ? getStructureValue(acc, acc.structure).production
             : 0))
-      }, 0) * player.resources.multipliers.production
+      }, 0) * getMultiplier(player, 'production')
 
     const sub = getUnitsMaintenance(player, 'production')
 
@@ -150,7 +169,7 @@ export const usePlayer = () => {
   const getInfluence = (player: HistoryPlayer | null) => {
     if (player === null) return 0.0
 
-    const add = player.influenceBase * player.resources.multipliers.influence
+    const add = player.influenceBase * getMultiplier(player, 'influence')
 
     const sub = getUnitsMaintenance(player, 'influence')
 
@@ -167,7 +186,7 @@ export const usePlayer = () => {
             ? acc.resources.science + acc.city.resources.science
             : 0.0) +
           (acc.structure ? getStructureValue(acc, acc.structure).science : 0.0))
-      }, 0.0) * player.resources.multipliers.science
+      }, 0.0) * getMultiplier(player, 'science')
 
     const sub = getUnitsMaintenance(player, 'science')
 
@@ -200,6 +219,11 @@ export const usePlayer = () => {
         return {
           food: COST_DEFINE.CONSTRUCTION_FISHERY_UPGRADE_FOOD[0],
           production: COST_DEFINE.CONSTRUCTION_FISHERY_UPGRADE_PRODUCTION[0],
+        }
+      case 'academy':
+        return {
+          food: COST_DEFINE.CONSTRUCTION_ACADEMY_UPGRADE_FOOD[0],
+          production: COST_DEFINE.CONSTRUCTION_ACADEMY_UPGRADE_PRODUCTION[0],
         }
       case 'academic_center':
         return {
@@ -240,7 +264,7 @@ export const usePlayer = () => {
       influence: define?.resources?.influence
         ? terrain.resources.influence + define?.resources?.influence[0] || 0.0
         : 0.0,
-      science: define?.resources?.influence
+      science: define?.resources?.science
         ? terrain.resources.science + define?.resources?.science[0] || 0.0
         : 0.0,
       multipliers: define?.multipliers || undefined,
@@ -554,6 +578,7 @@ export const usePlayer = () => {
 
   return {
     canEnter,
+    getMultiplier,
     isFogTerrain,
     isAdjacentTerritory,
     isAdjacentUnitOwnerTerritory,

@@ -436,6 +436,9 @@ export const useApplicationStore = defineStore('application', {
         return
       }
 
+      // only on the player's own annexed land, outside cities
+      if (terrain.owner !== player.name || terrain.city) return
+
       const define = useDefines().getStructureDefine(type)
       const { food, production } = usePlayer().getStructureCost(type, player)
 

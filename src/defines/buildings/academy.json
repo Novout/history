@@ -1,0 +1,6 @@
+{
+  "isBuildable": ["plain", "forest", "snow", "tundra"],
+  "resources": {
+    "science": [3, 4, 5, 6, 7]
+  }
+}

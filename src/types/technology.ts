@@ -16,6 +16,7 @@ export type HistoryTechnologyId =
   | 'center_3'
   | 'masonry'
   | 'navigation'
+  | 'education'
 
 /** Game features a technology can unlock, besides structures and units. */
 export type HistoryTechnologyFeature =

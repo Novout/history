@@ -143,5 +143,13 @@
     "cost": 10,
     "requires": ["fishing"],
     "unlocks": { "structures": [], "units": [], "features": ["navigation"] }
+  },
+  {
+    "id": "education",
+    "name": "Educação",
+    "description": "Academias que formam estudiosos em todo o império.",
+    "cost": 12,
+    "requires": ["writing"],
+    "unlocks": { "structures": ["academy"], "units": [], "features": [] }
   }
 ]

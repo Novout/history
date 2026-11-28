@@ -10,6 +10,7 @@
         v-if="terrain.structure === 'academic_center'"
         class="w-20 h-20"
       />
+      <IconAcademy v-if="terrain.structure === 'academy'" class="w-20 h-20" />
     </div>
     <div
       v-if="define.resources || define.multipliers"

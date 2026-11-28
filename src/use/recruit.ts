@@ -27,7 +27,7 @@ export const useRecruit = () => {
     if (!terrain.city) return 0
 
     const owner = terrain.owner ? player.getPlayer(terrain.owner) : false
-    const multiplier = owner ? owner.resources.multipliers.production : 1
+    const multiplier = owner ? player.getMultiplier(owner, 'production') : 1
 
     const production =
       (terrain.resources.production +
