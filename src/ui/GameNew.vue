@@ -101,7 +101,13 @@
             <H2>Tamanho do Mapa</H2>
             <select
               class="text-xl bg-blur border border-none rounded p-0.5 text-white"
-              v-model="OPTIONS.map.size"
+              :value="OPTIONS.map.size"
+              @change="
+                OPTIONS.setMapSize(
+                  ($event.target as HTMLSelectElement)
+                    .value as HistoryMapCreateOptions['size']
+                )
+              "
             >
               <option value="small">Pequeno</option>
               <option value="medium">Médio</option>
@@ -154,6 +160,7 @@
   import { useSave } from '../use/save'
   import { computed } from 'vue'
   import { HistoryIADifficulty } from '../types/ia'
+  import { HistoryMapCreateOptions } from '../types/map'
 
   const SIZE_NAMES = {
     small: 'Pequeno',

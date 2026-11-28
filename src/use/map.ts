@@ -21,6 +21,7 @@ import { useTrade } from './trade'
 import { HistoryTradeRoute } from '../types/trade'
 import CONTINENTS_DEFINE from '../defines/terrain/generate/continents.json'
 import ARCHIPELAGO_DEFINE from '../defines/terrain/generate/archipelago.json'
+import { MAP_SIZES } from '../store/options'
 
 /** Border of a hex that has an owner, in the owner's colour. */
 export const TERRITORY_BORDER = 3
@@ -37,18 +38,14 @@ export const useMap = () => {
   const factory = useFactory()
   const player = usePlayer()
 
+  /**
+   * Hexes across and down for the chosen size (`terrain/sizes.json`).
+   * Widths stay even: neighbours rely on id parity matching column parity.
+   */
   const getSize = (): { width: number; height: number } => {
-    switch (OPTIONS.map.size) {
-      case 'small':
-        return { width: 6, height: 6 }
-      case 'medium':
-        return { width: 12, height: 8 }
-      case 'large':
-        return { width: 30, height: 8 }
-      // widths stay even: neighbours rely on id parity matching column parity
-      case 'giant':
-        return { width: 40, height: 16 }
-    }
+    const { width, height } = MAP_SIZES[OPTIONS.map.size]
+
+    return { width, height }
   }
 
   /**

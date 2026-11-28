@@ -2,6 +2,19 @@ import { acceptHMRUpdate, defineStore } from 'pinia'
 import { OptionsState } from '../types/stores'
 import { useDefines } from '../use/defines'
 import { useUtils } from '../use/utils'
+import SIZES_DEFINE from '../defines/terrain/sizes.json'
+import { HistoryMapCreateOptions } from '../types/map'
+
+type HistoryMapSize = HistoryMapCreateOptions['size']
+
+/**
+ * Every map size: hexes across and down, and the empires (the human
+ * included) and barbarian tribes a new game gets by default on it.
+ */
+export const MAP_SIZES = SIZES_DEFINE as Record<
+  HistoryMapSize,
+  { width: number; height: number; empires: number; barbarians: number }
+>
 
 export const useOptionsState = defineStore('options', {
   state: (): OptionsState => ({
@@ -11,18 +24,29 @@ export const useOptionsState = defineStore('options', {
       radius: 100,
     },
     game: {
-      playersCount: 3,
+      playersCount: MAP_SIZES.medium.empires,
       player: {
         name: 'Player 1',
         color: useUtils().getRandomColor(),
         capital: useDefines().getRandomCityName(),
         nation: 'agrarian',
       },
-      barbarians: 1,
+      barbarians: MAP_SIZES.medium.barbarians,
       difficulty: 'medium',
     },
     debug: import.meta.env.DEV,
   }),
+  actions: {
+    /**
+     * Picks a map size and fills in its default numbers of empires and
+     * barbarians; the player may still change them afterwards.
+     */
+    setMapSize(size: HistoryMapSize) {
+      this.map.size = size
+      this.game.playersCount = MAP_SIZES[size].empires
+      this.game.barbarians = MAP_SIZES[size].barbarians
+    },
+  },
 })
 
 // a store edit (dev) updates the live store instead of reloading the game

@@ -1,0 +1,6 @@
+{
+  "small": { "width": 6, "height": 6, "empires": 2, "barbarians": 1 },
+  "medium": { "width": 12, "height": 8, "empires": 4, "barbarians": 1 },
+  "large": { "width": 30, "height": 8, "empires": 6, "barbarians": 2 },
+  "giant": { "width": 40, "height": 16, "empires": 8, "barbarians": 4 }
+}
