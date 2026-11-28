@@ -8,6 +8,9 @@ import { HistoryTerrain } from '../types/map'
 import { HistoryUnitLineType, HistoryUnitType } from '../types/units'
 import { useDefines } from './defines'
 
+/** A share of a unit this small is gone (floating point leftovers). */
+const DEAD = 1e-6
+
 export const useBattle = () => {
   const defines = useDefines()
 
@@ -285,7 +288,7 @@ export const useBattle = () => {
       const maxCount = getMaxCountByStack(count, type)
 
       if (line === 'wall') {
-        val += getWallAttack(wallLevel) * Math.max(count, 0)
+        val += getWallAttack(wallLevel) * getFighting(count)
       } else if (line === 'destruction_line') {
         val += maxCount
       } else {
@@ -328,12 +331,24 @@ export const useBattle = () => {
     return target.HP
   }
 
+  /**
+   * Fighting units of a line: a wounded unit (a fraction left) still fights
+   * with all its strength. Counting it by its fraction made even battles
+   * shrink both sides by the same share forever (6 spearmen x 6 spearmen:
+   * 4.33, 3.13, ... never 0), with one "unit" left on each side.
+   */
+  const getFighting = (count: number) =>
+    count <= DEAD ? 0 : Math.ceil(count - DEAD)
+
   const killUnits = (damage: number, context: HistoryBattleRoundPlayer) => {
+    if (context.length === 0) return context
+
     let [[type, line, count]] = context
 
     const total = damage / getHPByType(type)
 
-    if (total >= count) {
+    // what is left below DEAD is rounding noise, not a wounded unit
+    if (total >= count - DEAD) {
       context.splice(0, 1)
     } else {
       const newValue = (count -= total)
@@ -355,8 +370,9 @@ export const useBattle = () => {
 
   const getMaxCountByStack = (count: number, type: HistoryUnitType) => {
     const stack = getStack(type) * 3
+    const fighting = getFighting(count)
 
-    return count <= stack ? count : stack
+    return fighting <= stack ? fighting : stack
   }
 
   const getCounterUnitsInContext = (context: HistoryBattleRoundPlayer) => {
@@ -429,6 +445,7 @@ export const useBattle = () => {
     killUnits,
     getStack,
     getMaxCountByStack,
+    getFighting,
     getCounterUnitsInContext,
   }
 }

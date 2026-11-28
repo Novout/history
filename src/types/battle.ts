@@ -31,6 +31,8 @@ export interface HistoryBattle {
   terrainId: number
   isActive: boolean
   winner?: string
+  /** Both sides were destroyed in the same round */
+  draw?: boolean
   attacker: HistoryTerrain
   defender: HistoryTerrain
   /** Player names, kept after their squads are gone */

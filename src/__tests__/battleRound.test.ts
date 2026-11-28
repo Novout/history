@@ -308,3 +308,81 @@ describe('city walls in combat', () => {
     expect(usePlayer().canMarch(ia, at(4, 2), city)).toBe(false)
   })
 })
+
+describe('battles always end', () => {
+  /** Runs rounds until the battle ends; returns how many it took. */
+  const fight = (limit = 50) => {
+    const [battle] = useBattleStore().battles
+    let rounds = 0
+
+    while (battle.isActive && rounds < limit) {
+      useBattleStore().runBattles()
+      rounds++
+    }
+
+    return { battle, rounds }
+  }
+
+  it('lets a wounded unit fight with all its strength', () => {
+    const battle = useBattle()
+
+    expect(battle.getFighting(0.3)).toBe(1)
+    expect(battle.getFighting(2.01)).toBe(3)
+    expect(battle.getFighting(4)).toBe(4)
+    expect(battle.getFighting(0)).toBe(0)
+    // floating point leftovers are no unit at all
+    expect(battle.getFighting(1e-9)).toBe(0)
+    expect(battle.getMaxCountByStack(0.4, 'spearman')).toBe(1)
+  })
+
+  it('ends an even battle in a draw: 6 spearmen x 6 spearmen', async () => {
+    at(2, 2).units = makeUnits(me.name, { spearman: 6 })
+    at(3, 2).units = makeUnits(ia.name, { spearman: 6 })
+
+    await APP().attack(at(2, 2), at(3, 2))
+    const { battle, rounds } = fight()
+
+    expect(battle.isActive).toBe(false)
+    expect(rounds).toBeLessThan(15)
+    expect(battle.draw).toBe(true)
+    expect(battle.winner).toBeUndefined()
+    // both armies are gone and nobody took the hex
+    expect(at(2, 2).units).toBeUndefined()
+    expect(at(3, 2).units).toBeUndefined()
+    expect(at(3, 2).owner).not.toBe(me.name)
+    // a draw is no longer listed as going on
+    expect(useBattleStore().getPlayerBattles).toEqual([])
+  })
+
+  it('ends a close battle with a winner', async () => {
+    at(2, 2).units = makeUnits(me.name, { spearman: 7 })
+    at(3, 2).units = makeUnits(ia.name, { spearman: 6 })
+
+    await APP().attack(at(2, 2), at(3, 2))
+    const { battle, rounds } = fight()
+
+    expect(battle.isActive).toBe(false)
+    expect(rounds).toBeLessThan(15)
+    expect(battle.winner).toBe(me.name)
+    expect(at(3, 2).units?.owner).toBe(me.name)
+    expect(at(3, 2).units?.spearman.count).toBeGreaterThanOrEqual(1)
+  })
+
+  it('never leaves both sides stuck on a sliver of a unit', async () => {
+    for (const [a, d] of [
+      [1, 1],
+      [2, 2],
+      [3, 3],
+      [10, 10],
+      [12, 11],
+    ]) {
+      useBattleStore().battles = []
+      at(2, 2).units = makeUnits(me.name, { spearman: a })
+      at(3, 2).units = makeUnits(ia.name, { spearman: d })
+
+      await APP().attack(at(2, 2), at(3, 2))
+
+      expect(fight().battle.isActive).toBe(false)
+    }
+  })
+})

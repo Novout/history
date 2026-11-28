@@ -30,6 +30,13 @@
         {{ b.winner === APP.player?.name ? 'Vitória!' : 'Derrota!' }} Batalha
         encerrada, vencedor: {{ b.winner }}
       </div>
+      <div
+        v-else-if="b.draw"
+        data-battle="draw"
+        class="p-3 rounded-lg text-center text-xl font-bold bg-dark-500"
+      >
+        Empate! Os dois exércitos foram destruídos.
+      </div>
 
       <div
         v-if="b.lastReport"

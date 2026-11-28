@@ -134,6 +134,24 @@ export const useBattleStore = defineStore('battle', {
         const defenderName = getDefenderName(battle)
         const me = APP.player?.name
 
+        // both sides fell in the same round: a draw, nobody takes the hex
+        if (isADefeatedAttacker && isADefeatedDefender) {
+          battle.isActive = false
+          battle.draw = true
+
+          APP.terrain[battle.attacker.id].units = undefined
+          APP.removeSquadSprite(battle.attacker)
+          APP.terrain[battle.defender.id].units = undefined
+          APP.removeSquadSprite(battle.defender)
+
+          if (attackerName === me || defenderName === me)
+            useToast().info(
+              `Empate em ${battle.defender.id}: os dois exércitos foram destruídos.`
+            )
+
+          return
+        }
+
         if (isADefeatedAttacker) {
           battle.isActive = false
           battle.winner = defenderName
@@ -211,7 +229,7 @@ export const useBattleStore = defineStore('battle', {
     /** The human's battles that are still going. */
     getPlayerBattles(state): HistoryBattle[] {
       return state.battles.filter(
-        (battle) => isPlayerBattle(battle) && !battle.winner
+        (battle) => isPlayerBattle(battle) && battle.isActive && !battle.winner
       )
     },
     /** The human's battles going on or fought in the round that just passed. */
