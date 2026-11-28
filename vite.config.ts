@@ -32,7 +32,7 @@ export default defineConfig({
         orientation: 'landscape',
         icons: [
           {
-            src: '/icons/castle.svg',
+            src: '/favicon.svg',
             sizes: 'any',
             type: 'image/svg+xml',
             purpose: 'any',
