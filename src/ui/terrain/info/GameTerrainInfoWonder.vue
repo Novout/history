@@ -2,7 +2,7 @@
   <div
     v-if="wonder"
     data-terrain="wonder"
-    class="flex flex-col gap-2 w-full p-3 rounded-lg border-2 border-solid border-amber-300 border-opacity-70 bg-amber-900 bg-opacity-30"
+    class="box-border flex flex-col gap-2 w-full p-3 rounded-lg border-2 border-solid border-amber-300 border-opacity-70 bg-amber-900 bg-opacity-30"
   >
     <div class="flex items-center gap-2">
       <img src="/icons/wonder.svg" alt="" class="w-9 h-9" />
