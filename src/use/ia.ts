@@ -306,6 +306,14 @@ export const useIA = () => {
     if (!APP.canAnnexThisRound(p)) return false
     if (p.resources.influence < APP.getAnnexCost(p)) return false
 
+    // annexing eats food too: keep the reserve, and once there is a spot for
+    // a new city, save the food to found it first
+    const reserve =
+      getPersonality(p).foodReserve +
+      (getColonizeSpot(p) ? COST_DEFINE.COLONIZE_FOOD : 0)
+
+    if (p.resources.food - APP.getAnnexFoodCost(p) < reserve) return false
+
     const [best] = player
       .getAllAdjacentTerritories(p)
       .filter(
@@ -321,22 +329,14 @@ export const useIA = () => {
     return best.owner === p.name
   }
 
-  /** Founds a city on the best own terrain that does not touch another city. */
-  const colonize = (p: HistoryPlayer, personality: HistoryIAPersonality) => {
+  /**
+   * The best own terrain for a new city (not next to another city), while the
+   * player is under its city limit.
+   */
+  const getColonizeSpot = (p: HistoryPlayer): HistoryTerrain | undefined => {
     const cities = player.getCityTerritories(p)
 
-    if (cities.length >= p.cityLimit) return
-
-    if (
-      !canAfford(
-        p,
-        personality,
-        COST_DEFINE.COLONIZE_FOOD,
-        COST_DEFINE.COLONIZE_PRODUCTION,
-        true
-      )
-    )
-      return
+    if (cities.length >= p.cityLimit) return undefined
 
     const [best] = player
       .getTerritories(p)
@@ -349,6 +349,24 @@ export const useIA = () => {
           !cities.some((c) => utils.isAdjacentHex(c, t))
       )
       .sort(byBestValue)
+
+    return best
+  }
+
+  /** Founds a city on the best spot it has. */
+  const colonize = (p: HistoryPlayer, personality: HistoryIAPersonality) => {
+    if (
+      !canAfford(
+        p,
+        personality,
+        COST_DEFINE.COLONIZE_FOOD,
+        COST_DEFINE.COLONIZE_PRODUCTION,
+        true
+      )
+    )
+      return
+
+    const best = getColonizeSpot(p)
 
     if (best) APP.createCity(p, best.id)
   }
@@ -383,9 +401,12 @@ export const useIA = () => {
     p: HistoryPlayer,
     personality: HistoryIAPersonality
   ) => {
+    // the spot for the next city stays free: a building would block the city
+    const spot = getColonizeSpot(p)
+
     const free = player
       .getTerritories(p)
-      .filter((t) => !t.city && !t.structure)
+      .filter((t) => !t.city && !t.structure && t.id !== spot?.id)
       .sort(byBestValue)
 
     for (const terrain of free) {
@@ -405,6 +426,9 @@ export const useIA = () => {
     p: HistoryPlayer,
     personality: HistoryIAPersonality
   ) => {
+    // a new city comes first: keep the food for it
+    if (getColonizeSpot(p)) return
+
     const [city] = player
       .getCityTerritories(p)
       .sort((a, b) => a.city!.structure.townHall - b.city!.structure.townHall)
@@ -429,6 +453,9 @@ export const useIA = () => {
     p: HistoryPlayer,
     personality: HistoryIAPersonality
   ) => {
+    // a new city comes first: keep the food for it
+    if (getColonizeSpot(p)) return
+
     const capacity = player.getMilitaryCapacity(p)
 
     if (player.getAllUnitsCount(p) < capacity * personality.academyUpgradeAt)
@@ -533,11 +560,16 @@ export const useIA = () => {
           Number(threatenedIds.includes(a.id))
       )
 
+    // while saving food for a new city, only threatened cities recruit
+    const saving = !!getColonizeSpot(p)
+
     for (const city of cities) {
       const capacity =
         player.getMilitaryCapacity(p) - player.getAllUnitsCount(p)
 
       if (capacity <= 0) return
+
+      if (saving && !threatenedIds.includes(city.id)) continue
 
       if (city.units && (city.units.owner !== p.name || city.units.inCombat))
         continue

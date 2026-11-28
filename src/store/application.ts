@@ -140,15 +140,31 @@ export const useApplicationStore = defineStore('application', {
       }
 
       const influenceValue = this.getAnnexCost(player)
+      const foodValue = this.getAnnexFoodCost(player)
+
+      if (
+        !this.terrain[target].owner &&
+        player.resources.influence >= influenceValue &&
+        player.resources.food < foodValue
+      ) {
+        if (!player.isIA)
+          useToast().error(
+            'Você não tem comida suficiente para anexar este território!'
+          )
+
+        return
+      }
 
       if (
         player.resources.influence >= influenceValue &&
+        player.resources.food >= foodValue &&
         !this.terrain[target].owner
       ) {
         this.setTerrainOwner(player, target)
         useDiplomacy().onAnnex(player, this.terrain[target])
 
         player.resources.influence -= influenceValue
+        player.resources.food -= foodValue
         const round = useCycleState().round
         player.annexesThisRound =
           player.lastAnnexRound === round ? (player.annexesThisRound ?? 1) + 1 : 1
@@ -157,6 +173,17 @@ export const useApplicationStore = defineStore('application', {
 
       // Only the human closes their own info panel
       if (!player.isIA) this.absolute.terrainInfo = false
+    },
+    /**
+     * Food to annex the next hex: `COLONIZE_ANNEX_FOOD` per territory owned
+     * (plus the new one), with the nation annex discount.
+     */
+    getAnnexFoodCost(player: HistoryPlayer) {
+      return Math.round(
+        COST_DEFINE.COLONIZE_ANNEX_FOOD *
+          (usePlayer().getTerritories(player).length + 1) *
+          useNation().getBonus(player, 'annexCost')
+      )
     },
     /** Each player annexes one hex per round, more with a nation bonus. */
     canAnnexThisRound(player: HistoryPlayer) {

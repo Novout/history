@@ -105,7 +105,7 @@ Shared TypeScript types (`map`, `player`, `units`, `battle`, `stores`, `actions`
 ## Nations
 `src/defines/nations.json` lists the nation types, each with three bonuses (types in `src/types/nation.ts`). The human picks one on the new game screen (`OPTIONS.game.player.nation`); each IA gets a random one in `game.start`; barbarians have none.
 - `useNation().applyNation(player, id)` sets `player.nation` and applies the stat bonuses at creation: `multiplier` (resource multipliers), `influenceBase`, `militaryCapability`, `cityLimit`.
-- The other bonuses are read with `useNation().getBonus(player, type)` where the rule runs: `annexPerRound` (`APP.canAnnexThisRound`), `tradeRoutes` (`useTrade().getRouteLimit`), `annexCost` (`APP.getAnnexCost`), `structureCost` (`usePlayer().getStructureCost(type, player)`, also used by the panel and the IA), `attack` and `defense` (damage in `BATTLE.runBattles`). Factors for `annexCost`/`structureCost`/`attack`/`defense` multiply (1 without a bonus); the rest add up (0).
+- The other bonuses are read with `useNation().getBonus(player, type)` where the rule runs: `annexPerRound` (`APP.canAnnexThisRound`), `tradeRoutes` (`useTrade().getRouteLimit`), `annexCost` (`APP.getAnnexCost` and `APP.getAnnexFoodCost`), `structureCost` (`usePlayer().getStructureCost(type, player)`, also used by the panel and the IA), `attack` and `defense` (damage in `BATTLE.runBattles`). Factors for `annexCost`/`structureCost`/`attack`/`defense` multiply (1 without a bonus); the rest add up (0).
 
 ## Trade routes
 `src/use/trade.ts`, routes in `APP.tradeRoutes` (`HistoryTradeRoute`: origin and destination city ids and owners), bonuses in `src/defines/trade.json`.
@@ -125,10 +125,10 @@ Shared TypeScript types (`map`, `player`, `units`, `battle`, `stores`, `actions`
 `useIA().runTurn(player)` plays one living, non-barbarian IA player per round, in this order:
 1. **Upkeep:** dismiss units (highest upkeep first) if food or production would go negative this round.
 2. **War:** after `graceTurns`, declare war on the weakest neighbour it dislikes (opinion at most `OPINION.WAR`) when its own army is `warRatio` times stronger. One war at a time; barbarians are always hostile.
-3. **Expansion:** annex the best adjacent territory with influence (one per round, like every player).
+3. **Expansion:** annex the best adjacent territory (one per round, like every player), paying influence and food while keeping the food reserve.
 4. **Defense:** build walls up to `wallLevelWhenThreatened` in cities with hostile squads next to them.
 5. **Recruitment:** keep a squad in every city, filling the military capacity (2 spearmen : 1 archer, catapults when there is room) without dropping below the reserves (unless threatened) or making income per round negative.
-6. **Development:** found cities (not next to another city), farms on plains, lumber camps on forests, town hall upgrades, academy upgrades when the army is near capacity.
+6. **Development:** found cities (not next to another city), farms on plains, lumber camps on forests, town hall upgrades, academy upgrades when the army is near capacity. While it has a spot for a new city (`getColonizeSpot`), it saves food for it: no annexing below `COLONIZE_FOOD` + reserve, no building on the spot, no town hall/academy upgrades and recruiting only in threatened cities.
 7. **Squads:** attack a neighbouring target if `attackRatio` times stronger (cities first), hold a threatened city, otherwise march one step (BFS) toward the closest target once at least `minSquadToMove` weight.
 
 AI actions go through the same store actions as the human (`annex`, `createCity`, `recruitUnits`, `moveSquad`, `attack`...). `APP.declareWar` asks the human with `confirm()` but lets the IA decide; the battle window only opens for the human's own attacks.

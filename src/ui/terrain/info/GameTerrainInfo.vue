@@ -58,12 +58,13 @@
           <div class="flex flex-col gap-2 w-full">
             <H2>Ações</H2>
             <GameTerrainInfoActionContainer
-              :class="[player.isAdjacentTerritory(APP.player, terrain) && APP.canAnnexThisRound(APP.player!) && (APP.player!.resources.influence >= APP.getAnnexCost(APP.player!)) ? '' : 'pointer-events-none opacity-50']"
+              :class="[player.isAdjacentTerritory(APP.player, terrain) && APP.canAnnexThisRound(APP.player!) && (APP.player!.resources.influence >= APP.getAnnexCost(APP.player!)) && (APP.player!.resources.food >= APP.getAnnexFoodCost(APP.player!)) ? '' : 'pointer-events-none opacity-50']"
               v-if="!terrain.city && !terrain.owner && terrain.isAttachable"
             >
               <div class="flex gap-2 w-full">
                 <Button @click="APP.annex(APP.player)">Anexar</Button>
                 <Influence>{{ APP.getAnnexCost(APP.player!) }}</Influence>
+                <Food>{{ APP.getAnnexFoodCost(APP.player!) }}</Food>
               </div>
               <p v-if="!APP.canAnnexThisRound(APP.player!)" class="text-sm">
                 Você já anexou um território nesta rodada.
