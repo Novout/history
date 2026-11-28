@@ -6,6 +6,11 @@ import 'uno.css'
 import './reset.css'
 import 'vue-toastification/dist/index.css'
 import App from './App.vue'
+import { registerSW } from 'virtual:pwa-register'
+
+// autoUpdate: when a new version is deployed the service worker takes over
+// and the page reloads by itself
+registerSW({ immediate: true })
 
 createApp(App)
   .use(createPinia())
