@@ -46,6 +46,8 @@ PWA: `vite-plugin-pwa` (`VitePWA` in `vite.config.ts`) with `registerType: 'auto
 ### Leaving a game
 `useStart().create()` runs the game inside a detached `effectScope` (module-level `scope` in `start.ts`): the map watchers of `game.watchers()` and the window listeners (resize, auto-save on hide/close) are made outside any component and live there. `useStart().exit()` auto-saves (production), stops that scope, destroys the Pixi app (`destroy(true, { children: true })`: canvas and display objects, not the cached textures) and resets every store, so `App.vue` shows `GameNew` again. The HUD's "← Menu principal" (`GameHUDRound.vue`) calls it after a `confirm()`; a won game calls `exit({ save: false })` 5 s after the winner toast. Never reset the stores alone to leave a game: the watchers would keep redrawing a map that is gone.
 
+Hot reload (dev) keeps the running game: `App.vue` (the HMR boundary for the whole `start` → `game` → `map` chain, the JSON defines and most of `src/use`) never tears the game down when it remounts, and on mount it moves the live Pixi canvas into its new `<main>`; `start.ts` hands its game `scope` to its next copy through `import.meta.hot.data`; every store calls `acceptHMRUpdate`, so editing a store updates it in place. Code already running (the map watchers) keeps the old version of a module until the next game or a page reload.
+
 ### State (`src/store/`)
 All game state lives in Pinia stores ("only Vue Pinia statement values").
 - `application.ts` — the core store: Pixi context/viewport, terrain hexes, player, IA players, barbarians, active selections, open windows, and most mutating game actions (owners, cities, structures, units).

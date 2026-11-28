@@ -1,4 +1,4 @@
-import { defineStore } from 'pinia'
+import { acceptHMRUpdate, defineStore } from 'pinia'
 import { GlobalState } from '../types/stores'
 import { useBattleStore } from './battle'
 import { useCycleState } from './cycle'
@@ -16,3 +16,7 @@ export const useGlobalStore = defineStore('global', {
     },
   },
 })
+
+// a store edit (dev) updates the live store instead of reloading the game
+if (import.meta.hot)
+  import.meta.hot.accept(acceptHMRUpdate(useGlobalStore, import.meta.hot))

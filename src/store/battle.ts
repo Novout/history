@@ -1,4 +1,4 @@
-import { defineStore } from 'pinia'
+import { acceptHMRUpdate, defineStore } from 'pinia'
 import { useToast } from 'vue-toastification'
 import { HistoryBattle } from '../types/battle'
 import { HistoryPlayer } from '../types/player'
@@ -226,3 +226,7 @@ export const useBattleStore = defineStore('battle', {
     },
   },
 })
+
+// a store edit (dev) updates the live store instead of reloading the game
+if (import.meta.hot)
+  import.meta.hot.accept(acceptHMRUpdate(useBattleStore, import.meta.hot))

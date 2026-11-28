@@ -1,4 +1,4 @@
-import { defineStore } from 'pinia'
+import { acceptHMRUpdate, defineStore } from 'pinia'
 import { HistoryPlayer } from '../types/player'
 import { HistoryContainer } from '../types/sprite'
 import { ApplicatonState } from '../types/stores'
@@ -796,3 +796,7 @@ export const useApplicationStore = defineStore('application', {
     },
   },
 })
+
+// a store edit (dev) updates the live store instead of reloading the game
+if (import.meta.hot)
+  import.meta.hot.accept(acceptHMRUpdate(useApplicationStore, import.meta.hot))

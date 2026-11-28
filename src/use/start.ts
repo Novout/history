@@ -3,7 +3,6 @@ import { Viewport } from 'pixi-viewport'
 import { EffectScope, effectScope, markRaw } from 'vue'
 import { useEventListener } from '@vueuse/core'
 import { useApplicationStore } from '../store/application'
-import { useOptionsState } from '../store/options'
 import { useGame } from './game'
 import { useCycleState } from '../store/cycle'
 import { useDefines } from './defines'
@@ -16,11 +15,17 @@ import { useGlobalStore } from '../store/global'
  * when the game is left; otherwise they would keep redrawing a map that is
  * gone.
  */
-let scope: EffectScope | null = null
+let scope: EffectScope | null = import.meta.hot?.data.scope ?? null
+
+// a hot reload (dev) evaluates this module again: hand the running game's
+// scope to the new copy, so exit() can still stop it
+if (import.meta.hot)
+  import.meta.hot.dispose((data) => {
+    data.scope = scope
+  })
 
 export const useStart = () => {
   const APP = useApplicationStore()
-  const OPTIONS = useOptionsState()
   const CYCLE = useCycleState()
 
   const game = useGame()
@@ -111,12 +116,5 @@ export const useStart = () => {
     useGlobalStore().reset()
   }
 
-  const destroy = () => {
-    teardown()
-
-    APP.$reset()
-    OPTIONS.$reset()
-  }
-
-  return { create, exit, destroy }
+  return { create, exit }
 }

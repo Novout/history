@@ -1,4 +1,4 @@
-import { defineStore } from 'pinia'
+import { acceptHMRUpdate, defineStore } from 'pinia'
 import { OptionsState } from '../types/stores'
 import { useDefines } from '../use/defines'
 import { useUtils } from '../use/utils'
@@ -23,3 +23,7 @@ export const useOptionsState = defineStore('options', {
     debug: import.meta.env.DEV,
   }),
 })
+
+// a store edit (dev) updates the live store instead of reloading the game
+if (import.meta.hot)
+  import.meta.hot.accept(acceptHMRUpdate(useOptionsState, import.meta.hot))
