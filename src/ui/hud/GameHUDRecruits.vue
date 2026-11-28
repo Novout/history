@@ -2,7 +2,7 @@
   <div
     v-if="orders.length > 0"
     data-hud="recruits"
-    class="fixed bottom-24 left-5 z-max bg-blur text-white rounded-lg p-3 select-none flex flex-col gap-2 w-64 max-h-80"
+    class="bg-blur text-white rounded-lg p-3 select-none flex flex-col gap-2 w-64 max-h-80"
   >
     <div
       class="flex items-center justify-between gap-2 cursor-pointer"

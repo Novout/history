@@ -1,6 +1,6 @@
 <template>
   <div
-    class="fixed bottom-5 left-5 z-max bg-blur text-white rounded-lg p-3 cursor-pointer select-none flex flex-col gap-1"
+    class="bg-blur text-white rounded-lg p-3 cursor-pointer select-none flex flex-col gap-1"
     title="Abrir tecnologias"
     @click="open"
   >
