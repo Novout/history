@@ -1,4 +1,5 @@
 import { HistoryNationId } from './nation'
+import { HistoryIADifficulty } from './ia'
 
 /** How the game ended for the human player. */
 export interface HistoryGameResult {
@@ -18,4 +19,6 @@ export interface HistoryGameOptions {
     nation: HistoryNationId
   }
   barbarians: number
+  /** IA aggressiveness (older saves have none: medium) */
+  difficulty: HistoryIADifficulty
 }

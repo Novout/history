@@ -5,6 +5,8 @@ import { usePlayer } from '../use/player'
 import { useBattleStore } from '../store/battle'
 import { useCycleState } from '../store/cycle'
 import { useApplicationStore } from '../store/application'
+import { useOptionsState } from '../store/options'
+import DEFAULT_PERSONALITY from '../defines/factors/default.json'
 import { HistoryTerrain } from '../types/map'
 import { HistoryPlayer } from '../types/player'
 import {
@@ -198,6 +200,64 @@ describe('useIA', () => {
       useIA().declareWars(ia, personality())
 
       expect(ia.players.enemies).toEqual([])
+    })
+  })
+
+  describe('difficulty', () => {
+    const set = (difficulty: 'weak' | 'medium' | 'strong') =>
+      (useOptionsState().game.difficulty = difficulty)
+    const personality = () => useIA().getPersonality(ia)
+
+    it('is medium by default: the factors as they are', () => {
+      expect(useOptionsState().game.difficulty).toBe('medium')
+      expect(personality()).toEqual(DEFAULT_PERSONALITY)
+    })
+
+    it('makes a weak IA slower to fight and a strong one quicker', () => {
+      set('weak')
+      const weak = personality()
+      set('medium')
+      const medium = personality()
+      set('strong')
+      const strong = personality()
+
+      // stronger: goes to war sooner, with less of an edge, in smaller squads
+      expect(weak.graceTurns).toBeGreaterThan(medium.graceTurns)
+      expect(medium.graceTurns).toBeGreaterThan(strong.graceTurns)
+      expect(weak.warRatio).toBeGreaterThan(medium.warRatio)
+      expect(medium.warRatio).toBeGreaterThan(strong.warRatio)
+      expect(weak.attackRatio).toBeGreaterThan(medium.attackRatio)
+      expect(medium.attackRatio).toBeGreaterThan(strong.attackRatio)
+      expect(weak.minSquadToMove).toBeGreaterThan(medium.minSquadToMove)
+      expect(medium.minSquadToMove).toBeGreaterThan(strong.minSquadToMove)
+    })
+
+    it('leaves the barbarians as they are', () => {
+      set('strong')
+
+      expect(useIA().getPersonality(barbarian)).toEqual(DEFAULT_PERSONALITY)
+    })
+
+    it('decides whether a close neighbour gets a war in round 6', () => {
+      // 5 spearmen against 4: an edge of 1.25 only
+      at(3, 2).owner = human.name
+      at(2, 2).units = makeUnits(ia.name, { spearman: 5 })
+      at(5, 5).units = makeUnits(human.name, { spearman: 4 })
+      ia.opinions[human.name] = -40
+      useCycleState().round = 6
+
+      const declares = (difficulty: 'weak' | 'medium' | 'strong') => {
+        set(difficulty)
+        ia.players.enemies = []
+        human.players.enemies = []
+        useIA().declareWars(ia, personality())
+
+        return ia.players.enemies.includes(human.name)
+      }
+
+      expect(declares('weak')).toBe(false)
+      expect(declares('medium')).toBe(false)
+      expect(declares('strong')).toBe(true)
     })
   })
 

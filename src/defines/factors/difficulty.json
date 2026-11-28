@@ -1,0 +1,23 @@
+{
+  "weak": {
+    "attackRatio": 1.8,
+    "warRatio": 2.5,
+    "graceTurns": 20,
+    "foodReserve": 20,
+    "productionReserve": 20,
+    "minSquadToMove": 10,
+    "wallLevelWhenThreatened": 1,
+    "academyUpgradeAt": 0.95
+  },
+  "medium": {},
+  "strong": {
+    "attackRatio": 1.0,
+    "warRatio": 1.1,
+    "graceTurns": 5,
+    "foodReserve": 5,
+    "productionReserve": 5,
+    "minSquadToMove": 4,
+    "wallLevelWhenThreatened": 3,
+    "academyUpgradeAt": 0.6
+  }
+}

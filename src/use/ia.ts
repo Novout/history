@@ -7,9 +7,15 @@ import {
   HistoryTerrainUnits,
 } from '../types/map'
 import { HistoryPlayer, HistoryPlayerIA } from '../types/player'
-import { HistoryIAPersonality, HistoryIARecruitOrder } from '../types/ia'
+import {
+  HistoryIADifficulty,
+  HistoryIAPersonality,
+  HistoryIARecruitOrder,
+} from '../types/ia'
 import COST_DEFINE from '../defines/cost.json'
 import DEFAULT_PERSONALITY from '../defines/factors/default.json'
+import DIFFICULTY_DEFINE from '../defines/factors/difficulty.json'
+import { useOptionsState } from '../store/options'
 import { useDefines } from './defines'
 import { OPINION, useDiplomacy } from './diplomacy'
 import { usePlayer } from './player'
@@ -83,9 +89,24 @@ export const useIA = () => {
   const player = usePlayer()
   const defines = useDefines()
 
+  /** Tuning of the game's difficulty (Fraca, Média, Forte). */
+  const getDifficultyFactors = (): Partial<HistoryIAPersonality> =>
+    (
+      DIFFICULTY_DEFINE as Record<
+        HistoryIADifficulty,
+        Partial<HistoryIAPersonality>
+      >
+    )[useOptionsState().game.difficulty ?? 'medium'] ?? {}
+
+  /**
+   * The IA's tuning: the defaults, its type, then the game's difficulty
+   * (`src/defines/factors/difficulty.json`), which only changes the empires,
+   * not the barbarians.
+   */
   const getPersonality = (p: HistoryPlayer): HistoryIAPersonality => ({
     ...DEFAULT_PERSONALITY,
     ...(defines.getIAType(p.isIA as HistoryPlayerIA) || {}),
+    ...(p.isBarbarian ? {} : getDifficultyFactors()),
   })
 
   // ---------------------------------------------------------------- map

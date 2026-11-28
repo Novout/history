@@ -19,6 +19,7 @@ export const useOptionsState = defineStore('options', {
         nation: 'agrarian',
       },
       barbarians: 1,
+      difficulty: 'medium',
     },
     debug: import.meta.env.DEV,
   }),

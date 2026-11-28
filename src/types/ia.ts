@@ -18,6 +18,9 @@ export interface HistoryIAPersonality {
   academyUpgradeAt: number
 }
 
+/** How aggressive the IA empires are, chosen on the new game screen. */
+export type HistoryIADifficulty = 'weak' | 'medium' | 'strong'
+
 export type HistoryIARecruitOrder = Record<
   'spearman' | 'archer' | 'catapult' | 'dragon' | 'wall' | 'barrier',
   number

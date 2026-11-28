@@ -16,8 +16,9 @@
             Jogo salvo: {{ summary.empire }} · Rodada {{ summary.round }}
           </p>
           <p class="text-xs opacity-70">
-            {{ SIZE_NAMES[summary.size] }} · {{ TYPE_NAMES[summary.type] }} ·
-            salvo em {{ savedAtText }} · iniciar um novo jogo substitui este
+            {{ SIZE_NAMES[summary.size] }} · {{ TYPE_NAMES[summary.type] }} · IA
+            {{ DIFFICULTIES.find((d) => d.id === summary!.difficulty)?.name }}
+            · salvo em {{ savedAtText }} · iniciar um novo jogo substitui este
             salvamento
           </p>
         </div>
@@ -37,6 +38,30 @@
           <div class="flex flex-col w-full gap-2">
             <H2>Nome da Capital</H2>
             <InputText v-model="OPTIONS.game.player.capital" />
+          </div>
+          <div class="flex flex-col w-full gap-2">
+            <H2>Agressividade da IA</H2>
+            <div class="flex gap-1" role="radiogroup">
+              <button
+                v-for="level in DIFFICULTIES"
+                :key="level.id"
+                type="button"
+                role="radio"
+                :aria-checked="OPTIONS.game.difficulty === level.id"
+                :data-difficulty="level.id"
+                :title="level.description"
+                class="flex-1 py-1 rounded-md text-sm font-bold cursor-pointer border-2 border-solid transition text-white"
+                :class="
+                  OPTIONS.game.difficulty === level.id
+                    ? 'border-white bg-white bg-opacity-20'
+                    : 'border-transparent bg-blur hover:border-gray-500'
+                "
+                @click="OPTIONS.game.difficulty = level.id"
+              >
+                {{ level.name }}
+              </button>
+            </div>
+            <p class="text-xs opacity-70">{{ difficultyText }}</p>
           </div>
         </div>
         <div class="flex gap-4 flex-col w-80 text-white">
@@ -128,6 +153,7 @@
   import { useNation } from '../use/nation'
   import { useSave } from '../use/save'
   import { computed } from 'vue'
+  import { HistoryIADifficulty } from '../types/ia'
 
   const SIZE_NAMES = {
     small: 'Pequeno',
@@ -141,6 +167,29 @@
     archipelago: 'Arquipélagos',
   }
 
+  const DIFFICULTIES: {
+    id: HistoryIADifficulty
+    name: string
+    description: string
+  }[] = [
+    {
+      id: 'weak',
+      name: 'Fraca',
+      description: 'Demora a declarar guerra e só ataca com grande vantagem.',
+    },
+    {
+      id: 'medium',
+      name: 'Média',
+      description: 'Equilibrada: guerreia quando está mais forte.',
+    },
+    {
+      id: 'strong',
+      name: 'Forte',
+      description:
+        'Declara guerra cedo, ataca de igual para igual e avança com tropas pequenas.',
+    },
+  ]
+
   const OPTIONS = useOptionsState()
   const nation = useNation()
   const autoSave = useSave()
@@ -150,6 +199,12 @@
   // the auto-saved game, if any (production builds only)
   const saved = autoSave.read()
   const summary = saved ? autoSave.getSummary(saved) : null
+
+  const difficultyText = computed(
+    () =>
+      DIFFICULTIES.find((d) => d.id === OPTIONS.game.difficulty)?.description ??
+      ''
+  )
 
   const savedAtText = computed(() =>
     summary
