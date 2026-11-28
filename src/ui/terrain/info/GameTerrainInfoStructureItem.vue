@@ -47,12 +47,18 @@
       <Science v-if="define.multipliers?.science"
         >{{ String(define.multipliers.science[0]).substring(2) }}0%</Science
       >
+      <div class="flex items-center gap-2 text-sm" data-structure="upkeep">
+        Manutenção:
+        <Gold>-{{ GOLD_DEFINE.structureUpkeep }}</Gold>
+        por rodada
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
   import { HistoryTerrain } from '../../../types/map'
+  import { GOLD_DEFINE } from '../../../use/gold'
 
   defineProps<{
     terrain: HistoryTerrain

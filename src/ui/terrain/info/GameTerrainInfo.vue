@@ -261,6 +261,13 @@
               !terrain.structure
             "
           >
+            <p class="text-xs opacity-70" data-structure="upkeep">
+              Cada construção custa
+              <Gold class="!inline-flex">{{
+                GOLD_DEFINE.structureUpkeep
+              }}</Gold>
+              de ouro por rodada.
+            </p>
             <div
               v-if="FARM_DEFINE.isBuildable.includes(terrain.type)"
               class="flex flex-wrap items-center gap-2 mt-5"
@@ -476,7 +483,7 @@
   import ALTAR_DEFINE from '../../../defines/buildings/altar.json'
   import { useDefines } from '../../../use/defines'
   import { useTechnology } from '../../../use/technology'
-  import { useGold } from '../../../use/gold'
+  import { GOLD_DEFINE, useGold } from '../../../use/gold'
   import { useToast } from 'vue-toastification'
   import { HistoryTerrainStructure } from '../../../types/map'
 

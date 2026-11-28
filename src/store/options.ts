@@ -1,7 +1,7 @@
 import { acceptHMRUpdate, defineStore } from 'pinia'
 import { OptionsState } from '../types/stores'
 import { useDefines } from '../use/defines'
-import { useUtils } from '../use/utils'
+import { BARBARIAN_COLOR, getDistinctColor } from '../use/colors'
 import SIZES_DEFINE from '../defines/terrain/sizes.json'
 import { HistoryMapCreateOptions } from '../types/map'
 
@@ -34,7 +34,8 @@ export const useOptionsState = defineStore('options', {
       playersCount: MAP_SIZES.medium.empires,
       player: {
         name: 'Player 1',
-        color: useUtils().getRandomColor(),
+        // a bright colour, apart from the barbarians' and the terrain's
+        color: getDistinctColor([BARBARIAN_COLOR]),
         capital: useDefines().getRandomCityName(),
         nation: 'agrarian',
       },

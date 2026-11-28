@@ -26,7 +26,8 @@ export const useGold = () => {
 
   /**
    * Gold the player earns per round: the base every living empire gets
-   * (barbarians none), plus its trade routes.
+   * (barbarians none), plus its trade routes and wonders, minus the upkeep
+   * of its buildings. It may be negative.
    */
   const getGoldIncome = (p: HistoryPlayer | null): number => {
     if (!p || p.isBarbarian || !p.isAlive) return 0
@@ -34,8 +35,24 @@ export const useGold = () => {
     return (
       GOLD_DEFINE.basePerRound +
       trade.getTradeBonus(p).gold +
-      useWonders().getWonderBonus(p, 'gold')
+      useWonders().getWonderBonus(p, 'gold') -
+      getStructureUpkeep(p)
     )
+  }
+
+  /** Gold the player's buildings cost every round: `structureUpkeep` each. */
+  const getStructureUpkeep = (p: HistoryPlayer | null): number =>
+    p
+      ? player.getTerritories(p).filter((t) => t.structure).length *
+        GOLD_DEFINE.structureUpkeep
+      : 0
+
+  /**
+   * The round's gold: the income is added (or the upkeep taken), never
+   * below 0. There is no debt: a broke empire just cannot buy or rush.
+   */
+  const collectGold = (p: HistoryPlayer) => {
+    p.gold = Math.max(0, getGold(p) + getGoldIncome(p))
   }
 
   /** Gold that finishes an order now: its missing production, priced. */
@@ -82,6 +99,8 @@ export const useGold = () => {
   return {
     getGold,
     getGoldIncome,
+    getStructureUpkeep,
+    collectGold,
     getRushCost,
     rushOrder,
     getStructureGoldCost,

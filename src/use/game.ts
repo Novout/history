@@ -21,6 +21,7 @@ import { useTechnology } from './technology'
 import { HistorySave, useSave } from './save'
 import { GOLD_DEFINE, useGold } from './gold'
 import START_DEFINE from '../defines/start.json'
+import { BARBARIAN_COLOR, getDistinctColor } from './colors'
 
 export const useGame = () => {
   const APP = useApplicationStore()
@@ -84,7 +85,7 @@ export const useGame = () => {
     for (let i = 0; i < OPTIONS.game.barbarians; i++) {
       APP.setNewPlayer({
         name: `Bárbaros ${i + 1}`,
-        color: '#4A341C',
+        color: BARBARIAN_COLOR,
         isIA: 'barbarian',
         isBarbarian: true,
         isAlive: true,
@@ -113,13 +114,18 @@ export const useGame = () => {
       })
     }
 
+    const taken = [human.color, BARBARIAN_COLOR]
+
     for (let i = 1; i < OPTIONS.game.playersCount; i++) {
       const computer = makeEmpire({
         name: `Player ${i + 1}`,
-        color: utils.getRandomColor(),
+        // far from the human's, the barbarians', the other IAs' and the
+        // terrain's colours: whose hex it is stays clear
+        color: getDistinctColor(taken),
         isIA: 'default',
       })
 
+      taken.push(computer.color)
       nation.applyNation(computer, nation.getRandomNationId())
       APP.setNewPlayer(computer)
     }
@@ -207,7 +213,8 @@ export const useGame = () => {
     p.resources.influence += player.getInfluence(p)
     p.resources.science += player.getScience(p)
     // trade routes pay gold to both their ends
-    p.gold = (p.gold ?? 0) + useGold().getGoldIncome(p)
+    // trade, wonders and the base, minus building upkeep (never below 0)
+    useGold().collectGold(p)
   }
 
   const runTerrainSets = () => {

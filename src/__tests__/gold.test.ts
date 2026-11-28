@@ -106,6 +106,50 @@ describe('gold from trade routes', () => {
   })
 })
 
+describe('building upkeep', () => {
+  it('costs 1 gold a round for every building', () => {
+    expect(GOLD_DEFINE.structureUpkeep).toBe(1)
+    expect(useGold().getGoldIncome(me)).toBe(GOLD_DEFINE.basePerRound)
+
+    at(3, 2).structure = 'farm'
+    expect(useGold().getStructureUpkeep(me)).toBe(1)
+    expect(useGold().getGoldIncome(me)).toBe(GOLD_DEFINE.basePerRound - 1)
+  })
+
+  it("counts only the player's own buildings", () => {
+    at(3, 2).structure = 'farm'
+    at(4, 5).owner = ia.name
+    at(4, 5).structure = 'farm'
+
+    expect(useGold().getStructureUpkeep(me)).toBe(1)
+    expect(useGold().getStructureUpkeep(ia)).toBe(1)
+  })
+
+  it('may make the gold income negative', () => {
+    ;[at(3, 2), at(0, 0), at(1, 0), at(2, 0), at(3, 0)].forEach((t) => {
+      t.owner = me.name
+      t.structure = 'farm'
+    })
+
+    expect(useGold().getGoldIncome(me)).toBe(GOLD_DEFINE.basePerRound - 5)
+  })
+
+  it('adds the income to the stock each round, never below 0', () => {
+    me.gold = 10
+    useGold().collectGold(me)
+    expect(me.gold).toBe(10 + GOLD_DEFINE.basePerRound)
+    ;[at(3, 2), at(0, 0), at(1, 0), at(2, 0), at(3, 0)].forEach((t) => {
+      t.owner = me.name
+      t.structure = 'farm'
+    })
+
+    me.gold = 1
+    useGold().collectGold(me)
+    // 1 + 3 - 5 would be -1: there is no debt
+    expect(me.gold).toBe(0)
+  })
+})
+
 describe('base gold', () => {
   it('gives every empire 3 gold a round, routes or not', () => {
     expect(GOLD_DEFINE.basePerRound).toBe(3)
