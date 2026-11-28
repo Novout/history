@@ -3,6 +3,7 @@ import { useBattleStore } from '../store/battle'
 import { HistoryPlayer } from '../types/player'
 import { useNation } from './nation'
 import { usePlayer } from './player'
+import { useWonders } from './wonders'
 
 export interface HistoryEmpireRow {
   name: string
@@ -16,6 +17,7 @@ export interface HistoryEmpireRow {
   territories: number
   units: number
   technologies: number
+  wonders: number
 }
 
 export interface HistoryBattleStats {
@@ -67,6 +69,7 @@ export const useSummary = () => {
     territories: player.getTerritories(p).length,
     units: Math.round(player.getAllUnitsCount(p)),
     technologies: p.technologies?.length ?? 0,
+    wonders: useWonders().getOwnedWonders(p).length,
   })
 
   /**

@@ -40,6 +40,7 @@
               <th class="py-1 pr-2 text-right">Territórios</th>
               <th class="py-1 pr-2 text-right">Tropas</th>
               <th class="py-1 pr-2 text-right">Tecnologias</th>
+              <th class="py-1 pr-2 text-right">Maravilhas</th>
               <th class="py-1">Situação</th>
             </tr>
           </thead>
@@ -65,6 +66,7 @@
               <td class="py-1 pr-2 text-right">{{ empire.territories }}</td>
               <td class="py-1 pr-2 text-right">{{ empire.units }}</td>
               <td class="py-1 pr-2 text-right">{{ empire.technologies }}</td>
+              <td class="py-1 pr-2 text-right">{{ empire.wonders }}</td>
               <td class="py-1">
                 <span v-if="empire.isWinner" class="text-amber-300"
                   >Vencedor</span

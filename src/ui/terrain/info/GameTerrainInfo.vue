@@ -31,6 +31,7 @@
               Posição: {{ terrain.x }} - {{ terrain.y }}
             </p>
           </div>
+          <GameTerrainInfoWonder :terrain="terrain" />
           <div v-if="terrain.city" class="flex flex-col w-full gap-2">
             <input
               class="bg-transparent p-1 text-white border-none text-xl font-bold hover:bg-blur"

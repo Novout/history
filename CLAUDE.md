@@ -159,6 +159,13 @@ The player's XP is kept between games in `useProfileStore` (`src/store/profile.t
 - UI: `GameProfileLevel.vue` (level, XP bar, next reward) on the new game screen and on the result screen, whose "Experiência" block lists the award (`PROFILE.lastAward`, cleared when a game starts) and a level-up line.
 - Rewards: `rewards` in `levels.json` (`HistoryLevelReward`: `level`, `kind` nation or biome, `id`, `name`), empty for now. `isRewardUnlocked(kind, id)` (true for anything not listed), `getUnlockedRewards`, `getNextRewards`: gate exclusive nation powers and new biomes with these.
 
+## Wonders
+`src/use/wonders.ts`, the list in `src/defines/wonders.json` (`HistoryWonder`: name, description, `bonuses` of food, production, science, influence or gold per round). A hex holds one in `terrain.wonder` (kept in saves).
+- Placement: `map.create` calls `placeWonders` on a new map (not on a restored one): `MAP_SIZES[size].wonders` (Pequeno 1, Médio 2, Grande 4, Gigante 6) different wonders on random free land (not water), `WONDER_SPACING` (3) steps apart. A wonder hex is not colonizable, so nobody starts or founds a city on it, and `canPlaceStructure` refuses buildings there.
+- Bonus: `getWonderBonus(player, resource)` sums the wonders the player owns (annexed or taken); `getFood/getProduction/getScience/getInfluence` and `getGoldIncome` add it each round, after the multipliers. The bonus follows the hex's owner.
+- Look: `map.drawWonder` puts a golden monument (`public/icons/wonder.svg`, alias `icon_wonder`) and the name on the hex; the minimap draws a gold diamond once the hex was seen; the terrain panel shows `GameTerrainInfoWonder.vue`; the result screen counts each empire's wonders.
+- IA: `getTerrainValue` adds 20 for a wonder, so it annexes them first.
+
 ## Gold
 `src/use/gold.ts`, prices in `src/defines/gold.json`. `player.gold` (optional: older saves count 0; human and IAs start with `start`, barbarians with none).
 - Income: every living empire gets `basePerRound` (3) each round (barbarians none), and both ends of a trade route get more (`trade.json` `origin.gold` 3 for the sender, `destination.gold` 2 for the receiver, through `getTradeBonus`); `game.runActions` adds `getGoldIncome`. The HUD header shows it.

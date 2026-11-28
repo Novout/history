@@ -6,6 +6,7 @@ import { HistoryRecruitOrder } from '../types/recruit'
 import { usePlayer } from './player'
 import { useRecruit } from './recruit'
 import { useTrade } from './trade'
+import { useWonders } from './wonders'
 
 export { GOLD_DEFINE }
 
@@ -30,7 +31,11 @@ export const useGold = () => {
   const getGoldIncome = (p: HistoryPlayer | null): number => {
     if (!p || p.isBarbarian || !p.isAlive) return 0
 
-    return GOLD_DEFINE.basePerRound + trade.getTradeBonus(p).gold
+    return (
+      GOLD_DEFINE.basePerRound +
+      trade.getTradeBonus(p).gold +
+      useWonders().getWonderBonus(p, 'gold')
+    )
   }
 
   /** Gold that finishes an order now: its missing production, priced. */

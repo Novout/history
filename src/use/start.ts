@@ -58,6 +58,7 @@ export const useStart = () => {
       { alias: 'icon_food', src: '/icons/food.svg' },
       { alias: 'icon_unit', src: '/icons/unit.svg' },
       { alias: 'icon_castle', src: '/icons/castle.svg' },
+      { alias: 'icon_wonder', src: '/icons/wonder.svg' },
       ...useDefines().getAllTerrainTextures(),
     ])
 

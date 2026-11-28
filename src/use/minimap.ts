@@ -32,6 +32,8 @@ export interface MinimapHex {
   city: boolean
   /** Colour of the squad on the hex, when one is in sight */
   squad?: string
+  /** A wonder stands here (shown once the hex has been seen) */
+  wonder: boolean
 }
 
 /**
@@ -62,12 +64,18 @@ export const useMinimap = () => {
       y: position.y,
       city: false,
       fog: false,
+      wonder: false,
     }
 
     if (visibility === 'black') return { ...base, fill: MINIMAP_BLACK }
 
     if (visibility === 'fog')
-      return { ...base, fill: MINIMAP_TERRAIN_COLORS[terrain.type], fog: true }
+      return {
+        ...base,
+        fill: MINIMAP_TERRAIN_COLORS[terrain.type],
+        fog: true,
+        wonder: !!terrain.wonder,
+      }
 
     return {
       ...base,
@@ -75,6 +83,7 @@ export const useMinimap = () => {
       owner: colorOf(terrain.owner),
       city: !!terrain.city,
       squad: terrain.units ? colorOf(terrain.units.owner) : undefined,
+      wonder: !!terrain.wonder,
     }
   }
 

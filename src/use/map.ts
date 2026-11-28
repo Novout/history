@@ -22,6 +22,7 @@ import { HistoryTradeRoute } from '../types/trade'
 import CONTINENTS_DEFINE from '../defines/terrain/generate/continents.json'
 import ARCHIPELAGO_DEFINE from '../defines/terrain/generate/archipelago.json'
 import { MAP_SIZES } from '../store/options'
+import { useWonders } from './wonders'
 
 /** Border of a hex that has an owner, in the owner's colour. */
 export const TERRITORY_BORDER = 3
@@ -222,6 +223,44 @@ export const useMap = () => {
     }
 
     return 'plain'
+  }
+
+  /**
+   * The wonder on a hex: a golden monument with its name, drawn with the
+   * terrain (fog covers it like the rest of the hex).
+   */
+  const drawWonder = (target: HistoryContainer, terrain: HistoryTerrain) => {
+    const wonder = useWonders().getWonder(terrain.wonder)
+
+    if (!wonder) return
+
+    const badge = new Container() as HistoryContainer
+    badge.type = 'wonder'
+    badge.eventMode = 'none'
+
+    const icon = Sprite.from('icon_wonder')
+    icon.anchor.set(0.5)
+    icon.width = 70
+    icon.height = 70
+    icon.y = -5
+
+    const name = new Text({
+      text: wonder.name,
+      style: {
+        fontFamily: 'Arial',
+        fontSize: 15,
+        fontWeight: 'bold',
+        fill: 0xffe27a,
+        stroke: { color: 0x2a1d05, width: 4 },
+        align: 'center',
+      },
+    })
+    name.anchor.set(0.5)
+    name.y = 45
+
+    badge.addChild(icon)
+    badge.addChild(name)
+    target.addChild(badge)
   }
 
   /**
@@ -522,6 +561,12 @@ export const useMap = () => {
       }
     }
 
+    // wonders: placed on a new map, kept from a saved one
+    if (!saved) useWonders().placeWonders(APP.terrain)
+    APP.terrain
+      .filter((t) => t.wonder)
+      .forEach((t) => drawWonder(terrain.children[t.id] as HistoryContainer, t))
+
     APP.viewport?.addChild(terrain)
     APP.terrainContainer = terrain
 
@@ -680,6 +725,7 @@ export const useMap = () => {
 
   return {
     getSize,
+    drawWonder,
     setHover,
     getTileOrigin,
     pickTexture,

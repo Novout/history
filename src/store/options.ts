@@ -13,7 +13,14 @@ type HistoryMapSize = HistoryMapCreateOptions['size']
  */
 export const MAP_SIZES = SIZES_DEFINE as Record<
   HistoryMapSize,
-  { width: number; height: number; empires: number; barbarians: number }
+  {
+    width: number
+    height: number
+    empires: number
+    barbarians: number
+    /** Wonders a new map gets */
+    wonders: number
+  }
 >
 
 export const useOptionsState = defineStore('options', {

@@ -462,8 +462,9 @@ export const useApplicationStore = defineStore('application', {
         return false
       }
 
-      // only on the player's own annexed land, outside cities
-      if (terrain.owner !== player.name || terrain.city) return false
+      // only on the player's own annexed land, outside cities and wonders
+      if (terrain.owner !== player.name || terrain.city || terrain.wonder)
+        return false
 
       return useDefines()
         .getStructureDefine(type)

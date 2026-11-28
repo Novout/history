@@ -1,0 +1,59 @@
+[
+  {
+    "id": "hanging_gardens",
+    "name": "Jardins Suspensos",
+    "description": "Terraços irrigados que alimentam um império inteiro.",
+    "bonuses": [{ "resource": "food", "value": 5 }]
+  },
+  {
+    "id": "great_forge",
+    "name": "Grande Forja",
+    "description": "Fornalhas que nunca se apagam, forjando sem parar.",
+    "bonuses": [{ "resource": "production", "value": 5 }]
+  },
+  {
+    "id": "kings_mine",
+    "name": "Mina do Rei",
+    "description": "Veios de ouro escondidos sob a montanha.",
+    "bonuses": [{ "resource": "gold", "value": 4 }]
+  },
+  {
+    "id": "great_library",
+    "name": "Grande Biblioteca",
+    "description": "Todo o saber do mundo reunido em um só lugar.",
+    "bonuses": [{ "resource": "science", "value": 4 }]
+  },
+  {
+    "id": "oracle",
+    "name": "Oráculo",
+    "description": "Reis de todo o mundo buscam seus conselhos.",
+    "bonuses": [{ "resource": "influence", "value": 3 }]
+  },
+  {
+    "id": "colossus",
+    "name": "Colosso",
+    "description": "A estátua gigante que atrai mercadores e pescadores.",
+    "bonuses": [
+      { "resource": "gold", "value": 2 },
+      { "resource": "food", "value": 2 }
+    ]
+  },
+  {
+    "id": "great_wall",
+    "name": "Grande Muralha",
+    "description": "Pedra sem fim que impõe respeito aos vizinhos.",
+    "bonuses": [
+      { "resource": "production", "value": 2 },
+      { "resource": "influence", "value": 2 }
+    ]
+  },
+  {
+    "id": "observatory",
+    "name": "Observatório",
+    "description": "Sábios que leem as estrelas e o preço das coisas.",
+    "bonuses": [
+      { "resource": "science", "value": 2 },
+      { "resource": "gold", "value": 2 }
+    ]
+  }
+]

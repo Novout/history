@@ -64,6 +64,8 @@ export interface HistoryTerrain {
   units?: HistoryTerrainUnits
   /** Texture variant drawn on the hex, kept so a restored game looks the same */
   texture?: string
+  /** Id of the wonder on this hex (src/defines/wonders.json) */
+  wonder?: string
 }
 export interface HistoryMapHexagonCreateOptions {
   type: HistoryTerrainType

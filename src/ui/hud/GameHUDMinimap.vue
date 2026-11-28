@@ -164,6 +164,22 @@
         ctx.fill()
       }
 
+      if (hex.wonder) {
+        // a gold diamond
+        const s = Math.max(3, r * 0.5)
+        ctx.beginPath()
+        ctx.moveTo(x, y - s)
+        ctx.lineTo(x + s, y)
+        ctx.lineTo(x, y + s)
+        ctx.lineTo(x - s, y)
+        ctx.closePath()
+        ctx.fillStyle = '#ffd23f'
+        ctx.fill()
+        ctx.strokeStyle = '#5c3d00'
+        ctx.lineWidth = 1
+        ctx.stroke()
+      }
+
       if (hex.city) {
         const s = Math.max(2.5, r * 0.45)
         ctx.fillStyle = '#ffffff'

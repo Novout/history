@@ -169,7 +169,9 @@ export const useIA = () => {
     terrain.resources.production +
     terrain.resources.science +
     terrain.resources.influence +
-    (terrain.isColonizable ? 1 : 0)
+    (terrain.isColonizable ? 1 : 0) +
+    // a wonder pays every round: worth more than any plain land
+    (terrain.wonder ? 20 : 0)
 
   const byBestValue = (a: HistoryTerrain, b: HistoryTerrain) =>
     getTerrainValue(b) - getTerrainValue(a)
