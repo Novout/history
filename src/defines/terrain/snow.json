@@ -1,6 +1,6 @@
 {
   "backgroundColor": "0xDDDDDD",
-  "texture": "/textures/snow.jpg",
+  "texture": "/textures/snow.svg",
   "isAccessible": true,
   "isColonizable": false,
   "isAttachable": true,

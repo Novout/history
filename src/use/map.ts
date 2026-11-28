@@ -150,7 +150,8 @@ export const useMap = () => {
     target.on('click', listeners.onTerrainInfo)
     target.on('tap', listeners.onTerrainInfo)
 
-    if (options.type === 'forest') {
+    // the forest texture already draws its trees
+    if (options.type === 'forest' && !texture) {
       const color = Number(options.typeDefine.treeColor)
       const positions = [
         [30, 30],

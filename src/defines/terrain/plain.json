@@ -1,6 +1,6 @@
 {
   "backgroundColor": "0x055433",
-  "texture": "/textures/plain.jpg",
+  "texture": "/textures/plain.svg",
   "isAccessible": true,
   "isColonizable": true,
   "isAttachable": true,

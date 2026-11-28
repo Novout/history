@@ -54,7 +54,7 @@ describe('useDefines', () => {
     ;(['forest', 'plain', 'snow', 'tundra'] as const).forEach((type) => {
       expect(defines.getTerrainDefine(type)).toHaveProperty(
         'texture',
-        `/textures/${type}.jpg`
+        `/textures/${type}.svg`
       )
     })
     expect(defines.getTerrainDefine('water')).not.toHaveProperty('texture')
