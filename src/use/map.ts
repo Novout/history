@@ -1,4 +1,4 @@
-import { Container, Graphics, Sprite, Text, Texture } from 'pixi.js'
+import { Color, Container, Graphics, Sprite, Text, Texture } from 'pixi.js'
 import { markRaw } from 'vue'
 import { useApplicationStore } from '../store/application'
 import { HistoryContainer, HistorySpriteHexagonOptions } from '../types/sprite'
@@ -21,6 +21,11 @@ import { useTrade } from './trade'
 import { HistoryTradeRoute } from '../types/trade'
 import CONTINENTS_DEFINE from '../defines/terrain/generate/continents.json'
 import ARCHIPELAGO_DEFINE from '../defines/terrain/generate/archipelago.json'
+
+/** Border of a hex that has an owner, in the owner's colour. */
+export const TERRITORY_BORDER = 3
+/** How much thicker a hex border gets under the mouse. */
+export const HOVER_BORDER_EXTRA = 2
 
 export const useMap = () => {
   const APP = useApplicationStore()
@@ -222,6 +227,42 @@ export const useMap = () => {
     return 'plain'
   }
 
+  /**
+   * Hover outline: the hex border, `HOVER_BORDER_EXTRA` px thicker. An owned
+   * hex's border (`TERRITORY_BORDER`, owner colour) grows; a free hex, which
+   * has none, gets a thin white one. Hexes in fog do not react, as with
+   * clicks.
+   */
+  const setHover = (target: HistoryContainer, on: boolean) => {
+    target.children
+      .filter((c) => (c as HistoryContainer).type === 'hover')
+      .forEach((c) => {
+        target.removeChild(c)
+        c.destroy()
+      })
+
+    if (
+      !on ||
+      target.children.some((c) => (c as HistoryContainer).type === 'fog')
+    )
+      return
+
+    const terrain = APP.terrain[target.id]
+    const owner = terrain?.owner ? player.getPlayer(terrain.owner) : undefined
+
+    const outline = new Graphics()
+      .poly(factory.hexagonPoints(OPTIONS.map.radius))
+      .stroke({
+        width: (owner ? TERRITORY_BORDER : 0) + HOVER_BORDER_EXTRA,
+        color: owner ? new Color(owner.color).toNumber() : 0xffffff,
+        alpha: owner ? 1 : 0.85,
+      }) as unknown as HistoryContainer
+    outline.type = 'hover'
+    outline.eventMode = 'none'
+
+    target.addChild(outline)
+  }
+
   const hexTerrain = (
     options: HistoryMapHexagonCreateOptions
   ): HistoryContainer => {
@@ -247,6 +288,8 @@ export const useMap = () => {
     target.cursor = 'pointer'
     target.on('click', listeners.onTerrainInfo)
     target.on('tap', listeners.onTerrainInfo)
+    target.on('pointerover', () => setHover(target, true))
+    target.on('pointerout', () => setHover(target, false))
 
     // the forest texture already draws its trees
     if (options.type === 'forest' && !texture) {
@@ -355,7 +398,7 @@ export const useMap = () => {
       radius: OPTIONS.map.radius,
       color: options.color,
       colorAlpha: 0.15,
-      border: 3,
+      border: TERRITORY_BORDER,
       borderAlpha: 1.0,
     })
 
@@ -640,6 +683,7 @@ export const useMap = () => {
 
   return {
     getSize,
+    setHover,
     getTileOrigin,
     pickTexture,
     getContinentsSea,

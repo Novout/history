@@ -19,6 +19,26 @@ export const useFactory = () => {
     return newP
   }
 
+  /** Corners of a flat-top hexagon centred on 0,0. */
+  const hexagonPoints = (radius: number): number[] => {
+    const hexagonHeight = radius * Math.sqrt(3)
+
+    return [
+      -radius,
+      0,
+      -radius / 2,
+      hexagonHeight / 2,
+      radius / 2,
+      hexagonHeight / 2,
+      radius,
+      0,
+      radius / 2,
+      -hexagonHeight / 2,
+      -radius / 2,
+      -hexagonHeight / 2,
+    ]
+  }
+
   const hexagon = ({
     type,
     radius,
@@ -41,21 +61,7 @@ export const useFactory = () => {
 
     const bg = new Graphics()
 
-    const hexagonHeight = radius * Math.sqrt(3)
-    bg.poly([
-      -radius,
-      0,
-      -radius / 2,
-      hexagonHeight / 2,
-      radius / 2,
-      hexagonHeight / 2,
-      radius,
-      0,
-      radius / 2,
-      -hexagonHeight / 2,
-      -radius / 2,
-      -hexagonHeight / 2,
-    ])
+    bg.poly(hexagonPoints(radius))
     // A texture is stretched over the hexagon bounds ('local' texture space).
     bg.fill(
       texture
@@ -68,5 +74,5 @@ export const useFactory = () => {
     return target
   }
 
-  return { hexagonTile, hexagon }
+  return { hexagonTile, hexagon, hexagonPoints }
 }

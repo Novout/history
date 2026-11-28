@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useApplicationStore } from '../store/application'
-import { useMap } from '../use/map'
+import { HOVER_BORDER_EXTRA, TERRITORY_BORDER, useMap } from '../use/map'
+import { Container, Graphics } from 'pixi.js'
 import { useFactory } from '../use/factory'
 import { useOptionsState } from '../store/options'
 import { useUtils } from '../use/utils'
@@ -301,5 +302,55 @@ describe('texture variants', () => {
 
   it('has no texture for water', () => {
     expect(useMap().pickTexture('water', 0, 0, new Map())).toBeUndefined()
+  })
+})
+
+describe('hex hover', () => {
+  const hex = (x: number, y: number) =>
+    APP().terrainContainer!.children[y * 6 + x] as HistoryContainer
+  const hovers = (x: number, y: number) =>
+    hex(x, y).children.filter((c) => (c as HistoryContainer).type === 'hover')
+  const width = (x: number, y: number) =>
+    (hovers(x, y)[0] as unknown as Graphics).strokeStyle.width
+
+  beforeEach(() => {
+    // the scene's hex containers carry the terrain id, as map.create does
+    APP().terrainContainer!.children.forEach(
+      (c, id) => ((c as HistoryContainer).id = id)
+    )
+  })
+
+  it('thickens an owned hex border by 2px, in the owner colour', () => {
+    useMap().setHover(hex(2, 2), true)
+
+    expect(hovers(2, 2)).toHaveLength(1)
+    expect(width(2, 2)).toBe(TERRITORY_BORDER + HOVER_BORDER_EXTRA)
+  })
+
+  it('gives a free hex a 2px border', () => {
+    useMap().setHover(hex(0, 0), true)
+
+    expect(width(0, 0)).toBe(HOVER_BORDER_EXTRA)
+  })
+
+  it('takes the outline away when the mouse leaves, never stacking it', () => {
+    const map = useMap()
+
+    map.setHover(hex(2, 2), true)
+    map.setHover(hex(2, 2), true)
+    expect(hovers(2, 2)).toHaveLength(1)
+
+    map.setHover(hex(2, 2), false)
+    expect(hovers(2, 2)).toHaveLength(0)
+  })
+
+  it('ignores hexes in fog', () => {
+    const fog = new Container() as HistoryContainer
+    fog.type = 'fog'
+    hex(5, 5).addChild(fog)
+
+    useMap().setHover(hex(5, 5), true)
+
+    expect(hovers(5, 5)).toHaveLength(0)
   })
 })
