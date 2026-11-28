@@ -575,8 +575,9 @@ export const useApplicationStore = defineStore('application', {
         usePlayer().getAllUnitsCount(player) +
         recruit.getQueuedUnits(player).weight
 
+      // by weight, like the army and the queue: a catapult takes 3
       if (
-        count + usePlayer().getUnitsCountInRecord(units) >
+        count + usePlayer().getUnitsWeightInRecord(units) >
         usePlayer().getMilitaryCapacity(player)
       ) {
         if (!player.isIA)

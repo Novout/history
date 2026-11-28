@@ -492,6 +492,23 @@ export const usePlayer = () => {
     return units.archer + units.spearman + units.catapult + units.dragon
   }
 
+  /**
+   * Military capacity an order uses: each unit by its weight (a catapult 3,
+   * a dragon 5), like the army on the map.
+   */
+  const getUnitsWeightInRecord = (
+    units?: Record<HistoryUnitType, number>
+  ): number => {
+    if (!units) return 0
+
+    const define = defines.getUnits()
+
+    return (['spearman', 'archer', 'catapult', 'dragon'] as const).reduce(
+      (sum, type) => sum + (units[type] || 0) * define[type].weight,
+      0
+    )
+  }
+
   const getMilitaryPower = (player: HistoryPlayer | null): string => {
     if (!player) return '0'
 
@@ -637,6 +654,7 @@ export const usePlayer = () => {
     getUnitsCostInBaseResources,
     getAllUnitsCount,
     getUnitsCountInRecord,
+    getUnitsWeightInRecord,
     getUnitsCountInTerrain,
     getMilitaryPower,
     getPossibleUnitsMove,
