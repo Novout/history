@@ -72,6 +72,7 @@
           >
             <option value="pangea">Pangeia</option>
             <option value="continents">Continentes</option>
+            <option value="archipelago">Arquipélagos</option>
           </select>
         </div>
         <div class="flex flex-col w-full gap-2">

@@ -20,6 +20,7 @@ import { HistoryPlayer } from '../types/player'
 import { useTrade } from './trade'
 import { HistoryTradeRoute } from '../types/trade'
 import CONTINENTS_DEFINE from '../defines/terrain/generate/continents.json'
+import ARCHIPELAGO_DEFINE from '../defines/terrain/generate/archipelago.json'
 
 export const useMap = () => {
   const APP = useApplicationStore()
@@ -83,6 +84,96 @@ export const useMap = () => {
     return sea
   }
 
+  /**
+   * Neighbours of a hex in map coordinates. Matches `utils.isAdjacentHex`:
+   * map widths are even, so a hex's id parity is its column parity.
+   */
+  const getNeighbourCoords = (x: number, y: number): [number, number][] =>
+    x % 2 === 0
+      ? [
+          [x, y - 1],
+          [x + 1, y],
+          [x + 1, y + 1],
+          [x, y + 1],
+          [x - 1, y + 1],
+          [x - 1, y],
+        ]
+      : [
+          [x, y - 1],
+          [x + 1, y - 1],
+          [x + 1, y],
+          [x, y + 1],
+          [x - 1, y],
+          [x - 1, y - 1],
+        ]
+
+  /**
+   * The sea of the archipelago map: small islands (`islandSize` hexes) grown
+   * one hex at a time from random seeds until `land` of the map is land. An
+   * island never touches another one: at least one water hex lies between
+   * them, so squads need Navegação to leave their island.
+   */
+  const getArchipelagoSea = (width: number, height: number): Set<string> => {
+    const define = ARCHIPELAGO_DEFINE
+    const key = (x: number, y: number) => `${x},${y}`
+    const island = new Map<string, number>()
+    const inside = (x: number, y: number) =>
+      x >= 0 && y >= 0 && x < width && y < height
+
+    // free for island `id`: water, and no other island next to it
+    const isFree = (x: number, y: number, id: number) =>
+      inside(x, y) &&
+      !island.has(key(x, y)) &&
+      getNeighbourCoords(x, y).every(([nx, ny]) => {
+        const other = island.get(key(nx, ny))
+
+        return other === undefined || other === id
+      })
+
+    const target = Math.round(width * height * define.land)
+    const [minSize, maxSize] = define.islandSize
+
+    let id = 0
+
+    for (
+      let attempt = 0;
+      attempt < define.attempts && island.size < target;
+      attempt++
+    ) {
+      const x = Math.floor(Math.random() * width)
+      const y = Math.floor(Math.random() * height)
+
+      if (!isFree(x, y, id)) continue
+
+      const cells: [number, number][] = [[x, y]]
+      island.set(key(x, y), id)
+
+      const size = minSize + Math.floor(Math.random() * (maxSize - minSize + 1))
+
+      while (cells.length < size && island.size < target) {
+        const options = cells
+          .flatMap(([cx, cy]) => getNeighbourCoords(cx, cy))
+          .filter(([nx, ny]) => isFree(nx, ny, id))
+
+        if (options.length === 0) break
+
+        const [nx, ny] = utils.getRandomInArray(options)
+        cells.push([nx, ny])
+        island.set(key(nx, ny), id)
+      }
+
+      id++
+    }
+
+    const sea = new Set<string>()
+
+    for (let y = 0; y < height; y++)
+      for (let x = 0; x < width; x++)
+        if (!island.has(key(x, y))) sea.add(key(x, y))
+
+    return sea
+  }
+
   const generateType = (
     { x, y }: Coordinates,
     sea?: Set<string>
@@ -95,7 +186,11 @@ export const useMap = () => {
 
     if (sea?.has(`${x},${y}`)) return 'water'
 
-    if (OPTIONS.map.type === 'pangea' || OPTIONS.map.type === 'continents') {
+    if (
+      OPTIONS.map.type === 'pangea' ||
+      OPTIONS.map.type === 'continents' ||
+      OPTIONS.map.type === 'archipelago'
+    ) {
       if (
         (y <= define.snow[0] && random > define.snow[1]) ||
         (height - 1 - define.snow[0] <= y && random > define.snow[1])
@@ -286,7 +381,9 @@ export const useMap = () => {
     const sea =
       OPTIONS.map.type === 'continents'
         ? getContinentsSea(width, height)
-        : undefined
+        : OPTIONS.map.type === 'archipelago'
+          ? getArchipelagoSea(width, height)
+          : undefined
 
     for (let y = opts.radius * 2; counterY < height; y += opts.radius * 1.8) {
       for (let x = opts.radius * 2; counterX < width; x += opts.radius * 1.5) {
@@ -489,6 +586,8 @@ export const useMap = () => {
 
   return {
     getContinentsSea,
+    getArchipelagoSea,
+    getNeighbourCoords,
     generateType,
     hexTerrain,
     hexOwner,

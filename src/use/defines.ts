@@ -6,6 +6,7 @@ import {
 } from '../types/map'
 import PANGEA_GENERATE_DEFINE from '../defines/terrain/generate/pangea.json'
 import CONTINENTS_GENERATE_DEFINE from '../defines/terrain/generate/continents.json'
+import ARCHIPELAGO_GENERATE_DEFINE from '../defines/terrain/generate/archipelago.json'
 import FOREST_DEFINE from '../defines/terrain/forest.json'
 import PLAIN_DEFINE from '../defines/terrain/plain.json'
 import WATER_DEFINE from '../defines/terrain/water.json'
@@ -36,6 +37,8 @@ export const useDefines = () => {
     switch (type) {
       case 'continents':
         return CONTINENTS_GENERATE_DEFINE
+      case 'archipelago':
+        return ARCHIPELAGO_GENERATE_DEFINE
       case 'pangea':
       default:
         return PANGEA_GENERATE_DEFINE

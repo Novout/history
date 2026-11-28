@@ -4,7 +4,7 @@ export type HistoryTerrainType =
   'forest' | 'plain' | 'water' | 'snow' | 'tundra'
 export type HistoryTerrainStructure =
   'farm' | 'lumber' | 'fishery' | 'academic_center' | 'academy'
-export type HistoryTerrainGenerate = 'pangea' | 'continents' | 'continents'
+export type HistoryTerrainGenerate = 'pangea' | 'continents' | 'archipelago' | 'continents'
 
 /** What the human sees of a hex: clear, faint (fog ring) or nothing. */
 export type HistoryVisibility = 'visible' | 'fog' | 'black'

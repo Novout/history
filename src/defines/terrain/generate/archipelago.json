@@ -1,0 +1,10 @@
+{
+  "forest": 0,
+  "plain": 30,
+  "water": 0,
+  "tundra": [0, 70],
+  "snow": [-1, 0],
+  "land": 0.4,
+  "islandSize": [2, 6],
+  "attempts": 400
+}
