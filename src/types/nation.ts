@@ -1,4 +1,5 @@
 import { HistoryResourcesType } from './map'
+import { HistoryTechnologyId } from './technology'
 
 export type HistoryNationId =
   | 'agrarian'
@@ -7,6 +8,7 @@ export type HistoryNationId =
   | 'expansionist'
   | 'industrial'
   | 'caravan'
+  | 'scholar'
 
 /**
  * One bonus of a nation. Bonuses on the player's stats are applied when the
@@ -33,6 +35,10 @@ export type HistoryNationBonus = { label: string } & (
   | { type: 'routeInfluence'; value: number }
   /** Gold per round for every trade route the player takes part in */
   | { type: 'routeGold'; value: number }
+  /** Multiplies the science cost of technologies */
+  | { type: 'researchCost'; value: number }
+  /** A technology the player starts the game with */
+  | { type: 'startTechnology'; technology: HistoryTechnologyId }
 )
 
 export type HistoryNationBonusType = HistoryNationBonus['type']

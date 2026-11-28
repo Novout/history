@@ -1,6 +1,7 @@
 import TECHNOLOGIES_DEFINE from '../defines/technologies.json'
 import { HistoryPlayer } from '../types/player'
 import { useApplicationStore } from '../store/application'
+import { useNation } from './nation'
 import { HistoryResourcesType } from '../types/map'
 import {
   HistoryTechnology,
@@ -70,8 +71,37 @@ export const useTechnology = () => {
     )
   }
 
+  /**
+   * Science the player pays for a technology: its cost times the nation's
+   * `researchCost` (Erudita), at least 1.
+   */
+  const getResearchCost = (
+    p: HistoryPlayer | null | undefined,
+    id: HistoryTechnologyId
+  ): number => {
+    const cost = getTechnology(id)?.cost ?? 0
+
+    return Math.max(
+      1,
+      Math.round(cost * useNation().getBonus(p, 'researchCost'))
+    )
+  }
+
   const canResearch = (p: HistoryPlayer | null, id: HistoryTechnologyId) =>
-    isAvailable(p, id) && p!.resources.science >= getTechnology(id)!.cost
+    isAvailable(p, id) && p!.resources.science >= getResearchCost(p, id)
+
+  /**
+   * Gives a technology without paying for it (a nation's starting
+   * technology), with its lasting bonuses.
+   */
+  const grant = (p: HistoryPlayer, id: HistoryTechnologyId) => {
+    const technology = getTechnology(id)
+
+    if (!technology || hasTechnology(p, id)) return
+
+    p.technologies = [...(p.technologies ?? []), id]
+    applyEffects(p, technology)
+  }
 
   /** Pays the science and learns the technology. */
   /** Gives the player the lasting bonuses of a technology. */
@@ -100,7 +130,7 @@ export const useTechnology = () => {
 
     const technology = getTechnology(id)!
 
-    p!.resources.science -= technology.cost
+    p!.resources.science -= getResearchCost(p, id)
     p!.technologies = [...(p!.technologies ?? []), id]
 
     // researched: no longer news
@@ -264,6 +294,8 @@ export const useTechnology = () => {
     isUnlocked,
     isAvailable,
     canResearch,
+    getResearchCost,
+    grant,
     research,
   }
 }

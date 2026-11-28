@@ -58,5 +58,15 @@
       { "type": "routeGold", "value": 2, "label": "+2 de ouro por rodada em cada rota comercial" },
       { "type": "tradeRoutes", "value": 1, "label": "+1 rota comercial" }
     ]
+  },
+  {
+    "id": "scholar",
+    "name": "Erudita",
+    "description": "Bibliotecas, sábios e descobertas antes de todos.",
+    "bonuses": [
+      { "type": "multiplier", "resource": "science", "value": 0.25, "label": "+25% de ciência" },
+      { "type": "researchCost", "value": 0.8, "label": "Tecnologias custam 20% menos ciência" },
+      { "type": "startTechnology", "technology": "writing", "label": "Começa com Escrita (Academia liberada)" }
+    ]
   }
 ]

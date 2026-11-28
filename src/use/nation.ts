@@ -7,6 +7,7 @@ import {
   HistoryNationId,
 } from '../types/nation'
 import { HistoryPlayer } from '../types/player'
+import { useTechnology } from './technology'
 
 const NATIONS = NATIONS_DEFINE as HistoryNation[]
 
@@ -21,6 +22,7 @@ const MULTIPLIED: HistoryNationBonusType[] = [
   'structureCost',
   'attack',
   'defense',
+  'researchCost',
 ]
 
 /**
@@ -58,10 +60,11 @@ export const useNation = () => {
     type: HistoryNationBonusType
   ): number => {
     const bonuses = getBonuses(p, type)
+    const value = (b: HistoryNationBonus) => ('value' in b ? b.value : 0)
 
     return MULTIPLIED.includes(type)
-      ? bonuses.reduce((factor, b) => factor * b.value, 1)
-      : bonuses.reduce((sum, b) => sum + b.value, 0)
+      ? bonuses.reduce((factor, b) => factor * value(b), 1)
+      : bonuses.reduce((sum, b) => sum + value(b), 0)
   }
 
   /** Gives `p` the nation and the bonuses that change its stats. */
@@ -85,6 +88,9 @@ export const useNation = () => {
           break
         case 'cityLimit':
           p.cityLimit += bonus.value
+          break
+        case 'startTechnology':
+          useTechnology().grant(p, bonus.technology)
           break
       }
     })

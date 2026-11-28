@@ -58,7 +58,7 @@
         >
           <div class="flex items-center justify-between">
             <p class="font-bold">{{ tech(node.id).name }}</p>
-            <Science>{{ tech(node.id).cost }}</Science>
+            <Science>{{ technology.getResearchCost(me, node.id) }}</Science>
           </div>
           <p class="text-xs opacity-80">{{ tech(node.id).description }}</p>
           <p v-if="unlocksText(node.id)" class="text-xs">

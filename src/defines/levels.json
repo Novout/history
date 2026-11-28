@@ -19,6 +19,12 @@
       "kind": "nation",
       "id": "caravan",
       "name": "Nação Caravaneira"
+    },
+    {
+      "level": 10,
+      "kind": "nation",
+      "id": "scholar",
+      "name": "Nação Erudita"
     }
   ]
 }
