@@ -219,14 +219,16 @@
               </p>
             </div>
             <div
+              data-city="academy"
               :class="[
                 terrain.city.structure.townHall <=
                   terrain.city.structure.militaryAcademy ||
-                terrain.city.structure.militaryAcademy === 5
+                terrain.city.structure.militaryAcademy === 5 ||
+                academyLocked
                   ? 'pointer-events-none opacity-50'
                   : '',
               ]"
-              class="flex items-center gap-2 mt-5"
+              class="flex flex-wrap items-center gap-2 mt-5"
             >
               <ButtonValue
                 @click="APP.upgradeMilitarAcademy(APP.player)"
@@ -244,6 +246,9 @@
                   terrain.city.structure.militaryAcademy
                 ]
               }}</Production>
+              <p v-if="academyLocked" class="w-full text-xs">
+                Requer a tecnologia Militarismo para passar do nível 2
+              </p>
             </div>
           </div>
           <div
@@ -510,6 +515,15 @@
         '')
 
   /** The wall reached the highest level allowed without Alvenaria. */
+  /** The military academy reached the highest level allowed without Militarismo. */
+  const academyLocked = computed(
+    () =>
+      !!terrain.value.city &&
+      terrain.value.city.structure.militaryAcademy >=
+        technology.getAcademyLimit(APP.player) &&
+      terrain.value.city.structure.militaryAcademy < 5
+  )
+
   const wallLocked = computed(
     () =>
       !!terrain.value.city &&

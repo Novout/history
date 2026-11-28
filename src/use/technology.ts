@@ -14,6 +14,10 @@ const TECHNOLOGIES = TECHNOLOGIES_DEFINE as HistoryTechnology[]
 export const BASE_WALL_LEVEL = 1
 export const MAX_WALL_LEVEL = 5
 
+/** Military academy levels: up to 2 for anyone; Militarismo opens the rest. */
+export const BASE_ACADEMY_LEVEL = 2
+export const MAX_ACADEMY_LEVEL = 5
+
 /**
  * Technologies: researched with science, they unlock structures, units and
  * features (trade routes). Anything no technology unlocks is free (the
@@ -160,6 +164,15 @@ export const useTechnology = () => {
     useApplicationStore().research.notice = []
   }
 
+  /**
+   * Highest military academy level a player's cities may reach: 2 until
+   * Militarismo, then all of them.
+   */
+  const getAcademyLimit = (p: HistoryPlayer | null | undefined): number =>
+    isUnlocked(p, { kind: 'feature', id: 'advancedAcademy' })
+      ? MAX_ACADEMY_LEVEL
+      : BASE_ACADEMY_LEVEL
+
   /** Highest wall level a player may build: 1 until Alvenaria, then all of them. */
   const getWallLimit = (p: HistoryPlayer | null | undefined): number =>
     isUnlocked(p, { kind: 'feature', id: 'advancedWalls' })
@@ -224,6 +237,7 @@ export const useTechnology = () => {
   return {
     getTier,
     getWallLimit,
+    getAcademyLimit,
     getAffordable,
     checkResearchNotice,
     dismissResearchNotice,

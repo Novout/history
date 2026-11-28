@@ -56,6 +56,7 @@ const RESEARCH_ORDER: HistoryTechnologyId[] = [
   'woodworking',
   'trade',
   'masonry',
+  'militarism',
   'blacksmith',
   'fishing',
   'advanced_agriculture',
@@ -549,8 +550,11 @@ export const useIA = () => {
     if (player.getAllUnitsCount(p) < capacity * personality.academyUpgradeAt)
       return
 
+    // above level 2 the academy needs Militarismo
+    const limit = useTechnology().getAcademyLimit(p)
     const [city] = player
       .getCityTerritories(p)
+      .filter((c) => c.city!.structure.militaryAcademy < limit)
       .sort(
         (a, b) =>
           a.city!.structure.militaryAcademy - b.city!.structure.militaryAcademy

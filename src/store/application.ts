@@ -25,7 +25,7 @@ import { useBattle } from '../use/battle'
 import { useDiplomacy } from '../use/diplomacy'
 import { useNation } from '../use/nation'
 import { useRecruit } from '../use/recruit'
-import { useTechnology } from '../use/technology'
+import { MAX_ACADEMY_LEVEL, useTechnology } from '../use/technology'
 import { useGold } from '../use/gold'
 
 export const useApplicationStore = defineStore('application', {
@@ -389,16 +389,32 @@ export const useApplicationStore = defineStore('application', {
 
       return true
     },
+    /**
+     * Raises a city's military academy one level. Above level 2 it needs
+     * Militarismo, and 5 is the top. Returns false if it did not go up.
+     */
     upgradeMilitarAcademy(
       player: HistoryPlayer | null,
       terrain?: HistoryTerrain
-    ) {
-      if (!player) return
+    ): boolean {
+      if (!player) return false
 
       const target = terrain ? terrain.id : this.actives.terrain
       const city = this.terrain[target].city
 
-      if (!city) return
+      if (!city) return false
+
+      if (
+        city.structure.militaryAcademy >=
+        useTechnology().getAcademyLimit(player)
+      ) {
+        if (!player.isIA && city.structure.militaryAcademy < MAX_ACADEMY_LEVEL)
+          useToast().error(
+            'Pesquise Militarismo para melhorar o Militar acima do nível 2!'
+          )
+
+        return false
+      }
 
       const food =
         COST_DEFINE.CITY_MILITAR_ACADEMY_UPGRADE_FOOD[
@@ -417,7 +433,11 @@ export const useApplicationStore = defineStore('application', {
 
         player.resources.food -= food
         player.resources.production -= production
+
+        return true
       }
+
+      return false
     },
     /**
      * Whether a building may go on a terrain, however it is paid: its

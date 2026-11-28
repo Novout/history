@@ -252,7 +252,8 @@ describe('tree layout', () => {
     })
     expect(links).toContainEqual({ from: 'blacksmith', to: 'heavy_metals' })
     expect(links).toContainEqual({ from: 'engineering', to: 'heavy_metals' })
-    expect(links).toHaveLength(12)
+    expect(links).toContainEqual({ from: 'archery', to: 'militarism' })
+    expect(links).toHaveLength(13)
   })
 
   it('never puts two technologies in the same place', () => {
@@ -398,5 +399,76 @@ describe('Alvenaria', () => {
     expect(at(5, 5).city?.structure.wall).toBe(
       personality.wallLevelWhenThreatened
     )
+  })
+})
+
+describe('Militarismo', () => {
+  const learnMilitarism = () => {
+    me.resources.science = 15
+    useTechnology().research(me, 'archery')
+    useTechnology().research(me, 'militarism')
+  }
+
+  it('needs Arquearia and opens the military academy above level 2', () => {
+    const technology = useTechnology()
+
+    expect(technology.getTechnology('militarism')).toMatchObject({
+      name: 'Militarismo',
+      requires: ['archery'],
+    })
+    expect(technology.getAcademyLimit(me)).toBe(2)
+
+    learnMilitarism()
+
+    expect(technology.getAcademyLimit(me)).toBe(5)
+  })
+
+  it('lets anyone raise the academy up to level 2', () => {
+    // makeCity starts at academy level 1
+    expect(APP().upgradeMilitarAcademy(me, at(2, 2))).toBe(true)
+    expect(at(2, 2).city?.structure.militaryAcademy).toBe(2)
+  })
+
+  it('refuses level 3 without Militarismo, and keeps the resources', () => {
+    at(2, 2).city!.structure.militaryAcademy = 2
+    const food = me.resources.food
+
+    expect(APP().upgradeMilitarAcademy(me, at(2, 2))).toBe(false)
+
+    expect(at(2, 2).city?.structure.militaryAcademy).toBe(2)
+    expect(me.resources.food).toBe(food)
+    expect(useToast().error).toHaveBeenCalledWith(
+      'Pesquise Militarismo para melhorar o Militar acima do nível 2!'
+    )
+  })
+
+  it('raises the academy past level 2 after Militarismo, up to 5', () => {
+    learnMilitarism()
+    me.resources.food = 9999
+    me.resources.production = 9999
+    at(2, 2).city!.structure.militaryAcademy = 2
+
+    expect(APP().upgradeMilitarAcademy(me, at(2, 2))).toBe(true)
+    expect(at(2, 2).city?.structure.militaryAcademy).toBe(3)
+
+    at(2, 2).city!.structure.militaryAcademy = 5
+    expect(APP().upgradeMilitarAcademy(me, at(2, 2))).toBe(false)
+    expect(at(2, 2).city?.structure.militaryAcademy).toBe(5)
+  })
+
+  it('keeps the IA academies at level 2 without it', () => {
+    ia.resources.food = 9999
+    ia.resources.production = 9999
+    at(5, 5).city!.structure.militaryAcademy = 2
+    // an army at capacity, so the IA wants a bigger academy
+    at(4, 4).units = makeUnits(ia.name, { spearman: 30 })
+    const personality = useIA().getPersonality(ia)
+
+    useIA().upgradeAcademy(ia, personality)
+    expect(at(5, 5).city?.structure.militaryAcademy).toBe(2)
+
+    ia.technologies = ['archery', 'militarism']
+    useIA().upgradeAcademy(ia, personality)
+    expect(at(5, 5).city?.structure.militaryAcademy).toBe(3)
   })
 })

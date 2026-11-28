@@ -129,6 +129,18 @@
     ]
   },
   {
+    "id": "militarism",
+    "name": "Militarismo",
+    "description": "Oficiais e quartéis para formar exércitos maiores.",
+    "cost": 10,
+    "requires": ["archery"],
+    "unlocks": {
+      "structures": [],
+      "units": [],
+      "features": ["advancedAcademy"]
+    }
+  },
+  {
     "id": "masonry",
     "name": "Alvenaria",
     "description": "Pedra talhada para muralhas mais altas e fortes.",
