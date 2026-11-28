@@ -112,7 +112,7 @@ Shared TypeScript types (`map`, `player`, `units`, `battle`, `stores`, `actions`
 - A city opens a route to a city of another player it knows and is not at war with (no barbarians). **Each city takes part in one route at most**, as origin or destination.
 - Each round the origin's owner gets `origin` food/production and the destination's owner `destination` (added in `usePlayer().getFood/getProduction` via `getTradeBonus`). Trade partners also get `OPINION_PER_ROUND.TRADE`.
 - War between the owners cancels their routes (`diplomacy.declareWar` → `cancelRoutesBetween`); `validateRoutes()` (each round in `next()`) drops routes whose cities fell or changed hands, and `getTradeBonus` ignores them right away.
-- The human opens or cancels routes in the city panel (`GameTerrainInfoTrade.vue`); IAs open them in `runTurn` (`openTradeRoutes`: allies first, then by opinion, never with negative opinion). Routes with both cities visible are drawn as gold lines on a `type: 'routes'` layer above the hexes.
+- The human opens or cancels routes in the city panel (`GameTerrainInfoTrade.vue`); IAs open them in `runTurn` (`openTradeRoutes`: allies first, then by opinion, never with negative opinion). The human's own routes (also those an IA opened to it, even with the IA's city out of sight) and routes with both cities visible are drawn as gold lines on a `type: 'routes'` layer above the hexes (`map.isRouteShown`).
 
 ## Diplomacy
 `src/use/diplomacy.ts`. Every player has `opinions` (-100 to 100) of the others; the relation is `neutral`, `ally` (`players.allies`) or `enemy` (`players.enemies`). Barbarians are always enemies and have no opinions. Limits and amounts are the `OPINION` and `OPINION_PER_ROUND` constants.

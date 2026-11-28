@@ -122,3 +122,35 @@ describe('camera', () => {
     expect(() => useMap().focusOn(at(2, 2))).not.toThrow()
   })
 })
+
+describe('trade route lines', () => {
+  const route = (fromOwner: string, toOwner: string) => ({
+    from: at(0, 0).id,
+    to: at(5, 5).id,
+    fromOwner,
+    toOwner,
+    createdRound: 1,
+  })
+
+  it('shows the human routes even when the other city is out of sight', () => {
+    const visibility = useMap().getVisibility()
+    expect(visibility[at(5, 5).id]).toBe('black')
+
+    // an IA opened a route to the human
+    expect(useMap().isRouteShown(route('IA 1', 'Player 1'), visibility)).toBe(
+      true
+    )
+    expect(useMap().isRouteShown(route('Player 1', 'IA 1'), visibility)).toBe(
+      true
+    )
+  })
+
+  it('shows routes between other players only when both cities are visible', () => {
+    const visibility = useMap().getVisibility()
+
+    expect(useMap().isRouteShown(route('IA 1', 'IA 2'), visibility)).toBe(false)
+
+    const allVisible = visibility.map(() => 'visible' as const)
+    expect(useMap().isRouteShown(route('IA 1', 'IA 2'), allVisible)).toBe(true)
+  })
+})

@@ -18,6 +18,7 @@ import { useFactory } from './factory'
 import { usePlayer } from './player'
 import { HistoryPlayer } from '../types/player'
 import { useTrade } from './trade'
+import { HistoryTradeRoute } from '../types/trade'
 
 export const useMap = () => {
   const APP = useApplicationStore()
@@ -292,7 +293,25 @@ export const useMap = () => {
       (c) => (c as HistoryContainer).type === 'routes'
     ) as HistoryContainer | undefined
 
-  /** Gold lines for the trade routes whose two cities the human can see. */
+  /**
+   * Trade routes the human sees: its own (also the ones an IA opened to it,
+   * even when the IA's city is out of sight) and any route whose two cities
+   * are visible.
+   */
+  const isRouteShown = (
+    route: HistoryTradeRoute,
+    visibility: HistoryVisibility[]
+  ) => {
+    const me = APP.player?.name
+
+    if (me && (route.fromOwner === me || route.toOwner === me)) return true
+
+    return (
+      visibility[route.from] === 'visible' && visibility[route.to] === 'visible'
+    )
+  }
+
+  /** Gold lines for the trade routes the human sees. */
   const drawTradeRoutes = (visibility: HistoryVisibility[]) => {
     const layer = getRoutesLayer()
 
@@ -302,10 +321,7 @@ export const useMap = () => {
 
     useTrade()
       .getRoutes()
-      .filter(
-        (r) =>
-          visibility[r.from] === 'visible' && visibility[r.to] === 'visible'
-      )
+      .filter((r) => isRouteShown(r, visibility))
       .forEach((route) => {
         const from = APP.terrainContainer?.children[route.from]
         const to = APP.terrainContainer?.children[route.to]
@@ -412,6 +428,7 @@ export const useMap = () => {
     isVisible,
     getVisibility,
     focusOn,
+    isRouteShown,
     load,
   }
 }
