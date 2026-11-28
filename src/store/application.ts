@@ -24,6 +24,7 @@ import { useBattle } from '../use/battle'
 import { useDiplomacy } from '../use/diplomacy'
 import { useNation } from '../use/nation'
 import { useRecruit } from '../use/recruit'
+import { useTechnology } from '../use/technology'
 
 export const useApplicationStore = defineStore('application', {
   state: (): ApplicatonState => ({
@@ -49,6 +50,7 @@ export const useApplicationStore = defineStore('application', {
       battleInfo: false,
       terrainInfo: false,
       diplomacy: false,
+      technologies: false,
     },
   }),
   actions: {
@@ -170,7 +172,9 @@ export const useApplicationStore = defineStore('application', {
         player.resources.food -= foodValue
         const round = useCycleState().round
         player.annexesThisRound =
-          player.lastAnnexRound === round ? (player.annexesThisRound ?? 1) + 1 : 1
+          player.lastAnnexRound === round
+            ? (player.annexesThisRound ?? 1) + 1
+            : 1
         player.lastAnnexRound = round
       }
 
@@ -402,6 +406,17 @@ export const useApplicationStore = defineStore('application', {
     ) {
       if (!player) return
 
+      if (
+        !useTechnology().isUnlocked(player, { kind: 'structure', id: type })
+      ) {
+        if (!player.isIA)
+          useToast().error(
+            'Pesquise a tecnologia necessária para construir isto!'
+          )
+
+        return
+      }
+
       const define = useDefines().getStructureDefine(type)
       const { food, production } = usePlayer().getStructureCost(type, player)
 
@@ -468,6 +483,23 @@ export const useApplicationStore = defineStore('application', {
       if (!city?.city || city.owner !== player.name) return false
       if (usePlayer().getUnitsCountInRecord(units) === 0) return false
 
+      const locked = (
+        ['spearman', 'archer', 'catapult', 'dragon'] as const
+      ).some(
+        (type) =>
+          units[type] > 0 &&
+          !useTechnology().isUnlocked(player, { kind: 'unit', id: type })
+      )
+
+      if (locked) {
+        if (!player.isIA)
+          useToast().error(
+            'Pesquise a tecnologia necessária para recrutar estas tropas!'
+          )
+
+        return false
+      }
+
       if (recruit.getCityOrder(city.id)) {
         if (!player.isIA)
           useToast().error('Esta cidade já está recrutando tropas!')
@@ -502,7 +534,9 @@ export const useApplicationStore = defineStore('application', {
         player.resources.influence < influence
       ) {
         if (!player.isIA)
-          useToast().error('Você não possui recursos suficientes para recrutar!')
+          useToast().error(
+            'Você não possui recursos suficientes para recrutar!'
+          )
 
         return false
       }

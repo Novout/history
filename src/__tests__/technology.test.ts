@@ -1,0 +1,254 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { useToast } from 'vue-toastification'
+import { useApplicationStore } from '../store/application'
+import { useTechnology } from '../use/technology'
+import { useTrade } from '../use/trade'
+import { useIA } from '../use/ia'
+import { HistoryPlayer } from '../types/player'
+import { makeCity, makeGrid, makePlayer, useTestScene } from './helpers'
+
+// 6x6 map: the human (no technology) has a city at (2,2) and a plain at (3,2);
+// IA 1 has a city at (5,5)
+let me: HistoryPlayer
+let ia: HistoryPlayer
+const APP = () => useApplicationStore()
+const at = (x: number, y: number) => APP().terrain[y * 6 + x]
+
+const order = (units: Partial<Record<string, number>>) => ({
+  spearman: 0,
+  archer: 0,
+  catapult: 0,
+  dragon: 0,
+  wall: 0,
+  barrier: 0,
+  ...units,
+})
+
+beforeEach(() => {
+  const grid = makeGrid(6, 6)
+  Object.assign(grid[2 * 6 + 2], { owner: 'Player 1', city: makeCity() })
+  grid[2 * 6 + 3].owner = 'Player 1'
+  Object.assign(grid[5 * 6 + 5], {
+    owner: 'IA 1',
+    city: makeCity({ name: 'Cartago' }),
+  })
+
+  const store = useTestScene(grid)
+  store.player = makePlayer({ name: 'Player 1', technologies: [] })
+  store.IA = [makePlayer({ name: 'IA 1', isIA: 'default', technologies: [] })]
+  store.barbarians = []
+
+  me = store.player!
+  ia = store.IA[0]
+  me.resources.food = 100
+  me.resources.production = 100
+  me.resources.science = 0
+  me.players.known.push(ia.name)
+})
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+describe('technology tree', () => {
+  it('has technologies with valid requirements', () => {
+    const technology = useTechnology()
+    const ids = technology.getTechnologies().map((t) => t.id)
+
+    expect(new Set(ids).size).toBe(ids.length)
+    technology.getTechnologies().forEach((t) => {
+      expect(t.cost).toBeGreaterThan(0)
+      t.requires.forEach((r) => expect(ids).toContain(r))
+    })
+  })
+
+  it('locks every structure, every unit but the spearman, and trade routes', () => {
+    const technology = useTechnology()
+
+    ;(['farm', 'lumber', 'fishery', 'academic_center'] as const).forEach((id) =>
+      expect(technology.isUnlocked(me, { kind: 'structure', id })).toBe(false)
+    )
+    ;(['archer', 'catapult', 'dragon'] as const).forEach((id) =>
+      expect(technology.isUnlocked(me, { kind: 'unit', id })).toBe(false)
+    )
+    expect(technology.isUnlocked(me, { kind: 'unit', id: 'spearman' })).toBe(
+      true
+    )
+    expect(
+      technology.isUnlocked(me, { kind: 'feature', id: 'tradeRoutes' })
+    ).toBe(false)
+  })
+
+  it('names the technology that unlocks each thing', () => {
+    const technology = useTechnology()
+
+    expect(
+      technology.getRequiredTechnology({ kind: 'structure', id: 'farm' })?.id
+    ).toBe('agriculture')
+    expect(
+      technology.getRequiredTechnology({ kind: 'feature', id: 'tradeRoutes' })
+        ?.id
+    ).toBe('trade')
+    expect(
+      technology.getRequiredTechnology({ kind: 'unit', id: 'spearman' })
+    ).toBeUndefined()
+  })
+})
+
+describe('research', () => {
+  it('costs science', () => {
+    const technology = useTechnology()
+
+    expect(technology.research(me, 'agriculture')).toBe(false)
+
+    me.resources.science = 10
+    expect(technology.research(me, 'agriculture')).toBe(true)
+
+    expect(me.technologies).toEqual(['agriculture'])
+    expect(me.resources.science).toBe(6)
+    expect(technology.isUnlocked(me, { kind: 'structure', id: 'farm' })).toBe(
+      true
+    )
+  })
+
+  it('needs the required technologies first', () => {
+    const technology = useTechnology()
+    me.resources.science = 100
+
+    expect(technology.isAvailable(me, 'trade')).toBe(false)
+    expect(technology.research(me, 'trade')).toBe(false)
+
+    technology.research(me, 'agriculture')
+    expect(technology.research(me, 'trade')).toBe(true)
+  })
+
+  it('is done once', () => {
+    const technology = useTechnology()
+    me.resources.science = 100
+    technology.research(me, 'archery')
+
+    expect(technology.research(me, 'archery')).toBe(false)
+    expect(me.technologies).toEqual(['archery'])
+  })
+})
+
+describe('locked actions', () => {
+  it('does not build a structure before its technology', () => {
+    APP().setStructure(me, 'farm', at(3, 2))
+
+    expect(at(3, 2).structure).toBeUndefined()
+    expect(me.resources.food).toBe(100)
+    expect(useToast().error).toHaveBeenCalledWith(
+      'Pesquise a tecnologia necessária para construir isto!'
+    )
+
+    me.resources.science = 4
+    useTechnology().research(me, 'agriculture')
+    APP().setStructure(me, 'farm', at(3, 2))
+
+    expect(at(3, 2).structure).toBe('farm')
+  })
+
+  it('recruits spearmen right away but archers only after Arquearia', () => {
+    expect(APP().recruitUnits(me, at(2, 2), order({ archer: 1 }))).toBe(false)
+    expect(useToast().error).toHaveBeenCalledWith(
+      'Pesquise a tecnologia necessária para recrutar estas tropas!'
+    )
+
+    expect(APP().recruitUnits(me, at(2, 2), order({ spearman: 1 }))).toBe(true)
+  })
+
+  it('opens trade routes only after Comércio', () => {
+    const trade = useTrade()
+
+    expect(trade.createRoute(me, at(2, 2), at(5, 5))).toBe(false)
+
+    me.technologies = ['agriculture', 'trade']
+    expect(trade.createRoute(me, at(2, 2), at(5, 5))).toBe(true)
+  })
+
+  it('lets a player without Comércio receive routes', () => {
+    ia.technologies = ['agriculture', 'trade']
+    ia.players.known.push(me.name)
+
+    expect(useTrade().createRoute(ia, at(5, 5), at(2, 2))).toBe(true)
+  })
+})
+
+describe('IA', () => {
+  it('researches what it can afford, economy first', () => {
+    ia.resources.science = 9
+
+    useIA().researchTechnologies(ia)
+
+    // agriculture (4) then archery (5)
+    expect(ia.technologies).toEqual(['agriculture', 'archery'])
+    expect(ia.resources.science).toBe(0)
+  })
+
+  it('recruits only the units it has researched', () => {
+    ia.resources.food = 500
+    ia.resources.production = 500
+
+    const plan = useIA().planRecruit(ia, useIA().getPersonality(ia), 6, true)
+
+    expect(plan).toMatchObject({ spearman: 6, archer: 0, catapult: 0 })
+  })
+
+  it('builds only the structures it has researched', () => {
+    at(4, 5).owner = ia.name
+    ia.resources.food = 500
+    ia.resources.production = 500
+
+    useIA().buildStructures(ia, useIA().getPersonality(ia))
+    expect(at(4, 5).structure).toBeUndefined()
+
+    ia.technologies = ['agriculture']
+    useIA().buildStructures(ia, useIA().getPersonality(ia))
+    expect(at(4, 5).structure).toBe('farm')
+  })
+})
+
+describe('tree layout', () => {
+  it('puts each technology one column after its requirements', () => {
+    const technology = useTechnology()
+
+    expect(technology.getTier('agriculture')).toBe(0)
+    expect(technology.getTier('trade')).toBe(1)
+    expect(technology.getTier('engineering')).toBe(1)
+    expect(technology.getTier('dragons')).toBe(2)
+
+    const layout = technology.getTreeLayout()
+    const column = (id: string) => layout.nodes.find((n) => n.id === id)!.column
+
+    expect(layout.columns).toBe(3)
+    layout.links.forEach((link) =>
+      expect(column(link.to)).toBeGreaterThan(column(link.from))
+    )
+  })
+
+  it('links every requirement to its technology', () => {
+    const links = useTechnology().getTreeLayout().links
+
+    expect(links).toContainEqual({ from: 'agriculture', to: 'trade' })
+    expect(links).toContainEqual({ from: 'woodworking', to: 'engineering' })
+    expect(links).toContainEqual({ from: 'engineering', to: 'dragons' })
+    expect(links).toContainEqual({ from: 'archery', to: 'dragons' })
+    expect(links).toHaveLength(4)
+  })
+
+  it('never puts two technologies in the same place', () => {
+    const nodes = useTechnology().getTreeLayout().nodes
+    const places = nodes.map((n) => `${n.column}:${n.row}`)
+
+    expect(new Set(places).size).toBe(nodes.length)
+  })
+
+  it('keeps a technology on the row of its requirement when it has one', () => {
+    const nodes = useTechnology().getTreeLayout().nodes
+    const row = (id: string) => nodes.find((n) => n.id === id)!.row
+
+    expect(row('trade')).toBe(row('agriculture'))
+    expect(row('engineering')).toBe(row('woodworking'))
+  })
+})

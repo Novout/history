@@ -3,6 +3,7 @@ import { Container } from 'pixi.js'
 import { HistoryResources, HistoryTerrain } from '../types/map'
 import { HistoryPlayer } from '../types/player'
 import { useDefines } from '../use/defines'
+import { useTechnology } from '../use/technology'
 import { useApplicationStore } from '../store/application'
 
 /**
@@ -87,6 +88,11 @@ export const makeUnits = (
   return units
 }
 
+/**
+ * A player for tests. It knows every technology unless `technologies` is
+ * given, so tests about other rules are not blocked by research; technology
+ * tests pass `technologies: []`.
+ */
 export const makePlayer = (
   values: Partial<HistoryPlayer> = {}
 ): HistoryPlayer => ({
@@ -97,6 +103,9 @@ export const makePlayer = (
   isAlive: true,
   players: { known: [], allies: [], enemies: [] },
   opinions: {},
+  technologies: useTechnology()
+    .getTechnologies()
+    .map((t) => t.id),
   resources: makeResources({
     influence: 5,
     food: 30,

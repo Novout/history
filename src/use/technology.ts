@@ -1,0 +1,146 @@
+import TECHNOLOGIES_DEFINE from '../defines/technologies.json'
+import { HistoryPlayer } from '../types/player'
+import {
+  HistoryTechnology,
+  HistoryTechnologyId,
+  HistoryUnlockable,
+} from '../types/technology'
+
+const TECHNOLOGIES = TECHNOLOGIES_DEFINE as HistoryTechnology[]
+
+/**
+ * Technologies: researched with science, they unlock structures, units and
+ * features (trade routes). Anything no technology unlocks is free (the
+ * spearman).
+ */
+export const useTechnology = () => {
+  const getTechnologies = (): HistoryTechnology[] => TECHNOLOGIES
+
+  const getTechnology = (id: HistoryTechnologyId) =>
+    TECHNOLOGIES.find((t) => t.id === id)
+
+  const hasTechnology = (
+    p: HistoryPlayer | null | undefined,
+    id: HistoryTechnologyId
+  ) => !!p?.technologies?.includes(id)
+
+  /** The technology that unlocks something, if any. */
+  const getRequiredTechnology = (
+    unlockable: HistoryUnlockable
+  ): HistoryTechnology | undefined =>
+    TECHNOLOGIES.find((t) => {
+      switch (unlockable.kind) {
+        case 'structure':
+          return t.unlocks.structures.includes(unlockable.id)
+        case 'unit':
+          return t.unlocks.units.includes(unlockable.id)
+        case 'feature':
+          return t.unlocks.features.includes(unlockable.id)
+      }
+    })
+
+  const isUnlocked = (
+    p: HistoryPlayer | null | undefined,
+    unlockable: HistoryUnlockable
+  ): boolean => {
+    const technology = getRequiredTechnology(unlockable)
+
+    return !technology || hasTechnology(p, technology.id)
+  }
+
+  /** Not researched yet and every requirement researched. */
+  const isAvailable = (p: HistoryPlayer | null, id: HistoryTechnologyId) => {
+    const technology = getTechnology(id)
+
+    return (
+      !!p &&
+      !!technology &&
+      !hasTechnology(p, id) &&
+      technology.requires.every((r) => hasTechnology(p, r))
+    )
+  }
+
+  const canResearch = (p: HistoryPlayer | null, id: HistoryTechnologyId) =>
+    isAvailable(p, id) && p!.resources.science >= getTechnology(id)!.cost
+
+  /** Pays the science and learns the technology. */
+  const research = (
+    p: HistoryPlayer | null,
+    id: HistoryTechnologyId
+  ): boolean => {
+    if (!canResearch(p, id)) return false
+
+    p!.resources.science -= getTechnology(id)!.cost
+    p!.technologies = [...(p!.technologies ?? []), id]
+
+    return true
+  }
+
+  /** How many requirement steps a technology is from the root ones. */
+  const getTier = (id: HistoryTechnologyId): number => {
+    const requires = getTechnology(id)?.requires ?? []
+
+    return requires.length === 0 ? 0 : 1 + Math.max(...requires.map(getTier))
+  }
+
+  /**
+   * Places the tree: one column per tier, left to right. Each technology sits
+   * on the average row of its requirements (or the next free row), so the
+   * lines from requirements to technologies stay short.
+   */
+  const getTreeLayout = () => {
+    const rows = new Map<HistoryTechnologyId, number>()
+    const tiers = Math.max(...TECHNOLOGIES.map((t) => getTier(t.id))) + 1
+
+    for (let tier = 0; tier < tiers; tier++) {
+      const desired = TECHNOLOGIES.filter((t) => getTier(t.id) === tier).map(
+        (t, index) => ({
+          id: t.id,
+          row:
+            t.requires.length === 0
+              ? index
+              : t.requires.reduce((sum, r) => sum + rows.get(r)!, 0) /
+                t.requires.length,
+        })
+      )
+
+      let next = 0
+      desired
+        .sort((a, b) => a.row - b.row)
+        .forEach(({ id, row }) => {
+          const placed = Math.max(Math.round(row), next)
+
+          rows.set(id, placed)
+          next = placed + 1
+        })
+    }
+
+    const nodes = TECHNOLOGIES.map((t) => ({
+      id: t.id,
+      column: getTier(t.id),
+      row: rows.get(t.id)!,
+    }))
+
+    return {
+      columns: tiers,
+      rows: Math.max(...nodes.map((n) => n.row)) + 1,
+      nodes,
+      links: TECHNOLOGIES.flatMap((t) =>
+        t.requires.map((from) => ({ from, to: t.id }))
+      ),
+    }
+  }
+
+  return {
+    getTier,
+    getTreeLayout,
+    getTechnologies,
+    getTechnology,
+    hasTechnology,
+    getRequiredTechnology,
+    isUnlocked,
+    isAvailable,
+    canResearch,
+    research,
+  }
+}

@@ -1,0 +1,66 @@
+[
+  {
+    "id": "agriculture",
+    "name": "Agricultura",
+    "description": "Campos cultivados ao redor das cidades.",
+    "cost": 4,
+    "requires": [],
+    "unlocks": { "structures": ["farm"], "units": [], "features": [] }
+  },
+  {
+    "id": "woodworking",
+    "name": "Carpintaria",
+    "description": "Ferramentas para trabalhar a madeira.",
+    "cost": 4,
+    "requires": [],
+    "unlocks": { "structures": ["lumber"], "units": [], "features": [] }
+  },
+  {
+    "id": "fishing",
+    "name": "Pesca",
+    "description": "Barcos e redes para os lagos e mares.",
+    "cost": 5,
+    "requires": [],
+    "unlocks": { "structures": ["fishery"], "units": [], "features": [] }
+  },
+  {
+    "id": "archery",
+    "name": "Arquearia",
+    "description": "Arcos e flechas para a linha de trás.",
+    "cost": 5,
+    "requires": [],
+    "unlocks": { "structures": [], "units": ["archer"], "features": [] }
+  },
+  {
+    "id": "trade",
+    "name": "Comércio",
+    "description": "Caravanas entre as cidades de impérios diferentes.",
+    "cost": 8,
+    "requires": ["agriculture"],
+    "unlocks": { "structures": [], "units": [], "features": ["tradeRoutes"] }
+  },
+  {
+    "id": "writing",
+    "name": "Escrita",
+    "description": "Registros e escolas para os sábios.",
+    "cost": 8,
+    "requires": [],
+    "unlocks": { "structures": ["academic_center"], "units": [], "features": [] }
+  },
+  {
+    "id": "engineering",
+    "name": "Engenharia",
+    "description": "Máquinas de cerco que derrubam muralhas.",
+    "cost": 12,
+    "requires": ["woodworking"],
+    "unlocks": { "structures": [], "units": ["catapult"], "features": [] }
+  },
+  {
+    "id": "dragons",
+    "name": "Domesticação de Dragões",
+    "description": "As feras mais temidas do mundo, agora ao seu lado.",
+    "cost": 25,
+    "requires": ["engineering", "archery"],
+    "unlocks": { "structures": [], "units": ["dragon"], "features": [] }
+  }
+]

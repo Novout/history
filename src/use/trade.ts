@@ -8,6 +8,7 @@ import { HistoryTradeRoute } from '../types/trade'
 import { useDiplomacy } from './diplomacy'
 import { usePlayer } from './player'
 import { useNation } from './nation'
+import { useTechnology } from './technology'
 
 export interface HistoryTradeBonus {
   food: number
@@ -75,6 +76,7 @@ export const useTrade = () => {
     destination: HistoryTerrain
   ) =>
     !!p &&
+    useTechnology().isUnlocked(p, { kind: 'feature', id: 'tradeRoutes' }) &&
     !!origin.city &&
     origin.owner === p.name &&
     !getCityRoute(origin.id) &&

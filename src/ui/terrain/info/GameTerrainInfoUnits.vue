@@ -70,32 +70,53 @@
               type="number"
             />
           </div>
-          <div class="flex gap-2 items-center">
+          <div
+            class="flex gap-2 items-center"
+            :class="unitLockedBy('archer') ? 'opacity-50' : ''"
+          >
             <IconUnitArcher class="w-7 h-7" />
             <input
               :min="0"
+              :disabled="!!unitLockedBy('archer')"
               class="bg-transparent border-transparent w-10 text-white text-xl"
               v-model="recruit.archer"
               type="number"
             />
+            <p v-if="unitLockedBy('archer')" class="text-xs">
+              Requer {{ unitLockedBy('archer') }}
+            </p>
           </div>
-          <div class="flex gap-2 items-center">
+          <div
+            class="flex gap-2 items-center"
+            :class="unitLockedBy('catapult') ? 'opacity-50' : ''"
+          >
             <IconUnitCatapult class="w-7 h-7" />
             <input
               :min="0"
+              :disabled="!!unitLockedBy('catapult')"
               class="bg-transparent border-transparent w-10 text-white text-xl"
               v-model="recruit.catapult"
               type="number"
             />
+            <p v-if="unitLockedBy('catapult')" class="text-xs">
+              Requer {{ unitLockedBy('catapult') }}
+            </p>
           </div>
-          <div class="flex gap-2 items-center">
+          <div
+            class="flex gap-2 items-center"
+            :class="unitLockedBy('dragon') ? 'opacity-50' : ''"
+          >
             <IconUnitDragon class="w-7 h-7" />
             <input
               :min="0"
+              :disabled="!!unitLockedBy('dragon')"
               class="bg-transparent border-transparent w-10 text-white text-xl"
               v-model="recruit.dragon"
               type="number"
             />
+            <p v-if="unitLockedBy('dragon')" class="text-xs">
+              Requer {{ unitLockedBy('dragon') }}
+            </p>
           </div>
         </div>
         <p>
@@ -155,6 +176,7 @@
   import { useDefines } from '../../../use/defines'
   import { usePlayer } from '../../../use/player'
   import { useRecruit } from '../../../use/recruit'
+  import { useTechnology } from '../../../use/technology'
   import { HistoryUnitType } from '../../../types/units'
 
   const APP = useApplicationStore()
@@ -176,6 +198,13 @@
   }>()
 
   const recruitQueue = useRecruit()
+  const technology = useTechnology()
+
+  /** Name of the technology a unit still needs, or '' when unlocked. */
+  const unitLockedBy = (id: HistoryUnitType) =>
+    technology.isUnlocked(APP.player, { kind: 'unit', id })
+      ? ''
+      : technology.getRequiredTechnology({ kind: 'unit', id })?.name ?? ''
 
   const order = computed(() => recruitQueue.getCityOrder(props.terrain.id))
   const cityProduction = computed(() =>

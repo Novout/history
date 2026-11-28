@@ -4,4 +4,5 @@
   <GameHUDRound />
   <GameHUDCities />
   <GameHUDBattles />
+  <GameHUDTechnology />
 </template>

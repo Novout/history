@@ -48,6 +48,7 @@ export const useGame = () => {
         enemies: [],
       },
       opinions: {},
+      technologies: [],
       resources: {
         influence: import.meta.env.DEV ? 99999 : 5,
         food: import.meta.env.DEV ? 99999 : 30,
@@ -81,6 +82,7 @@ export const useGame = () => {
           enemies: [],
         },
         opinions: {},
+        technologies: [],
         resources: {
           influence: 5,
           food: 30,
@@ -112,6 +114,7 @@ export const useGame = () => {
           enemies: [],
         },
         opinions: {},
+        technologies: [],
         resources: {
           influence: 5,
           food: 30,

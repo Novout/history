@@ -15,6 +15,8 @@ import { OPINION, useDiplomacy } from './diplomacy'
 import { usePlayer } from './player'
 import { useTrade } from './trade'
 import { useRecruit } from './recruit'
+import { useTechnology } from './technology'
+import { HistoryTechnologyId } from '../types/technology'
 import { useUtils } from './utils'
 
 type SquadUnitType = 'spearman' | 'archer' | 'catapult' | 'dragon'
@@ -34,6 +36,18 @@ const STRUCTURE_BY_TERRAIN: Partial<
   forest: 'lumber',
   water: 'fishery',
 }
+
+// Economy first, then the army, then trade and the late technologies.
+const RESEARCH_ORDER: HistoryTechnologyId[] = [
+  'agriculture',
+  'archery',
+  'woodworking',
+  'trade',
+  'fishing',
+  'engineering',
+  'writing',
+  'dragons',
+]
 
 // Two spearmen in front for each archer, a catapult when there is room.
 const RECRUIT_PATTERN: SquadUnitType[] = [
@@ -414,6 +428,8 @@ export const useIA = () => {
       const type = STRUCTURE_BY_TERRAIN[terrain.type]
 
       if (!type) continue
+      if (!useTechnology().isUnlocked(p, { kind: 'structure', id: type }))
+        continue
 
       const { food, production } = player.getStructureCost(type, p)
 
@@ -530,6 +546,9 @@ export const useIA = () => {
     for (let i = 0; i < 100; i++) {
       const type = RECRUIT_PATTERN[i % RECRUIT_PATTERN.length]
       const unit = units[type]
+
+      // units it has not researched yet are skipped (spearmen are free)
+      if (!useTechnology().isUnlocked(p, { kind: 'unit', id: type })) continue
 
       const fits =
         weight + unit.weight <= capacity &&
@@ -668,6 +687,15 @@ export const useIA = () => {
     }
   }
 
+  // -------------------------------------------------------- technology
+
+  /** Researches every technology it can afford, in `RESEARCH_ORDER`. */
+  const researchTechnologies = (p: HistoryPlayer) => {
+    const technology = useTechnology()
+
+    RESEARCH_ORDER.forEach((id) => technology.research(p, id))
+  }
+
   // ------------------------------------------------------------- trade
 
   /**
@@ -704,6 +732,7 @@ export const useIA = () => {
 
     meetNeighbours(p)
     manageUpkeep(p)
+    researchTechnologies(p)
     declareWars(p, personality)
 
     const threatened = getThreatenedCities(p)
@@ -723,6 +752,7 @@ export const useIA = () => {
   return {
     runTurn,
     openTradeRoutes,
+    researchTechnologies,
     getPersonality,
     findPath,
     getSquadStrength,

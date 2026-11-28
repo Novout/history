@@ -1,5 +1,6 @@
 import { HistoryResources } from './map'
 import { HistoryNationId } from './nation'
+import { HistoryTechnologyId } from './technology'
 
 export type Player = string
 
@@ -30,6 +31,8 @@ export interface HistoryPlayer {
   annexesThisRound?: number
   /** Nation type, with its three bonuses (barbarians have none) */
   nation?: HistoryNationId
+  /** Technologies researched */
+  technologies: HistoryTechnologyId[]
   resources: HistoryResources
   militaryCapability: number
   cityLimit: number

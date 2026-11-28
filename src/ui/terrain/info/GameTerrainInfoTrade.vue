@@ -19,7 +19,11 @@
     </template>
 
     <template v-else-if="terrain.owner === APP.player?.name">
-      <p v-if="isFull" class="text-sm opacity-80">
+      <p v-if="!tradeUnlocked" class="text-sm opacity-80">
+        Pesquise a tecnologia {{ tradeTechnology }} para abrir rotas
+        comerciais.
+      </p>
+      <p v-else-if="isFull" class="text-sm opacity-80">
         Limite de rotas atingido ({{ opened }}/{{ limit }}). Cancele uma rota
         para abrir outra.
       </p>
@@ -61,6 +65,7 @@
   import { useToast } from 'vue-toastification'
   import { useApplicationStore } from '../../../store/application'
   import { useTrade } from '../../../use/trade'
+  import { useTechnology } from '../../../use/technology'
   import TRADE_DEFINE from '../../../defines/trade.json'
   import { HistoryTerrain } from '../../../types/map'
 
@@ -77,6 +82,15 @@
   const opened = computed(() => trade.getOpenedRoutes(APP.player).length)
   const limit = computed(() => trade.getRouteLimit(APP.player))
   const isFull = computed(() => opened.value >= limit.value)
+
+  const technology = useTechnology()
+  const tradeUnlocked = computed(() =>
+    technology.isUnlocked(APP.player, { kind: 'feature', id: 'tradeRoutes' })
+  )
+  const tradeTechnology = technology.getRequiredTechnology({
+    kind: 'feature',
+    id: 'tradeRoutes',
+  })?.name
   const isMine = computed(
     () =>
       !!route.value &&

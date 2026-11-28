@@ -86,7 +86,7 @@ Shared TypeScript types (`map`, `player`, `units`, `battle`, `stores`, `actions`
 
 ## Tests
 - Tests live in `src/__tests__/*.test.ts`. `setup.ts` gives every test a fresh Pinia and mocks `vue-toastification`.
-- Use the builders in `src/__tests__/helpers.ts` (`makeGrid`, `makeTerrain`, `makePlayer`, `makeCity`, `makeUnits`). `makeGrid(width, height)` lays out ids in row order, like `map.create()`.
+- Use the builders in `src/__tests__/helpers.ts` (`makeGrid`, `makeTerrain`, `makePlayer`, `makeCity`, `makeUnits`). `makeGrid(width, height)` lays out ids in row order, like `map.create()`. `makePlayer` knows every technology unless `technologies` is given (technology tests pass `[]`).
 - Pixi scene code (`map.load`, sprite actions such as `APP.resetTerrain`) is mocked or spied in logic tests. `useTestScene(terrain)` loads terrain into the store with an empty Pixi scene and stubs the sprite actions, so store actions like `createCity` or `attack` can run.
 - Terrain read back from the store is a reactive proxy: compare by `id` or with `toEqual`, not with `toBe`/`toContain`.
 - `it.fails` marks a known bug: remove it once the bug is fixed.
@@ -108,6 +108,13 @@ Shared TypeScript types (`map`, `player`, `units`, `battle`, `stores`, `actions`
 - Squads raised in cities march **once per round** to an **adjacent** hex that is accessible, has no squad and is unowned or the player's own (`usePlayer().canMarch`). New squads start with `wasMoved: true`, so they march from the next round. Barbarians never march.
 - Players (human and IA) move with `APP.marchSquad(player, from, to)`, which enforces the rules and returns false otherwise. `APP.moveSquad` skips the rules and is only for conquests (after a won battle or taking undefended land).
 - On the map (`src/use/squads.ts`): a click on a ready squad selects it and highlights its marches (green) and attacks (red); a click on a highlight gives the order. A double click still opens the terrain panel. Moved squads are drawn faded until `runTerrainSets` resets `wasMoved` at the next round.
+
+## Technology
+`src/defines/technologies.json` (types in `src/types/technology.ts`), logic in `src/use/technology.ts`. Players keep `technologies` (ids); everybody starts with none.
+- A technology costs science (paid at once, `research`) and needs its `requires` first. It unlocks `structures`, `units` and `features` (`tradeRoutes`). Anything no technology unlocks is free: the spearman.
+- `isUnlocked(player, { kind, id })` guards the rules: `APP.setStructure`, `APP.recruitUnits` (any locked unit in the order refuses it) and `useTrade().canCreateRoute` (the origin's owner needs Comércio; receiving a route needs nothing).
+- UI: the HUD button (`GameHUDTechnology.vue`, bottom left) opens `GameTechnologies.vue`, a tree laid out by `getTreeLayout()` (one column per tier from `getTier`, each technology on the average row of its requirements) with SVG lines from requirements to technologies: white once the technology is researched, grey before. Cards use `box-border` so their fixed height includes padding. The city panel greys out locked structures, unit inputs and trade routes with the technology they need.
+- IA: `researchTechnologies` (each turn, after upkeep) buys what it can afford in `RESEARCH_ORDER`; recruiting and building skip what is locked.
 
 ## Nations
 `src/defines/nations.json` lists the nation types, each with three bonuses (types in `src/types/nation.ts`). The human picks one on the new game screen (`OPTIONS.game.player.nation`); each IA gets a random one in `game.start`; barbarians have none.

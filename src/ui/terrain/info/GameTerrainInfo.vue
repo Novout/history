@@ -240,7 +240,8 @@
           >
             <div
               v-if="FARM_DEFINE.isBuildable.includes(terrain.type)"
-              class="flex items-center gap-2 mt-5"
+              class="flex flex-wrap items-center gap-2 mt-5"
+              :class="lockedBy('farm') ? 'opacity-50 pointer-events-none' : ''"
             >
               <IconFarm class="w-8 h-8" />
               <Button @click="APP.setStructure(APP.player, 'farm', terrain)"
@@ -250,10 +251,14 @@
               <Production>{{
                 player.getStructureCost('farm', APP.player).production
               }}</Production>
+              <p v-if="lockedBy('farm')" class="w-full text-xs">
+                Requer a tecnologia {{ lockedBy('farm') }}
+              </p>
             </div>
             <div
               v-if="LUMBER_DEFINE.isBuildable.includes(terrain.type)"
-              class="flex items-center gap-2 mt-5"
+              class="flex flex-wrap items-center gap-2 mt-5"
+              :class="lockedBy('lumber') ? 'opacity-50 pointer-events-none' : ''"
             >
               <IconLumber class="w-8 h-8" />
               <Button @click="APP.setStructure(APP.player, 'lumber', terrain)"
@@ -265,10 +270,14 @@
               <Production>{{
                 player.getStructureCost('lumber', APP.player).production
               }}</Production>
+              <p v-if="lockedBy('lumber')" class="w-full text-xs">
+                Requer a tecnologia {{ lockedBy('lumber') }}
+              </p>
             </div>
             <div
               v-if="FISHERY_DEFINE.isBuildable.includes(terrain.type)"
-              class="flex items-center gap-2 mt-5"
+              class="flex flex-wrap items-center gap-2 mt-5"
+              :class="lockedBy('fishery') ? 'opacity-50 pointer-events-none' : ''"
             >
               <IconFishery class="w-8 h-8" />
               <Button @click="APP.setStructure(APP.player, 'fishery', terrain)"
@@ -280,10 +289,14 @@
               <Production>{{
                 player.getStructureCost('fishery', APP.player).production
               }}</Production>
+              <p v-if="lockedBy('fishery')" class="w-full text-xs">
+                Requer a tecnologia {{ lockedBy('fishery') }}
+              </p>
             </div>
             <div
               v-if="ACADEMIC_CENTER_DEFINE.isBuildable.includes(terrain.type)"
-              class="flex items-center gap-2 mt-5"
+              class="flex flex-wrap items-center gap-2 mt-5"
+              :class="lockedBy('academic_center') ? 'opacity-50 pointer-events-none' : ''"
             >
               <IconAcademicCenter class="w-8 h-8" />
               <Button
@@ -298,6 +311,9 @@
               <Production>{{
                 player.getStructureCost('academic_center', APP.player).production
               }}</Production>
+              <p v-if="lockedBy('academic_center')" class="w-full text-xs">
+                Requer a tecnologia {{ lockedBy('academic_center') }}
+              </p>
             </div>
           </div>
           <div
@@ -354,6 +370,8 @@
   import FISHERY_DEFINE from '../../../defines/buildings/fishery.json'
   import ACADEMIC_CENTER_DEFINE from '../../../defines/buildings/academic_center.json'
   import { useDefines } from '../../../use/defines'
+  import { useTechnology } from '../../../use/technology'
+  import { HistoryTerrainStructure } from '../../../types/map'
 
   const APP = useApplicationStore()
   const OPTIONS = useOptionsState()
@@ -365,4 +383,13 @@
   const terrain = computed(() => APP.terrain[APP.actives.terrain])
 
   const cityName = ref(defines.getRandomCityName())
+
+  const technology = useTechnology()
+
+  /** Name of the technology a structure still needs, or '' when unlocked. */
+  const lockedBy = (id: HistoryTerrainStructure) =>
+    technology.isUnlocked(APP.player, { kind: 'structure', id })
+      ? ''
+      : technology.getRequiredTechnology({ kind: 'structure', id })?.name ??
+        ''
 </script>
