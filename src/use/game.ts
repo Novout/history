@@ -20,6 +20,7 @@ import { useRecruit } from './recruit'
 import { useTechnology } from './technology'
 import { HistorySave, useSave } from './save'
 import { GOLD_DEFINE, useGold } from './gold'
+import START_DEFINE from '../defines/start.json'
 
 export const useGame = () => {
   const APP = useApplicationStore()
@@ -36,39 +37,46 @@ export const useGame = () => {
   const toast = useToast()
   const progress = useNProgress()
 
+  /**
+   * An empire as it starts the game, the human's and the IAs' alike
+   * (`src/defines/start.json`): only their nations make them differ.
+   */
+  const makeEmpire = (
+    values: Pick<HistoryPlayer, 'name' | 'color' | 'isIA'>
+  ): HistoryPlayer => ({
+    ...values,
+    isAlive: true,
+    isBarbarian: false,
+    players: {
+      known: [],
+      allies: [],
+      enemies: [],
+    },
+    opinions: {},
+    technologies: [],
+    resources: {
+      ...START_DEFINE.resources,
+      multipliers: {
+        influence: 1.0,
+        food: 1.0,
+        production: 1.0,
+        science: 1.0,
+      },
+    },
+    militaryCapability: START_DEFINE.militaryCapability,
+    cityLimit: START_DEFINE.cityLimit,
+    influenceBase: START_DEFINE.influenceBase,
+    gold: GOLD_DEFINE.start,
+  })
+
   const start = () => {
     map.create(OPTIONS.map)
 
-    const human: HistoryPlayer = {
+    const human = makeEmpire({
       name: OPTIONS.game.player.name,
       color: OPTIONS.game.player.color,
       isIA: false,
-      isAlive: true,
-      isBarbarian: false,
-      players: {
-        known: [],
-        allies: [],
-        enemies: [],
-      },
-      opinions: {},
-      technologies: [],
-      resources: {
-        influence: 5,
-        food: 30,
-        production: 30,
-        science: 2,
-        multipliers: {
-          influence: 1.0,
-          food: 1.0,
-          production: 1.0,
-          science: 1.0,
-        },
-      },
-      militaryCapability: 0,
-      cityLimit: 1,
-      influenceBase: 8,
-      gold: GOLD_DEFINE.start,
-    }
+    })
 
     nation.applyNation(human, OPTIONS.game.player.nation)
     APP.setNewPlayer(human)
@@ -106,36 +114,11 @@ export const useGame = () => {
     }
 
     for (let i = 1; i < OPTIONS.game.playersCount; i++) {
-      const computer: HistoryPlayer = {
+      const computer = makeEmpire({
         name: `Player ${i + 1}`,
         color: utils.getRandomColor(),
         isIA: 'default',
-        isBarbarian: false,
-        isAlive: true,
-        players: {
-          known: [],
-          allies: [],
-          enemies: [],
-        },
-        opinions: {},
-        technologies: [],
-        resources: {
-          influence: 5,
-          food: 30,
-          production: 30,
-          science: 2,
-          multipliers: {
-            influence: 1.0,
-            food: 1.0,
-            production: 1.0,
-            science: 1.0,
-          },
-        },
-        militaryCapability: 0,
-        cityLimit: 3,
-        influenceBase: 8,
-        gold: GOLD_DEFINE.start,
-      }
+      })
 
       nation.applyNation(computer, nation.getRandomNationId())
       APP.setNewPlayer(computer)
@@ -264,5 +247,5 @@ export const useGame = () => {
     )
   }
 
-  return { start, restore, next }
+  return { start, restore, next, makeEmpire }
 }

@@ -1,0 +1,6 @@
+{
+  "resources": { "influence": 5, "food": 30, "production": 30, "science": 2 },
+  "militaryCapability": 0,
+  "cityLimit": 1,
+  "influenceBase": 8
+}
