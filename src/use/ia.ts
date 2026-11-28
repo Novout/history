@@ -41,11 +41,15 @@ const STRUCTURE_BY_TERRAIN: Partial<
 const RESEARCH_ORDER: HistoryTechnologyId[] = [
   'agriculture',
   'archery',
+  'center_1',
   'woodworking',
   'trade',
+  'blacksmith',
   'fishing',
+  'center_2',
   'engineering',
   'writing',
+  'center_3',
   'dragons',
 ]
 

@@ -64,14 +64,32 @@ export const useTechnology = () => {
     isAvailable(p, id) && p!.resources.science >= getTechnology(id)!.cost
 
   /** Pays the science and learns the technology. */
+  /** Gives the player the lasting bonuses of a technology. */
+  const applyEffects = (p: HistoryPlayer, technology: HistoryTechnology) => {
+    technology.effects?.forEach((effect) => {
+      switch (effect.type) {
+        case 'multiplier':
+          p.resources.multipliers[effect.resource] += effect.value
+          break
+        case 'cityLimit':
+          p.cityLimit += effect.value
+          break
+      }
+    })
+  }
+
   const research = (
     p: HistoryPlayer | null,
     id: HistoryTechnologyId
   ): boolean => {
     if (!canResearch(p, id)) return false
 
-    p!.resources.science -= getTechnology(id)!.cost
+    const technology = getTechnology(id)!
+
+    p!.resources.science -= technology.cost
     p!.technologies = [...(p!.technologies ?? []), id]
+
+    applyEffects(p!, technology)
 
     return true
   }

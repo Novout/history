@@ -61,8 +61,16 @@
             <Science>{{ tech(node.id).cost }}</Science>
           </div>
           <p class="text-xs opacity-80">{{ tech(node.id).description }}</p>
-          <p class="text-xs">
+          <p v-if="unlocksText(node.id)" class="text-xs">
             Libera: <b>{{ unlocksText(node.id) }}</b>
+          </p>
+          <p v-if="tech(node.id).effects?.length" class="text-xs">
+            Efeito:
+            <b class="text-green-400">{{
+              tech(node.id)
+                .effects!.map((e) => e.label)
+                .join(', ')
+            }}</b>
           </p>
 
           <div class="mt-auto">

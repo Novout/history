@@ -1,4 +1,4 @@
-import { HistoryTerrainStructure } from './map'
+import { HistoryResourcesType, HistoryTerrainStructure } from './map'
 import { HistoryUnitType } from './units'
 
 export type HistoryTechnologyId =
@@ -10,6 +10,10 @@ export type HistoryTechnologyId =
   | 'writing'
   | 'engineering'
   | 'dragons'
+  | 'blacksmith'
+  | 'center_1'
+  | 'center_2'
+  | 'center_3'
 
 /** Game features a technology can unlock, besides structures and units. */
 export type HistoryTechnologyFeature = 'tradeRoutes'
@@ -27,7 +31,14 @@ export interface HistoryTechnology {
     units: HistoryUnitType[]
     features: HistoryTechnologyFeature[]
   }
+  /** Lasting bonuses given to the player when researched */
+  effects?: HistoryTechnologyEffect[]
 }
+
+export type HistoryTechnologyEffect = { label: string } & (
+  | { type: 'multiplier'; resource: HistoryResourcesType; value: number }
+  | { type: 'cityLimit'; value: number }
+)
 
 /** What a technology can unlock, as asked by `isUnlocked`. */
 export type HistoryUnlockable =

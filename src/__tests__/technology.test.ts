@@ -4,6 +4,7 @@ import { useApplicationStore } from '../store/application'
 import { useTechnology } from '../use/technology'
 import { useTrade } from '../use/trade'
 import { useIA } from '../use/ia'
+import { usePlayer } from '../use/player'
 import { HistoryPlayer } from '../types/player'
 import { makeCity, makeGrid, makePlayer, useTestScene } from './helpers'
 
@@ -234,7 +235,10 @@ describe('tree layout', () => {
     expect(links).toContainEqual({ from: 'woodworking', to: 'engineering' })
     expect(links).toContainEqual({ from: 'engineering', to: 'dragons' })
     expect(links).toContainEqual({ from: 'archery', to: 'dragons' })
-    expect(links).toHaveLength(4)
+    expect(links).toContainEqual({ from: 'woodworking', to: 'blacksmith' })
+    expect(links).toContainEqual({ from: 'center_1', to: 'center_2' })
+    expect(links).toContainEqual({ from: 'center_2', to: 'center_3' })
+    expect(links).toHaveLength(7)
   })
 
   it('never puts two technologies in the same place', () => {
@@ -250,5 +254,67 @@ describe('tree layout', () => {
 
     expect(row('trade')).toBe(row('agriculture'))
     expect(row('engineering')).toBe(row('woodworking'))
+    expect(row('center_2')).toBe(row('center_1'))
+    expect(row('center_3')).toBe(row('center_2'))
+  })
+})
+
+describe('technology effects', () => {
+  it('Ferreiro gives 20% more production', () => {
+    me.resources.science = 100
+    const technology = useTechnology()
+    technology.research(me, 'woodworking')
+
+    // the city makes 2 production a round (city 1 + town hall 1)
+    const before = usePlayer().getProduction(me)
+    technology.research(me, 'blacksmith')
+
+    expect(me.resources.multipliers.production).toBeCloseTo(1.2)
+    expect(usePlayer().getProduction(me)).toBeCloseTo(before * 1.2)
+  })
+
+  it('Ferreiro needs Carpintaria', () => {
+    me.resources.science = 100
+
+    expect(useTechnology().research(me, 'blacksmith')).toBe(false)
+  })
+
+  it('each Centro lets the player found one more city', () => {
+    const technology = useTechnology()
+    me.resources.science = 100
+    const limit = me.cityLimit
+
+    expect(technology.research(me, 'center_2')).toBe(false)
+
+    technology.research(me, 'center_1')
+    expect(me.cityLimit).toBe(limit + 1)
+
+    technology.research(me, 'center_2')
+    technology.research(me, 'center_3')
+    expect(me.cityLimit).toBe(limit + 3)
+  })
+
+  it('a Centro opens the way to a new city', () => {
+    me.cityLimit = 1
+    me.resources.science = 100
+    at(4, 4).owner = me.name
+
+    APP().createCity(me, at(4, 4).id)
+    expect(at(4, 4).city).toBeUndefined()
+
+    useTechnology().research(me, 'center_1')
+    APP().createCity(me, at(4, 4).id)
+    expect(at(4, 4).city).toBeDefined()
+  })
+
+  it('applies the effects once', () => {
+    const technology = useTechnology()
+    me.resources.science = 100
+    technology.research(me, 'center_1')
+    const limit = me.cityLimit
+
+    technology.research(me, 'center_1')
+
+    expect(me.cityLimit).toBe(limit)
   })
 })

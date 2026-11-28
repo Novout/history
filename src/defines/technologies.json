@@ -45,7 +45,11 @@
     "description": "Registros e escolas para os sábios.",
     "cost": 8,
     "requires": [],
-    "unlocks": { "structures": ["academic_center"], "units": [], "features": [] }
+    "unlocks": {
+      "structures": ["academic_center"],
+      "units": [],
+      "features": []
+    }
   },
   {
     "id": "engineering",
@@ -62,5 +66,66 @@
     "cost": 25,
     "requires": ["engineering", "archery"],
     "unlocks": { "structures": [], "units": ["dragon"], "features": [] }
+  },
+  {
+    "id": "blacksmith",
+    "name": "Ferreiro",
+    "description": "Forjas e ferramentas de metal para as oficinas.",
+    "cost": 10,
+    "requires": ["woodworking"],
+    "unlocks": { "structures": [], "units": [], "features": [] },
+    "effects": [
+      {
+        "type": "multiplier",
+        "resource": "production",
+        "value": 0.2,
+        "label": "+20% de produção"
+      }
+    ]
+  },
+  {
+    "id": "center_1",
+    "name": "Centro I",
+    "description": "Uma administração para governar mais cidades.",
+    "cost": 6,
+    "requires": [],
+    "unlocks": { "structures": [], "units": [], "features": [] },
+    "effects": [
+      {
+        "type": "cityLimit",
+        "value": 1,
+        "label": "+1 no limite de cidades"
+      }
+    ]
+  },
+  {
+    "id": "center_2",
+    "name": "Centro II",
+    "description": "Governadores para as províncias.",
+    "cost": 14,
+    "requires": ["center_1"],
+    "unlocks": { "structures": [], "units": [], "features": [] },
+    "effects": [
+      {
+        "type": "cityLimit",
+        "value": 1,
+        "label": "+1 no limite de cidades"
+      }
+    ]
+  },
+  {
+    "id": "center_3",
+    "name": "Centro III",
+    "description": "Uma capital que comanda um império.",
+    "cost": 25,
+    "requires": ["center_2"],
+    "unlocks": { "structures": [], "units": [], "features": [] },
+    "effects": [
+      {
+        "type": "cityLimit",
+        "value": 1,
+        "label": "+1 no limite de cidades"
+      }
+    ]
   }
 ]
