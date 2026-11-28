@@ -25,6 +25,7 @@ import { useTechnology } from './technology'
 import { HistoryTechnologyId } from '../types/technology'
 import { useUtils } from './utils'
 import { useBattle } from './battle'
+import { useGold } from './gold'
 
 type SquadUnitType = 'spearman' | 'archer' | 'catapult' | 'dragon'
 
@@ -475,6 +476,40 @@ export const useIA = () => {
     }
   }
 
+  /**
+   * Spends gold (from trade routes): first it rushes the training of the
+   * threatened cities, then it buys the buildings it could not pay for with
+   * food and production.
+   */
+  const spendGold = (p: HistoryPlayer, threatened: HistoryTerrain[]) => {
+    const gold = useGold()
+    const threatenedIds = threatened.map((t) => t.id)
+
+    useRecruit()
+      .getPlayerOrders(p)
+      .filter((o) => threatenedIds.includes(o.terrainId))
+      .forEach((order) => {
+        if (gold.getGold(p) >= gold.getRushCost(order)) gold.rushOrder(p, order)
+      })
+
+    const spot = getColonizeSpot(p)
+
+    player
+      .getTerritories(p)
+      .filter((t) => !t.city && !t.structure && t.id !== spot?.id)
+      .sort(byBestValue)
+      .forEach((terrain) => {
+        const type = STRUCTURE_BY_TERRAIN[terrain.type]
+
+        if (!type) return
+        if (!useTechnology().isUnlocked(p, { kind: 'structure', id: type }))
+          return
+        if (gold.getGold(p) < gold.getStructureGoldCost(type, p)) return
+
+        APP.buyStructure(p, type, terrain)
+      })
+  }
+
   const upgradeTownHall = (
     p: HistoryPlayer,
     personality: HistoryIAPersonality
@@ -779,6 +814,7 @@ export const useIA = () => {
     recruit(p, personality, threatened)
     colonize(p, personality)
     buildStructures(p, personality)
+    spendGold(p, threatened)
     upgradeTownHall(p, personality)
     upgradeAcademy(p, personality)
     openTradeRoutes(p)
@@ -802,6 +838,7 @@ export const useIA = () => {
     annexTerritory,
     colonize,
     buildWalls,
+    spendGold,
     buildStructures,
     upgradeTownHall,
     upgradeAcademy,

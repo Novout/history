@@ -44,6 +44,21 @@
           recrutamento, mais {{ empireBonus }} do império. Só é possível
           recrutar de novo quando as tropas ficarem prontas.
         </p>
+        <div
+          v-if="order.owner === APP.player?.name"
+          class="flex flex-wrap items-center gap-2"
+          data-recruit="rush"
+        >
+          <Button
+            :class="canRush ? '' : 'pointer-events-none opacity-50'"
+            @click="onRush"
+            >Adiantar</Button
+          >
+          <Gold>{{ rushCost }}</Gold>
+          <p class="w-full text-xs opacity-70">
+            Paga em ouro a produção que falta: as tropas ficam prontas agora.
+          </p>
+        </div>
       </div>
       <template v-else>
         <div
@@ -180,6 +195,8 @@
   import { useRecruit } from '../../../use/recruit'
   import { useTechnology } from '../../../use/technology'
   import { HistoryUnitType } from '../../../types/units'
+  import { useGold } from '../../../use/gold'
+  import { useToast } from 'vue-toastification'
 
   const APP = useApplicationStore()
 
@@ -231,6 +248,22 @@
   const recruitRounds = computed(() =>
     recruitQueue.getRecruitRounds(props.terrain, recruit)
   )
+
+  const toast = useToast()
+  const goldApi = useGold()
+  const rushCost = computed(() =>
+    order.value ? goldApi.getRushCost(order.value) : 0
+  )
+  const canRush = computed(() => goldApi.getGold(APP.player) >= rushCost.value)
+
+  const onRush = () => {
+    if (!order.value) return
+
+    if (goldApi.rushOrder(APP.player, order.value))
+      toast.success('Treinamento adiantado com ouro!')
+    else if (!canRush.value) toast.error('Ouro insuficiente!')
+    else toast.error('As tropas não podem chegar à cidade agora.')
+  }
 
   const onRecruit = () => {
     if (!APP.recruitUnits(APP.player, props.terrain, recruit)) return

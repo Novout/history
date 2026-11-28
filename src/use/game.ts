@@ -18,6 +18,7 @@ import { useNation } from './nation'
 import { useTrade } from './trade'
 import { useRecruit } from './recruit'
 import { HistorySave, useSave } from './save'
+import { GOLD_DEFINE, useGold } from './gold'
 
 export const useGame = () => {
   const APP = useApplicationStore()
@@ -65,6 +66,7 @@ export const useGame = () => {
       militaryCapability: 0,
       cityLimit: 1,
       influenceBase: 8,
+      gold: GOLD_DEFINE.start,
     }
 
     nation.applyNation(human, OPTIONS.game.player.nation)
@@ -131,6 +133,7 @@ export const useGame = () => {
         militaryCapability: 0,
         cityLimit: 3,
         influenceBase: 8,
+        gold: GOLD_DEFINE.start,
       }
 
       nation.applyNation(computer, nation.getRandomNationId())
@@ -213,6 +216,8 @@ export const useGame = () => {
     p.resources.production += player.getProduction(p)
     p.resources.influence += player.getInfluence(p)
     p.resources.science += player.getScience(p)
+    // trade routes pay gold to both their ends
+    p.gold = (p.gold ?? 0) + useGold().getGoldIncome(p)
   }
 
   const runTerrainSets = () => {

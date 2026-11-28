@@ -13,6 +13,8 @@ import { useTechnology } from './technology'
 export interface HistoryTradeBonus {
   food: number
   production: number
+  /** Gold per round: both the sender and the receiver of a route get some */
+  gold: number
 }
 
 /**
@@ -154,7 +156,7 @@ export const useTrade = () => {
 
   /** Food and production per round `p` gets from its routes. */
   const getTradeBonus = (p: HistoryPlayer | null): HistoryTradeBonus => {
-    const bonus = { food: 0, production: 0 }
+    const bonus = { food: 0, production: 0, gold: 0 }
 
     if (!p) return bonus
 
@@ -170,6 +172,7 @@ export const useTrade = () => {
 
       bonus.food += side.food
       bonus.production += side.production
+      bonus.gold += side.gold
     })
 
     return bonus

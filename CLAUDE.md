@@ -151,6 +151,13 @@ Sizes (`OPTIONS.map.size`, `map.getSize()`) come from `src/defines/terrain/sizes
 - UI: the HUD button (`GameHUDTechnology.vue`, bottom left) opens `GameTechnologies.vue`, a tree laid out by `getTreeLayout()` (one column per tier from `getTier`, each technology on the average row of its requirements) with SVG lines from requirements to technologies: white once the technology is researched, grey before. Cards use `box-border` so their fixed height includes padding. The city panel greys out locked structures, unit inputs and trade routes with the technology they need.
 - IA: `researchTechnologies` (each turn, after upkeep) buys what it can afford in `RESEARCH_ORDER`; recruiting and building skip what is locked.
 
+## Gold
+`src/use/gold.ts`, prices in `src/defines/gold.json`. `player.gold` (optional: older saves count 0; human and IAs start with `start`, barbarians with none).
+- Income: every living empire gets `basePerRound` (3) each round (barbarians none), and both ends of a trade route get more (`trade.json` `origin.gold` 3 for the sender, `destination.gold` 2 for the receiver, through `getTradeBonus`); `game.runActions` adds `getGoldIncome`. The HUD header shows it.
+- Rushing training: `rushOrder(player, order)` pays `getRushCost` (the missing production × `rushPerProduction`) and finishes the order now (`useRecruit().completeOrder`); no gold is spent when the units cannot be delivered (an enemy holds the city) or the order is someone else's. Button "Adiantar" in the city's recruit panel.
+- Buying buildings: `APP.buyStructure(player, type, terrain)` pays `getStructureGoldCost` (food + production of the building, nation discount included, × `structurePerResource`) instead of food and production. It shares `APP.canPlaceStructure` with `setStructure`: the technology must be researched, own annexed land, no city, a terrain the building fits. A gold button sits by each building in the terrain panel.
+- IA: `spendGold` (after `buildStructures`) rushes the orders of threatened cities, then buys buildings it can pay for.
+
 ## Nations
 `src/defines/nations.json` lists the nation types, each with three bonuses (types in `src/types/nation.ts`). The human picks one on the new game screen (`OPTIONS.game.player.nation`); each IA gets a random one in `game.start`; barbarians have none.
 - `useNation().applyNation(player, id)` sets `player.nation` and applies the stat bonuses at creation: `multiplier` (resource multipliers), `influenceBase`, `militaryCapability`, `cityLimit`.

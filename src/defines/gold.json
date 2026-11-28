@@ -1,0 +1,6 @@
+{
+  "start": 0,
+  "basePerRound": 3,
+  "rushPerProduction": 2,
+  "structurePerResource": 1.5
+}

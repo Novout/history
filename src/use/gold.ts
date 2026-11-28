@@ -1,0 +1,84 @@
+import GOLD_DEFINE from '../defines/gold.json'
+import { useApplicationStore } from '../store/application'
+import { HistoryTerrainStructure } from '../types/map'
+import { HistoryPlayer } from '../types/player'
+import { HistoryRecruitOrder } from '../types/recruit'
+import { usePlayer } from './player'
+import { useRecruit } from './recruit'
+import { useTrade } from './trade'
+
+export { GOLD_DEFINE }
+
+/**
+ * Gold: every empire earns `basePerRound` each round, and trade routes pay
+ * more to both ends of the route (`src/defines/trade.json`). It rushes
+ * recruit orders and buys buildings (`src/defines/gold.json` for the
+ * prices).
+ */
+export const useGold = () => {
+  const APP = useApplicationStore()
+  const player = usePlayer()
+  const recruit = useRecruit()
+  const trade = useTrade()
+
+  const getGold = (p: HistoryPlayer | null | undefined): number => p?.gold ?? 0
+
+  /**
+   * Gold the player earns per round: the base every living empire gets
+   * (barbarians none), plus its trade routes.
+   */
+  const getGoldIncome = (p: HistoryPlayer | null): number => {
+    if (!p || p.isBarbarian || !p.isAlive) return 0
+
+    return GOLD_DEFINE.basePerRound + trade.getTradeBonus(p).gold
+  }
+
+  /** Gold that finishes an order now: its missing production, priced. */
+  const getRushCost = (order: HistoryRecruitOrder): number =>
+    Math.max(
+      1,
+      Math.ceil(
+        Math.max(0, order.required - order.progress) *
+          GOLD_DEFINE.rushPerProduction
+      )
+    )
+
+  /**
+   * Pays gold to finish a recruit order of the player's at once. Returns
+   * whether the units were delivered (no gold is spent otherwise).
+   */
+  const rushOrder = (
+    p: HistoryPlayer | null,
+    order: HistoryRecruitOrder
+  ): boolean => {
+    if (!p || order.owner !== p.name || !APP.recruitQueue.includes(order))
+      return false
+
+    const cost = getRushCost(order)
+
+    if (getGold(p) < cost) return false
+    if (!recruit.completeOrder(order)) return false
+
+    p.gold = getGold(p) - cost
+
+    return true
+  }
+
+  /** Gold that buys a building outright: its food and production, priced. */
+  const getStructureGoldCost = (
+    type: HistoryTerrainStructure,
+    p?: HistoryPlayer | null
+  ): number => {
+    const { food, production } = player.getStructureCost(type, p)
+
+    return Math.ceil((food + production) * GOLD_DEFINE.structurePerResource)
+  }
+
+  return {
+    getGold,
+    getGoldIncome,
+    getRushCost,
+    rushOrder,
+    getStructureGoldCost,
+  }
+}

@@ -10,18 +10,19 @@
       <p class="text-sm">
         {{ route.fromOwner }}: <Food>+{{ TRADE_DEFINE.origin.food }}</Food>
         <Production>+{{ TRADE_DEFINE.origin.production }}</Production>
+        <Gold>+{{ TRADE_DEFINE.origin.gold }}</Gold>
       </p>
       <p class="text-sm">
         {{ route.toOwner }}: <Food>+{{ TRADE_DEFINE.destination.food }}</Food>
         <Production>+{{ TRADE_DEFINE.destination.production }}</Production>
+        <Gold>+{{ TRADE_DEFINE.destination.gold }}</Gold>
       </p>
       <Button v-if="isMine" @click="cancel">Cancelar rota</Button>
     </template>
 
     <template v-else-if="terrain.owner === APP.player?.name">
       <p v-if="!tradeUnlocked" class="text-sm opacity-80">
-        Pesquise a tecnologia {{ tradeTechnology }} para abrir rotas
-        comerciais.
+        Pesquise a tecnologia {{ tradeTechnology }} para abrir rotas comerciais.
       </p>
       <p v-else-if="isFull" class="text-sm opacity-80">
         Limite de rotas atingido ({{ opened }}/{{ limit }}). Cancele uma rota
@@ -42,10 +43,12 @@
         </select>
         <p class="text-sm">
           Você recebe <Food>+{{ TRADE_DEFINE.origin.food }}</Food>
-          <Production>+{{ TRADE_DEFINE.origin.production }}</Production> por
-          rodada; o outro império recebe
+          <Production>+{{ TRADE_DEFINE.origin.production }}</Production>
+          <Gold>+{{ TRADE_DEFINE.origin.gold }}</Gold> por rodada; o outro
+          império recebe
           <Food>+{{ TRADE_DEFINE.destination.food }}</Food>
-          <Production>+{{ TRADE_DEFINE.destination.production }}</Production
+          <Production>+{{ TRADE_DEFINE.destination.production }}</Production>
+          <Gold>+{{ TRADE_DEFINE.destination.gold }}</Gold
           >.
         </p>
         <Button @click="create">Criar rota</Button>

@@ -26,6 +26,7 @@ import { useDiplomacy } from '../use/diplomacy'
 import { useNation } from '../use/nation'
 import { useRecruit } from '../use/recruit'
 import { useTechnology } from '../use/technology'
+import { useGold } from '../use/gold'
 
 export const useApplicationStore = defineStore('application', {
   state: (): ApplicatonState => ({
@@ -417,12 +418,17 @@ export const useApplicationStore = defineStore('application', {
         player.resources.production -= production
       }
     },
-    setStructure(
+    /**
+     * Whether a building may go on a terrain, however it is paid: its
+     * technology researched, the player's own annexed land, no city, a
+     * terrain type it can be built on.
+     */
+    canPlaceStructure(
       player: HistoryPlayer | null,
       type: HistoryTerrainStructure,
       terrain: HistoryTerrain
-    ) {
-      if (!player) return
+    ): player is HistoryPlayer {
+      if (!player) return false
 
       if (
         !useTechnology().isUnlocked(player, { kind: 'structure', id: type })
@@ -432,27 +438,60 @@ export const useApplicationStore = defineStore('application', {
             'Pesquise a tecnologia necessária para construir isto!'
           )
 
-        return
+        return false
       }
 
       // only on the player's own annexed land, outside cities
-      if (terrain.owner !== player.name || terrain.city) return
+      if (terrain.owner !== player.name || terrain.city) return false
 
-      const define = useDefines().getStructureDefine(type)
+      return useDefines()
+        .getStructureDefine(type)
+        .isBuildable.includes(terrain.type)
+    },
+    setStructure(
+      player: HistoryPlayer | null,
+      type: HistoryTerrainStructure,
+      terrain: HistoryTerrain
+    ) {
+      if (!this.canPlaceStructure(player, type, terrain)) return
+
       const { food, production } = usePlayer().getStructureCost(type, player)
-
-      const target = terrain.id
 
       if (
         player.resources.food >= food &&
-        player.resources.production >= production &&
-        define.isBuildable.includes(terrain.type)
+        player.resources.production >= production
       ) {
-        this.terrain[target].structure = type
+        this.terrain[terrain.id].structure = type
 
         player.resources.food -= food
         player.resources.production -= production
       }
+    },
+    /**
+     * Buys a building with gold instead of food and production; the same
+     * rules apply (its technology researched first). Returns whether it was
+     * built.
+     */
+    buyStructure(
+      player: HistoryPlayer | null,
+      type: HistoryTerrainStructure,
+      terrain: HistoryTerrain
+    ): boolean {
+      if (!this.canPlaceStructure(player, type, terrain)) return false
+
+      const gold = useGold()
+      const cost = gold.getStructureGoldCost(type, player)
+
+      if (gold.getGold(player) < cost) {
+        if (!player.isIA) useToast().error('Ouro insuficiente!')
+
+        return false
+      }
+
+      this.terrain[terrain.id].structure = type
+      player.gold = gold.getGold(player) - cost
+
+      return true
     },
     async createSquad(
       player: HistoryPlayer | null,

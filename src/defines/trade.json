@@ -1,5 +1,13 @@
 {
   "routesPerPlayer": 2,
-  "origin": { "food": 2, "production": 2 },
-  "destination": { "food": 1, "production": 1 }
+  "origin": {
+    "food": 2,
+    "production": 2,
+    "gold": 3
+  },
+  "destination": {
+    "food": 1,
+    "production": 1,
+    "gold": 2
+  }
 }

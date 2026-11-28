@@ -269,6 +269,15 @@
               <Production>{{
                 player.getStructureCost('farm', APP.player).production
               }}</Production>
+              <Button
+                class="!py-1 !px-2"
+                :data-buy="'farm'"
+                title="Comprar com ouro"
+                @click="buy('farm')"
+                ><Gold>{{
+                  gold.getStructureGoldCost('farm', APP.player)
+                }}</Gold></Button
+              >
               <p v-if="lockedBy('farm')" class="w-full text-xs">
                 Requer a tecnologia {{ lockedBy('farm') }}
               </p>
@@ -290,6 +299,15 @@
               <Production>{{
                 player.getStructureCost('lumber', APP.player).production
               }}</Production>
+              <Button
+                class="!py-1 !px-2"
+                :data-buy="'lumber'"
+                title="Comprar com ouro"
+                @click="buy('lumber')"
+                ><Gold>{{
+                  gold.getStructureGoldCost('lumber', APP.player)
+                }}</Gold></Button
+              >
               <p v-if="lockedBy('lumber')" class="w-full text-xs">
                 Requer a tecnologia {{ lockedBy('lumber') }}
               </p>
@@ -311,6 +329,15 @@
               <Production>{{
                 player.getStructureCost('fishery', APP.player).production
               }}</Production>
+              <Button
+                class="!py-1 !px-2"
+                :data-buy="'fishery'"
+                title="Comprar com ouro"
+                @click="buy('fishery')"
+                ><Gold>{{
+                  gold.getStructureGoldCost('fishery', APP.player)
+                }}</Gold></Button
+              >
               <p v-if="lockedBy('fishery')" class="w-full text-xs">
                 Requer a tecnologia {{ lockedBy('fishery') }}
               </p>
@@ -340,6 +367,15 @@
                 player.getStructureCost('academic_center', APP.player)
                   .production
               }}</Production>
+              <Button
+                class="!py-1 !px-2"
+                :data-buy="'academic_center'"
+                title="Comprar com ouro"
+                @click="buy('academic_center')"
+                ><Gold>{{
+                  gold.getStructureGoldCost('academic_center', APP.player)
+                }}</Gold></Button
+              >
               <p v-if="lockedBy('academic_center')" class="w-full text-xs">
                 Requer a tecnologia {{ lockedBy('academic_center') }}
               </p>
@@ -362,6 +398,15 @@
               <Production>{{
                 player.getStructureCost('academy', APP.player).production
               }}</Production>
+              <Button
+                class="!py-1 !px-2"
+                :data-buy="'academy'"
+                title="Comprar com ouro"
+                @click="buy('academy')"
+                ><Gold>{{
+                  gold.getStructureGoldCost('academy', APP.player)
+                }}</Gold></Button
+              >
               <Science>+{{ ACADEMY_DEFINE.resources.science[0] }}</Science>
               <p v-if="lockedBy('academy')" class="w-full text-xs">
                 Requer a tecnologia {{ lockedBy('academy') }}
@@ -429,6 +474,8 @@
   import ACADEMY_DEFINE from '../../../defines/buildings/academy.json'
   import { useDefines } from '../../../use/defines'
   import { useTechnology } from '../../../use/technology'
+  import { useGold } from '../../../use/gold'
+  import { useToast } from 'vue-toastification'
   import { HistoryTerrainStructure } from '../../../types/map'
 
   const APP = useApplicationStore()
@@ -439,6 +486,13 @@
   const defines = useDefines()
 
   const terrain = computed(() => APP.terrain[APP.actives.terrain])
+
+  const gold = useGold()
+  /** Buys a building with gold (its technology must be researched). */
+  const buy = (type: HistoryTerrainStructure) => {
+    if (APP.buyStructure(APP.player, type, terrain.value))
+      useToast().success('Construção comprada com ouro!')
+  }
   // the city's owner, for its yields (technology bonuses)
   const owner = computed(() =>
     terrain.value.owner ? player.getPlayer(terrain.value.owner) || null : null

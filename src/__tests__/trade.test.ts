@@ -144,7 +144,7 @@ describe('bonus', () => {
 
     expect(trade.getTradeBonus(me)).toEqual(TRADE_DEFINE.origin)
     expect(trade.getTradeBonus(ia1)).toEqual(TRADE_DEFINE.destination)
-    expect(trade.getTradeBonus(ia2)).toEqual({ food: 0, production: 0 })
+    expect(trade.getTradeBonus(ia2)).toEqual({ food: 0, production: 0, gold: 0 })
     expect(usePlayer().getFood(me)).toBe(before.me + TRADE_DEFINE.origin.food)
     expect(usePlayer().getProduction(ia1)).toBe(
       before.ia + TRADE_DEFINE.destination.production
@@ -188,7 +188,7 @@ describe('cancelling', () => {
     trade.createRoute(me, at(0, 0), at(5, 5))
 
     at(5, 5).owner = ia2.name
-    expect(trade.getTradeBonus(me)).toEqual({ food: 0, production: 0 })
+    expect(trade.getTradeBonus(me)).toEqual({ food: 0, production: 0, gold: 0 })
 
     trade.validateRoutes()
     expect(APP().tradeRoutes).toEqual([])

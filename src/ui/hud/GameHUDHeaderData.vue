@@ -34,6 +34,10 @@
       }}<Counter
         :value="computed(() => player.getProduction(APP.player)).value"
     /></Production>
+    <Gold data-hud="gold"
+      >{{ gold.getGold(APP.player).toFixed(0)
+      }}<Counter :value="computed(() => gold.getGoldIncome(APP.player)).value"
+    /></Gold>
   </header>
 </template>
 
@@ -42,9 +46,11 @@
   import { useApplicationStore } from '../../store/application'
   import { usePlayer } from '../../use/player'
   import { useTrade } from '../../use/trade'
+  import { useGold } from '../../use/gold'
 
   const player = usePlayer()
   const trade = useTrade()
+  const gold = useGold()
 
   const APP = useApplicationStore()
 </script>

@@ -189,6 +189,26 @@ export const useRecruit = () => {
   }
 
   /**
+   * Finishes an order now: the units join the city's squad. Returns false
+   * (the order is left as it was) when they cannot be delivered now.
+   */
+  const completeOrder = (order: HistoryRecruitOrder): boolean => {
+    const progress = order.progress
+
+    order.progress = order.required
+
+    if (!deliver(order)) {
+      order.progress = progress
+
+      return false
+    }
+
+    removeOrder(order)
+
+    return true
+  }
+
+  /**
    * Once per round: every city puts its production into its order; finished
    * orders join the squads. Orders of cities that fell or changed hands are
    * lost.
@@ -234,6 +254,7 @@ export const useRecruit = () => {
     getPlayerOrders,
     getQueuedUnits,
     enqueue,
+    completeOrder,
     runRecruitment,
   }
 }

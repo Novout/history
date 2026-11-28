@@ -36,6 +36,8 @@ export interface HistoryPlayer {
   /** Technologies researched */
   technologies: HistoryTechnologyId[]
   resources: HistoryResources
+  /** Gold in stock: from trade routes, spent to rush training or buy buildings (older saves have none) */
+  gold?: number
   militaryCapability: number
   cityLimit: number
   influenceBase: number
