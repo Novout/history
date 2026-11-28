@@ -118,11 +118,11 @@ describe('useIA', () => {
       expect(useIA().getSquadStrength(undefined)).toBe(0)
     })
 
-    it('adds the city barrier or wall to the defense', () => {
+    it('adds the city wall to the defense, nothing at level 0', () => {
       const city = at(5, 5)
 
-      // 3 barrier pieces with 20 HP
-      expect(useIA().getDefenseStrength(city)).toBe(15)
+      // no wall, no squad: nothing defends it
+      expect(useIA().getDefenseStrength(city)).toBe(0)
 
       city.city!.structure.wall = 1
       // 3 wall pieces with 50 HP

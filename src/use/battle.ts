@@ -167,12 +167,10 @@ export const useBattle = () => {
       ([, , count]) => count > 0
     )
 
-    if (type === 'defender' && terrain.city)
-      lineUp.unshift([
-        terrain.city.structure.wall > 0 ? 'wall' : 'barrier',
-        'wall',
-        3,
-      ])
+    // a city fights behind its wall; at level 0 it has none, and its units
+    // take the blows themselves
+    if (type === 'defender' && terrain.city && terrain.city.structure.wall > 0)
+      lineUp.unshift(['wall', 'wall', 3])
 
     return lineUp
   }

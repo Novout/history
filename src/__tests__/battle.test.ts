@@ -54,7 +54,7 @@ describe('useBattle', () => {
       ])
     })
 
-    it('puts a barrier in front of a defending city without walls', () => {
+    it('puts nothing in front of a city at wall level 0', () => {
       const terrain = makeTerrain({
         city: makeCity(),
         units: makeUnits('D', { spearman: 4 }),
@@ -62,8 +62,8 @@ describe('useBattle', () => {
 
       const counter = useBattle().getUnitsCounter(terrain, 'defender')
 
-      expect(counter[0]).toEqual(['barrier', 'wall', 3])
-      expect(counter[1]).toEqual(['spearman', 'front_line', 4])
+      // no barrier: the units take the blows themselves
+      expect(counter).toEqual([['spearman', 'front_line', 4]])
     })
 
     it('puts a wall in front of a defending city with walls', () => {

@@ -134,15 +134,17 @@ describe('battle rounds', () => {
     city.city = {
       name: 'IA city',
       resources: city.resources,
-      structure: { townHall: 1, wall: 0, militaryAcademy: 1 },
+      structure: { townHall: 1, wall: 1, militaryAcademy: 1 },
     }
+    at(2, 2).units!.catapult.count = 2
     await APP().attack(at(2, 2), city)
 
     useBattleStore().runBattles()
 
-    // the barrier (3 pieces, 20 HP) takes the hits first: 25 damage = 1 piece
+    // the wall (3 pieces, 50 HP) takes the hits first: 2 catapults x 35 and
+    // 10 spearmen x 1 = 80 damage, a piece and a half
     expect(useBattleStore().battles[0].lastReport?.defender).toEqual({
-      barrier: 1,
+      wall: 1,
     })
   })
 })
@@ -275,29 +277,35 @@ describe('city walls in combat', () => {
     expect(wall[2]).toBeCloseTo(2.95)
   })
 
-  it('defends a city with no squad', async () => {
-    await APP().attack(at(2, 2), makeCity(0, false))
+  it('defends a city with no squad behind its wall', async () => {
+    await APP().attack(at(2, 2), makeCity(1, false))
 
-    // not taken at once: the barrier fights first
+    // not taken at once: the wall fights
     expect(at(3, 2).owner).toBe(ia.name)
     expect(at(2, 2).units?.inCombat).toBe(true)
     expect(useBattleStore().battles).toHaveLength(1)
 
-    // 25 damage a round against 3 pieces of 20 HP: it falls in round 3
-    useBattleStore().runBattles()
-    useBattleStore().runBattles()
-    expect(at(3, 2).owner).toBe(ia.name)
-    useBattleStore().runBattles()
+    // 3 pieces of 50 HP shooting 10 each: 10 spearmen do not get through
+    for (let i = 0; i < 20 && useBattleStore().battles[0].isActive; i++)
+      useBattleStore().runBattles()
 
     const [battle] = useBattleStore().battles
-    expect(battle.winner).toBe(me.name)
+    expect(battle.winner).toBe(ia.name)
+    expect(at(3, 2).owner).toBe(ia.name)
+    expect(at(2, 2).units).toBeUndefined()
+  })
+
+  it('leaves a city at wall level 0 with no squad undefended', async () => {
+    await APP().attack(at(2, 2), makeCity(0, false))
+
+    // no barrier, no battle: the attackers walk in at once
+    expect(useBattleStore().battles).toHaveLength(0)
     expect(at(3, 2).owner).toBe(me.name)
     expect(at(3, 2).units?.owner).toBe(me.name)
-    expect(at(3, 2).city?.name).toBe('IA city')
   })
 
   it('keeps reinforcements out of a city under siege', async () => {
-    const city = makeCity(0, false)
+    const city = makeCity(1, false)
     at(4, 2).owner = ia.name
     at(4, 2).units = makeUnits(ia.name, { spearman: 5 })
 

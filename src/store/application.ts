@@ -685,9 +685,13 @@ export const useApplicationStore = defineStore('application', {
       // squads cannot fight for hexes they cannot enter (water before Navegação)
       if (!attacker || !usePlayer().canEnter(attacker, to)) return
 
-      // a city with no squad is still defended by its barrier or wall
+      // a city with no squad is still defended by its wall (level 1 and up);
+      // at level 0 it is undefended land
       const isEmptyCity =
-        !to.units && !!to.city && !!usePlayer().getPlayer(to.owner ?? '')
+        !to.units &&
+        !!to.city &&
+        to.city.structure.wall > 0 &&
+        !!usePlayer().getPlayer(to.owner ?? '')
 
       if (!to.units && to.owner && !isEmptyCity) {
         if (attacker.players.allies.includes(to.owner)) return

@@ -188,11 +188,11 @@ export const useIA = () => {
     }, 0)
   }
 
-  /** Squad strength plus the wall or barrier of a city. */
+  /** Squad strength plus the wall of a city (none at level 0). */
   const getDefenseStrength = (terrain: HistoryTerrain) => {
     const squad = getSquadStrength(terrain.units)
 
-    if (!terrain.city) return squad
+    if (!terrain.city || terrain.city.structure.wall === 0) return squad
 
     // a city line-up starts with 3 wall pieces
     return squad + (useBattle().getWallHP(terrain.city.structure.wall) * 3) / 4

@@ -45,6 +45,10 @@ describe('a new city', () => {
     expect(player.getProduction(me)).toBe(4)
   })
 
+  it('starts with no wall', () => {
+    expect(at(2, 2).city?.structure.wall).toBe(0)
+  })
+
   it('adds 6 military capacity per academy level', () => {
     const player = usePlayer()
 
