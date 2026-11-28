@@ -3,6 +3,7 @@ import { useApplicationStore } from '../store/application'
 import { useBattleStore } from '../store/battle'
 import { useCycleState } from '../store/cycle'
 import { useBattle } from '../use/battle'
+import { usePlayer } from '../use/player'
 import { HistoryPlayer } from '../types/player'
 import {
   makeGrid,
@@ -208,5 +209,102 @@ describe('battle window after a round', () => {
     passRound()
 
     expect(useBattleStore().getPlayerRoundBattles).toHaveLength(2)
+  })
+})
+
+describe('city walls in combat', () => {
+  /** Turns (3,2) into an IA city with the given wall level. */
+  const makeCity = (wall: number, withSquad = true) => {
+    const city = at(3, 2)
+    city.owner = ia.name
+    city.city = {
+      name: 'IA city',
+      resources: city.resources,
+      structure: { townHall: 1, wall, militaryAcademy: 1 },
+    }
+    if (!withSquad) city.units = undefined
+
+    return city
+  }
+
+  it('gives every wall level its own HP and attack', () => {
+    const { getWallHP, getWallAttack } = useBattle()
+
+    // level 0 is the barrier
+    expect([0, 1, 2, 3, 4, 5].map(getWallHP)).toEqual([
+      20, 50, 80, 120, 150, 200,
+    ])
+    expect([0, 1, 2, 3, 4, 5].map(getWallAttack)).toEqual([
+      2, 10, 16, 20, 24, 28,
+    ])
+  })
+
+  it('leaves empty lines out of the battle line-up', () => {
+    // only spearmen: the empty dragon, catapult and archer lines are left out
+    expect(useBattle().getUnitsCounter(at(2, 2), 'attacker')).toEqual([
+      ['spearman', 'front_line', 10],
+    ])
+  })
+
+  it('keeps the units behind the wall until it falls', async () => {
+    await APP().attack(at(2, 2), makeCity(1))
+
+    useBattleStore().runBattles()
+
+    expect(at(3, 2).units?.spearman.count).toBe(3)
+  })
+
+  it('makes the wall shoot back, harder at higher levels', async () => {
+    await APP().attack(at(2, 2), makeCity(3))
+
+    useBattleStore().runBattles()
+
+    // 3 pieces x 20 attack + 3 spearmen x 5 = 75 damage: 4.2 spearmen die
+    expect(useBattleStore().battles[0].lastReport?.attacker).toEqual({
+      spearman: 4,
+    })
+  })
+
+  it('lets small hits add up on a level 5 wall', async () => {
+    await APP().attack(at(2, 2), makeCity(5))
+
+    useBattleStore().runBattles()
+
+    // 10 spearmen deal 1 damage each to a wall: 10 / 200 HP of one piece
+    const [wall] = useBattleStore().battles[0].round!.defender
+    expect(wall[2]).toBeCloseTo(2.95)
+  })
+
+  it('defends a city with no squad', async () => {
+    await APP().attack(at(2, 2), makeCity(0, false))
+
+    // not taken at once: the barrier fights first
+    expect(at(3, 2).owner).toBe(ia.name)
+    expect(at(2, 2).units?.inCombat).toBe(true)
+    expect(useBattleStore().battles).toHaveLength(1)
+
+    // 25 damage a round against 3 pieces of 20 HP: it falls in round 3
+    useBattleStore().runBattles()
+    useBattleStore().runBattles()
+    expect(at(3, 2).owner).toBe(ia.name)
+    useBattleStore().runBattles()
+
+    const [battle] = useBattleStore().battles
+    expect(battle.winner).toBe(me.name)
+    expect(at(3, 2).owner).toBe(me.name)
+    expect(at(3, 2).units?.owner).toBe(me.name)
+    expect(at(3, 2).city?.name).toBe('IA city')
+  })
+
+  it('keeps reinforcements out of a city under siege', async () => {
+    const city = makeCity(0, false)
+    at(4, 2).owner = ia.name
+    at(4, 2).units = makeUnits(ia.name, { spearman: 5 })
+
+    expect(usePlayer().canMarch(ia, at(4, 2), city)).toBe(true)
+
+    await APP().attack(at(2, 2), city)
+
+    expect(usePlayer().canMarch(ia, at(4, 2), city)).toBe(false)
   })
 })

@@ -18,6 +18,7 @@ import { useRecruit } from './recruit'
 import { useTechnology } from './technology'
 import { HistoryTechnologyId } from '../types/technology'
 import { useUtils } from './utils'
+import { useBattle } from './battle'
 
 type SquadUnitType = 'spearman' | 'archer' | 'catapult' | 'dragon'
 
@@ -161,12 +162,8 @@ export const useIA = () => {
 
     if (!terrain.city) return squad
 
-    const level = terrain.city.structure.wall
-    const define =
-      level > 0 ? defines.getWallDefine() : defines.getBarrierDefine()
-
     // a city line-up starts with 3 wall pieces
-    return squad + (define.HP[level] * 3) / 4
+    return squad + (useBattle().getWallHP(terrain.city.structure.wall) * 3) / 4
   }
 
   const getArmyStrength = (p: HistoryPlayer) =>

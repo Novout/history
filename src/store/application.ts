@@ -614,7 +614,11 @@ export const useApplicationStore = defineStore('application', {
 
       if (!attacker) return
 
-      if (!to.units && to.owner) {
+      // a city with no squad is still defended by its barrier or wall
+      const isEmptyCity =
+        !to.units && !!to.city && !!usePlayer().getPlayer(to.owner ?? '')
+
+      if (!to.units && to.owner && !isEmptyCity) {
         if (attacker.players.allies.includes(to.owner)) return
 
         const owner = usePlayer().getPlayer(to.owner)
@@ -641,10 +645,10 @@ export const useApplicationStore = defineStore('application', {
         return
       }
 
-      if (!to.units) return
+      if (!to.units && !isEmptyCity) return
 
       const defender = usePlayer().getPlayer(
-        to.units.owner as string
+        (to.units ? to.units.owner : to.owner) as string
       ) as HistoryPlayer
 
       const squad = from.units as HistoryTerrainUnits
@@ -663,8 +667,10 @@ export const useApplicationStore = defineStore('application', {
       squad.wasMoved = true
       squad.inCombat = true
 
-      to.units.wasMoved = true
-      to.units.inCombat = true
+      if (to.units) {
+        to.units.wasMoved = true
+        to.units.inCombat = true
+      }
 
       useBattleStore().battles.push({
         terrainId: this.terrain[to.id].id,
@@ -683,7 +689,9 @@ export const useApplicationStore = defineStore('application', {
 
       if (defender === this.player) {
         useToast().warning(
-          `${attacker.name} atacou sua tropa no território ${to.id}!`
+          to.units
+            ? `${attacker.name} atacou sua tropa no território ${to.id}!`
+            : `${attacker.name} atacou as muralhas de ${to.city!.name}!`
         )
 
         return

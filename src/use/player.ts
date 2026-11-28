@@ -1,4 +1,5 @@
 import { useApplicationStore } from '../store/application'
+import { useBattleStore } from '../store/battle'
 import {
   HistoryResourcesType,
   HistoryTerrain,
@@ -476,7 +477,9 @@ export const usePlayer = () => {
     utils.isAdjacentHex(from, to) &&
     to.isAccessible &&
     !to.units &&
-    (!to.owner || to.owner === player!.name)
+    (!to.owner || to.owner === player!.name) &&
+    // a city under siege only fights with the walls it had
+    !useBattleStore().battles.some((b) => b.isActive && b.defender.id === to.id)
 
   /** Hexes the squad on `from` can march to this round. */
   const getSquadMoves = (

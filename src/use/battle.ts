@@ -121,12 +121,31 @@ export const useBattle = () => {
     return arr
   }
 
+  /** Barrier (level 0) or wall define of a city wall level. */
+  const getWallDefineByLevel = (level: number) =>
+    level > 0 ? defines.getWallDefine() : defines.getBarrierDefine()
+
+  /** HP of one wall piece: the barrier at level 0, then wall levels 1 to 5. */
+  const getWallHP = (level: number): number => {
+    const { HP } = getWallDefineByLevel(level)
+
+    return HP[Math.min(Math.max(level - 1, 0), HP.length - 1)]
+  }
+
+  /** Damage one wall piece deals to the attackers each battle round. */
+  const getWallAttack = (level: number): number => {
+    const { attack } = getWallDefineByLevel(level)
+
+    return attack[Math.min(Math.max(level - 1, 0), attack.length - 1)]
+  }
+
   const getUnitsCounter = (
     terrain: HistoryTerrain,
     type: 'attacker' | 'defender'
   ): HistoryBattleRoundPlayer => {
-    const units =
-      type === 'attacker'
+    const units: unknown[][] = !terrain.units
+      ? []
+      : type === 'attacker'
         ? [
             ['dragon', 'extra', terrain.units!.dragon.count],
             ['catapult', 'destruction_line', terrain.units!.catapult.count],
@@ -140,14 +159,19 @@ export const useBattle = () => {
             ['dragon', 'extra', terrain.units!.dragon.count],
           ]
 
+    // empty lines would soak up a whole round of damage in killUnits
+    const lineUp = (units as HistoryBattleRoundPlayer).filter(
+      ([, , count]) => count > 0
+    )
+
     if (type === 'defender' && terrain.city)
-      units.unshift([
+      lineUp.unshift([
         terrain.city.structure.wall > 0 ? 'wall' : 'barrier',
         'wall',
         3,
       ])
 
-    return units as HistoryBattleRoundPlayer
+    return lineUp
   }
 
   const getLineSequence = (
@@ -248,7 +272,11 @@ export const useBattle = () => {
     return val
   }
 
-  const damageInUnitsWithWall = (context: HistoryBattleRoundPlayer) => {
+  /** Defender damage while the wall stands: the units plus the wall pieces. */
+  const damageInUnitsWithWall = (
+    context: HistoryBattleRoundPlayer,
+    wallLevel: number
+  ) => {
     let val = 0
 
     context.forEach((c) => {
@@ -256,7 +284,9 @@ export const useBattle = () => {
 
       const maxCount = getMaxCountByStack(count, type)
 
-      if (line === 'destruction_line') {
+      if (line === 'wall') {
+        val += getWallAttack(wallLevel) * Math.max(count, 0)
+      } else if (line === 'destruction_line') {
         val += maxCount
       } else {
         if (type === 'spearman')
@@ -271,15 +301,16 @@ export const useBattle = () => {
     return val
   }
 
+  /**
+   * Wall pieces destroyed by the damage, or true when the whole wall falls.
+   * Like units, a piece can be left damaged (a fraction), so small hits add up.
+   */
   const wallSet = (
-    [type, line, count]: HistoryBattleRoundPlayerItem,
+    [_type, _line, count]: HistoryBattleRoundPlayerItem,
     damage: number,
     wallLevel: number
-  ) => {
-    const define =
-      wallLevel > 0 ? defines.getWallDefine() : defines.getBarrierDefine()
-
-    const kill = Number((damage / define.HP[wallLevel]).toFixed(0))
+  ): number | true => {
+    const kill = damage / getWallHP(wallLevel)
 
     if (kill >= count) {
       return true
@@ -393,6 +424,8 @@ export const useBattle = () => {
     damageInUnits,
     damageInUnitsWithWall,
     wallSet,
+    getWallHP,
+    getWallAttack,
     killUnits,
     getStack,
     getMaxCountByStack,

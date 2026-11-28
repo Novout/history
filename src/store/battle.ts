@@ -68,7 +68,10 @@ export const useBattleStore = defineStore('battle', {
             : battles.damageInUnits(battle.round.attacker)) * toDefender
         const defenderDmg =
           (asWall
-            ? battles.damageInUnitsWithWall(battle.round.defender)
+            ? battles.damageInUnitsWithWall(
+                battle.round.defender,
+                battle.defender.city!.structure.wall
+              )
             : battles.damageInUnits(battle.round.defender)) * toAttacker
 
         if (asWall) {

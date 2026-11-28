@@ -94,6 +94,7 @@ Shared TypeScript types (`map`, `player`, `units`, `battle`, `stores`, `actions`
 ## Battles
 - `APP.attack` creates a `HistoryBattle` (with `attackerOwner`/`defenderOwner` names); `BATTLE.runBattles()` fights one battle round per game round, at the start of `next()`.
 - Each fought round stores `battle.lastReport`: the game round, the battle round and the units (or wall/barrier pieces) each side lost. A wounded unit (fractional count) still counts as standing. The survivors are synced back to the squads on the map (`useBattle().syncSquad`).
+- City walls: a defending city puts 3 wall pieces in front of its line-up (`barrier` at level 0, `wall` at 1-5, `getWallHP`/`getWallAttack` in `useBattle`; level N uses index N-1 of `units/wall.json`). While they stand the units behind them take no damage, the pieces add their attack to the defender's damage and damage to them adds up as fractions. A city with no squad is not taken at once: `APP.attack` opens a battle against its walls, and squads cannot march into a city under siege. Line-ups leave out empty unit lines.
 - After the round passes, `BATTLE.showPlayerRoundBattles()` opens the battle window on the human's battles still going or fought in the round that just passed (`getPlayerRoundBattles`); the window pages through them and shows the last round's losses and the winner.
 
 ## Recruitment
