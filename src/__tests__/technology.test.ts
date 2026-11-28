@@ -247,7 +247,9 @@ describe('tree layout', () => {
     expect(links).toContainEqual({ from: 'engineering', to: 'heavy_metals' })
     expect(links).toContainEqual({ from: 'archery', to: 'militarism' })
     expect(links).toContainEqual({ from: 'writing', to: 'unity' })
-    expect(links).toHaveLength(14)
+    expect(links).toContainEqual({ from: 'trade', to: 'coinage' })
+    expect(links).toContainEqual({ from: 'militarism', to: 'logistics' })
+    expect(links).toHaveLength(16)
   })
 
   it('never puts two technologies in the same place', () => {

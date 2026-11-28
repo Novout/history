@@ -15,6 +15,12 @@ const STRUCTURES = {
   fishery: { icon: 'IconFishery', fill: '#1d4e89', rim: '#7fb8f0' },
   academy: { icon: 'IconAcademy', fill: '#4b2a7a', rim: '#b896f0' },
   altar: { icon: 'IconAltar', fill: '#7a1f2a', rim: '#f08a7a' },
+  market: { icon: 'IconMarket', fill: '#7a5a00', rim: '#ffd23f' },
+  military_center: {
+    icon: 'IconMilitaryCenter',
+    fill: '#3a3f47',
+    rim: '#c9ced6',
+  },
 }
 
 fs.mkdirSync(out, { recursive: true })

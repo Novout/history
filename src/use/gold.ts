@@ -7,6 +7,7 @@ import { usePlayer } from './player'
 import { useRecruit } from './recruit'
 import { useTrade } from './trade'
 import { useWonders } from './wonders'
+import { useDefines } from './defines'
 
 export { GOLD_DEFINE }
 
@@ -26,8 +27,8 @@ export const useGold = () => {
 
   /**
    * Gold the player earns per round: the base every living empire gets
-   * (barbarians none), plus its trade routes and wonders, minus the upkeep
-   * of its buildings. It may be negative.
+   * (barbarians none), plus its trade routes, wonders and markets, minus the
+   * upkeep of its buildings. It may be negative.
    */
   const getGoldIncome = (p: HistoryPlayer | null): number => {
     if (!p || p.isBarbarian || !p.isAlive) return 0
@@ -35,10 +36,26 @@ export const useGold = () => {
     return (
       GOLD_DEFINE.basePerRound +
       trade.getTradeBonus(p).gold +
-      useWonders().getWonderBonus(p, 'gold') -
+      useWonders().getWonderBonus(p, 'gold') +
+      getStructureGold(p) -
       getStructureUpkeep(p)
     )
   }
+
+  /** Gold the player's buildings make every round (the Mercado). */
+  const getStructureGold = (p: HistoryPlayer | null): number =>
+    p
+      ? player
+          .getTerritories(p)
+          .reduce(
+            (sum, t) =>
+              sum +
+              (t.structure
+                ? (useDefines().getStructureDefine(t.structure)?.gold?.[0] ?? 0)
+                : 0),
+            0
+          )
+      : 0
 
   /** Gold the player's buildings cost every round: `structureUpkeep` each. */
   const getStructureUpkeep = (p: HistoryPlayer | null): number =>
@@ -100,6 +117,7 @@ export const useGold = () => {
     getGold,
     getGoldIncome,
     getStructureUpkeep,
+    getStructureGold,
     collectGold,
     getRushCost,
     rushOrder,

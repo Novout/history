@@ -27,7 +27,15 @@ beforeEach(() => {
 describe('building badges on the map', () => {
   it('has a badge for every building type', () => {
     expect([...STRUCTURE_TYPES].sort()).toEqual(
-      ['academy', 'altar', 'farm', 'fishery', 'lumber'].sort()
+      [
+        'academy',
+        'altar',
+        'farm',
+        'fishery',
+        'lumber',
+        'market',
+        'military_center',
+      ].sort()
     )
   })
 

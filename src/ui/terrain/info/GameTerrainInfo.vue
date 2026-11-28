@@ -421,6 +421,80 @@
                 Requer a tecnologia {{ lockedBy('altar') }}
               </p>
             </div>
+            <div
+              v-if="MARKET_DEFINE.isBuildable.includes(terrain.type)"
+              data-structure="market"
+              class="flex flex-wrap items-center gap-2 mt-5"
+              :class="
+                lockedBy('market') ? 'opacity-50 pointer-events-none' : ''
+              "
+            >
+              <IconMarket class="w-8 h-8" />
+              <Button @click="APP.setStructure(APP.player, 'market', terrain)"
+                >Mercado</Button
+              >
+              <Food
+                >{{ player.getStructureCost('market', APP.player).food }}
+              </Food>
+              <Production>{{
+                player.getStructureCost('market', APP.player).production
+              }}</Production>
+              <Button
+                class="!py-1 !px-2"
+                :data-buy="'market'"
+                title="Comprar com ouro"
+                @click="buy('market')"
+                ><Gold>{{
+                  gold.getStructureGoldCost('market', APP.player)
+                }}</Gold></Button
+              >
+              <Gold title="Ouro por rodada">+{{ MARKET_DEFINE.gold[0] }}</Gold>
+              <p v-if="lockedBy('market')" class="w-full text-xs">
+                Requer a tecnologia {{ lockedBy('market') }}
+              </p>
+            </div>
+            <div
+              v-if="MILITARY_CENTER_DEFINE.isBuildable.includes(terrain.type)"
+              data-structure="military_center"
+              class="flex flex-wrap items-center gap-2 mt-5"
+              :class="
+                lockedBy('military_center')
+                  ? 'opacity-50 pointer-events-none'
+                  : ''
+              "
+            >
+              <IconMilitaryCenter class="w-8 h-8" />
+              <Button
+                @click="
+                  APP.setStructure(APP.player, 'military_center', terrain)
+                "
+                >Centro Militar</Button
+              >
+              <Food
+                >{{
+                  player.getStructureCost('military_center', APP.player).food
+                }}
+              </Food>
+              <Production>{{
+                player.getStructureCost('military_center', APP.player)
+                  .production
+              }}</Production>
+              <Button
+                class="!py-1 !px-2"
+                :data-buy="'military_center'"
+                title="Comprar com ouro"
+                @click="buy('military_center')"
+                ><Gold>{{
+                  gold.getStructureGoldCost('military_center', APP.player)
+                }}</Gold></Button
+              >
+              <Militar title="Capacidade militar"
+                >+{{ MILITARY_CENTER_DEFINE.militaryCapacity[0] }}</Militar
+              >
+              <p v-if="lockedBy('military_center')" class="w-full text-xs">
+                Requer a tecnologia {{ lockedBy('military_center') }}
+              </p>
+            </div>
           </div>
           <div
             class="flex flex-col gap-1 w-full"
@@ -455,6 +529,16 @@
               :terrain="terrain"
               :define="ALTAR_DEFINE"
             />
+            <GameTerrainInfoStructureItem
+              v-if="terrain.structure === 'market'"
+              :terrain="terrain"
+              :define="MARKET_DEFINE"
+            />
+            <GameTerrainInfoStructureItem
+              v-if="terrain.structure === 'military_center'"
+              :terrain="terrain"
+              :define="MILITARY_CENTER_DEFINE"
+            />
           </div>
           <GameTerrainInfoUnits
             v-if="
@@ -481,6 +565,8 @@
   import FISHERY_DEFINE from '../../../defines/buildings/fishery.json'
   import ACADEMY_DEFINE from '../../../defines/buildings/academy.json'
   import ALTAR_DEFINE from '../../../defines/buildings/altar.json'
+  import MARKET_DEFINE from '../../../defines/buildings/market.json'
+  import MILITARY_CENTER_DEFINE from '../../../defines/buildings/military_center.json'
   import { useDefines } from '../../../use/defines'
   import { useTechnology } from '../../../use/technology'
   import { GOLD_DEFINE, useGold } from '../../../use/gold'

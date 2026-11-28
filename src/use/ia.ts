@@ -56,8 +56,10 @@ const RESEARCH_ORDER: HistoryTechnologyId[] = [
   'center_1',
   'woodworking',
   'trade',
+  'coinage',
   'masonry',
   'militarism',
+  'logistics',
   'blacksmith',
   'fishing',
   'advanced_agriculture',
@@ -454,6 +456,53 @@ export const useIA = () => {
   }
 
   /** Farms on plains, lumber camps on forests, fisheries on water, best terrain first. */
+  /**
+   * Buildings it needs rather than the terrain's usual one: a Mercado when
+   * its gold income is low, a Centro Militar when its army nears the
+   * military capacity. They go on its poorest free land, leaving the best to
+   * farms and lumber camps.
+   */
+  const buildNeededStructures = (
+    p: HistoryPlayer,
+    personality: HistoryIAPersonality
+  ) => {
+    const needs: HistoryTerrainStructure[] = []
+
+    if (useGold().getGoldIncome(p) < 2) needs.push('market')
+    if (
+      player.getAllUnitsCount(p) >=
+      player.getMilitaryCapacity(p) * personality.academyUpgradeAt
+    )
+      needs.push('military_center')
+
+    const spot = getColonizeSpot(p)
+
+    for (const type of needs) {
+      if (!useTechnology().isUnlocked(p, { kind: 'structure', id: type }))
+        continue
+
+      const [terrain] = player
+        .getTerritories(p)
+        .filter(
+          (t) =>
+            !t.city &&
+            !t.structure &&
+            !t.wonder &&
+            t.id !== spot?.id &&
+            defines.getStructureDefine(type).isBuildable.includes(t.type)
+        )
+        .sort((a, b) => getTerrainValue(a) - getTerrainValue(b))
+
+      if (!terrain) continue
+
+      const { food, production } = player.getStructureCost(type, p)
+
+      if (!canAfford(p, personality, food, production, true)) continue
+
+      APP.setStructure(p, type, terrain)
+    }
+  }
+
   const buildStructures = (
     p: HistoryPlayer,
     personality: HistoryIAPersonality
@@ -463,7 +512,7 @@ export const useIA = () => {
 
     const free = player
       .getTerritories(p)
-      .filter((t) => !t.city && !t.structure && t.id !== spot?.id)
+      .filter((t) => !t.city && !t.structure && !t.wonder && t.id !== spot?.id)
       .sort(byBestValue)
 
     for (const terrain of free) {
@@ -821,6 +870,7 @@ export const useIA = () => {
     buildWalls(p, personality, threatened)
     recruit(p, personality, threatened)
     colonize(p, personality)
+    buildNeededStructures(p, personality)
     buildStructures(p, personality)
     spendGold(p, threatened)
     upgradeTownHall(p, personality)
@@ -846,6 +896,7 @@ export const useIA = () => {
     annexTerritory,
     colonize,
     buildWalls,
+    buildNeededStructures,
     spendGold,
     buildStructures,
     upgradeTownHall,

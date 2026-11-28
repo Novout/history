@@ -8,9 +8,19 @@
       <IconFishery v-if="terrain.structure === 'fishery'" class="w-20 h-20" />
       <IconAcademy v-if="terrain.structure === 'academy'" class="w-20 h-20" />
       <IconAltar v-if="terrain.structure === 'altar'" class="w-20 h-20" />
+      <IconMarket v-if="terrain.structure === 'market'" class="w-20 h-20" />
+      <IconMilitaryCenter
+        v-if="terrain.structure === 'military_center'"
+        class="w-20 h-20"
+      />
     </div>
     <div
-      v-if="define.resources || define.multipliers"
+      v-if="
+        define.resources ||
+        define.multipliers ||
+        define.gold ||
+        define.militaryCapacity
+      "
       class="flex flex-col gap-2"
     >
       <H2>Produção do Terreno</H2>
@@ -46,6 +56,10 @@
       >
       <Science v-if="define.multipliers?.science"
         >{{ String(define.multipliers.science[0]).substring(2) }}0%</Science
+      >
+      <Gold v-if="define.gold">+{{ define.gold[0] }} por rodada</Gold>
+      <Militar v-if="define.militaryCapacity"
+        >+{{ define.militaryCapacity[0] }} de capacidade militar</Militar
       >
       <div class="flex items-center gap-2 text-sm" data-structure="upkeep">
         Manutenção:

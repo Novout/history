@@ -235,11 +235,19 @@ export const usePlayer = () => {
         CITY_DEFINE.militaryCapacityPerAcademy
       : 0
 
+  /** Military capacity a building on a hex adds (the Centro Militar). */
+  const getStructureMilitaryCapacity = (terrain: HistoryTerrain): number =>
+    terrain.structure
+      ? (defines.getStructureDefine(terrain.structure)?.militaryCapacity?.[0] ??
+        0)
+      : 0
+
   const getMilitaryCapacity = (player: HistoryPlayer | null) => {
     if (player === null) return 0
 
     return getTerritories(player).reduce(
-      (sum, t) => sum + getCityMilitaryCapacity(t),
+      (sum, t) =>
+        sum + getCityMilitaryCapacity(t) + getStructureMilitaryCapacity(t),
       player.militaryCapability
     )
   }
@@ -260,6 +268,17 @@ export const usePlayer = () => {
         return {
           food: COST_DEFINE.CONSTRUCTION_FISHERY_UPGRADE_FOOD[0],
           production: COST_DEFINE.CONSTRUCTION_FISHERY_UPGRADE_PRODUCTION[0],
+        }
+      case 'market':
+        return {
+          food: COST_DEFINE.CONSTRUCTION_MARKET_UPGRADE_FOOD[0],
+          production: COST_DEFINE.CONSTRUCTION_MARKET_UPGRADE_PRODUCTION[0],
+        }
+      case 'military_center':
+        return {
+          food: COST_DEFINE.CONSTRUCTION_MILITARY_CENTER_UPGRADE_FOOD[0],
+          production:
+            COST_DEFINE.CONSTRUCTION_MILITARY_CENTER_UPGRADE_PRODUCTION[0],
         }
       case 'altar':
         return {
@@ -637,6 +656,7 @@ export const usePlayer = () => {
     canEnter,
     getMultiplier,
     getCityMilitaryCapacity,
+    getStructureMilitaryCapacity,
     getTerritoryYield,
     isFogTerrain,
     isAdjacentTerritory,

@@ -35,6 +35,8 @@ export const STRUCTURE_TYPES: HistoryTerrainStructure[] = [
   'fishery',
   'academy',
   'altar',
+  'market',
+  'military_center',
 ]
 
 export const useApplicationStore = defineStore('application', {

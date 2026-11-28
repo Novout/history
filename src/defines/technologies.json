@@ -144,6 +144,26 @@
     }
   },
   {
+    "id": "coinage",
+    "name": "Cunhagem",
+    "description": "Moedas de valor certo que fazem os mercados prosperar.",
+    "cost": 12,
+    "requires": ["trade"],
+    "unlocks": { "structures": ["market"], "units": [], "features": [] }
+  },
+  {
+    "id": "logistics",
+    "name": "Logística",
+    "description": "Quartéis e suprimentos para manter exércitos maiores.",
+    "cost": 14,
+    "requires": ["militarism"],
+    "unlocks": {
+      "structures": ["military_center"],
+      "units": [],
+      "features": []
+    }
+  },
+  {
     "id": "unity",
     "name": "Unidade",
     "description": "Ritos e altares que unem o povo em torno do império.",
