@@ -43,6 +43,9 @@ PWA: `vite-plugin-pwa` (`VitePWA` in `vite.config.ts`) with `registerType: 'auto
 - `src/main.ts` mounts the app with Pinia, `vue-directive-providers` and `vue-toastification`.
 - `src/App.vue` calls `useStart()` (`src/use/start.ts`), whose async `create()` initializes the Pixi `Application` (`await app.init`), loads icons from `public/icons` via `Assets` (aliases `icon_production`, `icon_food`, `icon_unit`), creates the `Viewport`, then calls `useGame().start()` and sets `CYCLE.started`. Before start, `GameNew` (new-game screen) is shown; after, `GameProvider` (HUD + map).
 
+### Leaving a game
+`useStart().create()` runs the game inside a detached `effectScope` (module-level `scope` in `start.ts`): the map watchers of `game.watchers()` and the window listeners (resize, auto-save on hide/close) are made outside any component and live there. `useStart().exit()` auto-saves (production), stops that scope, destroys the Pixi app (`destroy(true, { children: true })`: canvas and display objects, not the cached textures) and resets every store, so `App.vue` shows `GameNew` again. The HUD's "← Menu principal" (`GameHUDRound.vue`) calls it after a `confirm()`; a won game calls `exit({ save: false })` 5 s after the winner toast. Never reset the stores alone to leave a game: the watchers would keep redrawing a map that is gone.
+
 ### State (`src/store/`)
 All game state lives in Pinia stores ("only Vue Pinia statement values").
 - `application.ts` — the core store: Pixi context/viewport, terrain hexes, player, IA players, barbarians, active selections, open windows, and most mutating game actions (owners, cities, structures, units).
@@ -60,6 +63,10 @@ Composables named `useX()` that hold logic:
 - `events.ts` — known players, defeated players, winner detection.
 - `battle.ts`, `units.ts` — troop/battle mechanics.
 - `defines.ts` — loads JSON definitions; `factory.ts`, `name.ts`, `utils.ts`, `listeners.ts` — helpers and Pixi event handlers.
+
+### Auto-save (production only)
+`src/use/save.ts` keeps the game in `localStorage` (`history:autosave`) when `import.meta.env.PROD`; in dev nothing is saved or offered. `serialize()` stores plain copies of the options (map, game), round, `APP.terrain` (each hex keeps its `texture` variant), players, trade routes, explored hexes, recruit queue and battles. It saves when a game starts (replacing the old save), at the end of every `next()`, and when the page is hidden or closed (`start.ts`), so moves made during a round survive. A finished game (winner, or the human defeated) clears it. `read()` ignores other `SAVE_VERSION`s and broken data: bump `SAVE_VERSION` when the saved shape changes.
+Restoring: `GameNew.vue` shows a "Jogo salvo" banner with Continuar; `useStart().create(save)` → `game.restore(save)` sets the options, rebuilds the Pixi map from the saved hexes (`map.create(opts, savedTerrain)`), then `useSave().apply(save)` puts the stores back and links battles to `APP.terrain` again (their `attacker`/`defender` are the store's terrain objects in a running game). Tests pass `useSave({ enabled: true, storage })`.
 
 ### Round cycle (`useGame().next()`)
 Events → battles → for each IA: `ia.runTurn` + collect resources → player collects resources → `round++` → reset per-round terrain flags.

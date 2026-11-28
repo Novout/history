@@ -408,7 +408,11 @@ export const useMap = () => {
     return utils.getRandomInArray(free.length > 0 ? free : textures)
   }
 
-  const create = (opts: HistoryMapCreateOptions) => {
+  /**
+   * Builds the map: a new random one, or, with `saved` (a restored game),
+   * the hexes of the save with their own terrain, resources and textures.
+   */
+  const create = (opts: HistoryMapCreateOptions, saved?: HistoryTerrain[]) => {
     const { width, height } = getSize()
 
     let ID = 0
@@ -417,21 +421,27 @@ export const useMap = () => {
     const terrain = markRaw(new Container())
 
     const sea =
-      OPTIONS.map.type === 'continents'
-        ? getContinentsSea(width, height)
-        : OPTIONS.map.type === 'archipelago'
-          ? getArchipelagoSea(width, height)
-          : undefined
+      saved || OPTIONS.map.type === 'pangea'
+        ? undefined
+        : OPTIONS.map.type === 'continents'
+          ? getContinentsSea(width, height)
+          : getArchipelagoSea(width, height)
 
     for (let counterY = 0; counterY < height; counterY++) {
       for (let counterX = 0; counterX < width; counterX++) {
         const { x, y } = getTileOrigin(counterX, counterY, opts.radius)
-        const type = generateType({ x: counterX, y: counterY }, sea)
+        const old = saved?.[ID]
+        const type = old
+          ? old.type
+          : generateType({ x: counterX, y: counterY }, sea)
         const typeDefine = defines.getTerrainDefine(type)
-        const texture = pickTexture(type, counterX, counterY, placed)
+        const texture =
+          old?.texture ?? pickTexture(type, counterX, counterY, placed)
         if (texture) placed.set(`${counterX},${counterY}`, texture)
 
-        const resourcesSet = utils.getRandomInArray(typeDefine.resources)
+        const resourcesSet = old
+          ? old.resources
+          : utils.getRandomInArray(typeDefine.resources)
         const hex = hexTerrain({
           type,
           id: ID,
@@ -444,7 +454,15 @@ export const useMap = () => {
         })
 
         terrain.addChild(hex)
+
+        if (old) {
+          APP.terrain.push({ ...old, texture })
+          ID++
+          continue
+        }
+
         APP.terrain.push({
+          texture,
           id: ID,
           x: counterX,
           y: counterY,

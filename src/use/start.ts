@@ -1,12 +1,22 @@
 import { Application, Assets } from 'pixi.js'
 import { Viewport } from 'pixi-viewport'
-import { markRaw } from 'vue'
+import { EffectScope, effectScope, markRaw } from 'vue'
 import { useEventListener } from '@vueuse/core'
 import { useApplicationStore } from '../store/application'
 import { useOptionsState } from '../store/options'
 import { useGame } from './game'
 import { useCycleState } from '../store/cycle'
 import { useDefines } from './defines'
+import { HistorySave, useSave } from './save'
+import { useGlobalStore } from '../store/global'
+
+/**
+ * The running game's watchers (map redraws) and window listeners. They are
+ * made outside any component, so they live in this scope and stop with it
+ * when the game is left; otherwise they would keep redrawing a map that is
+ * gone.
+ */
+let scope: EffectScope | null = null
 
 export const useStart = () => {
   const APP = useApplicationStore()
@@ -15,7 +25,12 @@ export const useStart = () => {
 
   const game = useGame()
 
-  const create = async () => {
+  /** Starts a new game, or carries on `save` (a restored auto-save). */
+  const create = async (save?: HistorySave) => {
+    scope?.stop()
+    const gameScope = effectScope(true)
+    scope = gameScope
+
     const app = new Application()
 
     await app.init({
@@ -49,25 +64,59 @@ export const useStart = () => {
 
     document.querySelector('#game')?.appendChild(app.canvas)
 
-    useEventListener('resize', () => {
-      app.renderer.resize(window.innerWidth, window.innerHeight)
-      viewport.resize(window.innerWidth, window.innerHeight)
-    })
-
     APP.context = markRaw(app)
     APP.viewport = markRaw(viewport)
 
-    game.start()
+    gameScope.run(() => {
+      useEventListener('resize', () => {
+        app.renderer.resize(window.innerWidth, window.innerHeight)
+        viewport.resize(window.innerWidth, window.innerHeight)
+      })
 
-    CYCLE.started = true
+      if (save) game.restore(save)
+      else game.start()
+
+      CYCLE.started = true
+
+      // auto-save (production only): right away, so a new game replaces the
+      // old save, and whenever the page is hidden or closed, which keeps the
+      // moves made during the current round
+      const autoSave = useSave()
+      autoSave.save()
+      useEventListener(document, 'visibilitychange', () => {
+        if (document.visibilityState === 'hidden') autoSave.save()
+      })
+      useEventListener(window, 'pagehide', () => autoSave.save())
+    })
+  }
+
+  /** Stops the game's watchers and listeners and removes the Pixi canvas. */
+  const teardown = () => {
+    scope?.stop()
+    scope = null
+
+    // the display objects go; the loaded textures stay cached for next game
+    APP.context?.destroy(true, { children: true })
+  }
+
+  /**
+   * Leaves the game for the main menu. The game is auto-saved first (in
+   * production), so the menu offers to continue it; pass `save: false` when
+   * the game is over.
+   */
+  const exit = ({ save = true }: { save?: boolean } = {}) => {
+    if (save) useSave().save()
+
+    teardown()
+    useGlobalStore().reset()
   }
 
   const destroy = () => {
-    APP.context?.destroy(true)
+    teardown()
 
     APP.$reset()
     OPTIONS.$reset()
   }
 
-  return { create, destroy }
+  return { create, exit, destroy }
 }

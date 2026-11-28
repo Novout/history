@@ -17,6 +17,7 @@ import { useDiplomacy } from './diplomacy'
 import { useNation } from './nation'
 import { useTrade } from './trade'
 import { useRecruit } from './recruit'
+import { HistorySave, useSave } from './save'
 
 export const useGame = () => {
   const APP = useApplicationStore()
@@ -136,6 +137,11 @@ export const useGame = () => {
       APP.setNewPlayer(computer)
     }
 
+    show()
+  }
+
+  /** Draws the map state, centres the camera on the capital, starts redraws. */
+  const show = () => {
     map.load()
 
     // start with the camera on the human's capital
@@ -143,6 +149,20 @@ export const useGame = () => {
     if (capital) map.focusOn(capital)
 
     watchers()
+  }
+
+  /** Carries on a saved game: the same map, players, battles and round. */
+  const restore = (save: HistorySave) => {
+    OPTIONS.map = { ...save.options.map }
+    OPTIONS.game = {
+      ...save.options.game,
+      player: { ...save.options.game.player },
+    }
+
+    map.create(OPTIONS.map, save.application.terrain)
+    useSave().apply(save)
+
+    show()
   }
 
   const next = () => {
@@ -176,6 +196,9 @@ export const useGame = () => {
     runTerrainSets()
 
     BATTLE.showPlayerRoundBattles()
+
+    // auto-save at the end of every round (production builds only)
+    useSave().save()
 
     if (progress.isLoading) progress.done()
   }
@@ -229,5 +252,5 @@ export const useGame = () => {
     )
   }
 
-  return { start, next }
+  return { start, restore, next }
 }

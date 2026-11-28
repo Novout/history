@@ -1,14 +1,14 @@
 import { useToast } from 'vue-toastification'
 import { useApplicationStore } from '../store/application'
 import { useCycleState } from '../store/cycle'
-import { useGlobalStore } from '../store/global'
 import { useMap } from './map'
 import { usePlayer } from './player'
+import { useSave } from './save'
+import { useStart } from './start'
 
 export const useEvents = () => {
   const APP = useApplicationStore()
   const CYCLE = useCycleState()
-  const GLOBAL = useGlobalStore()
 
   const player = usePlayer()
   const toast = useToast()
@@ -58,9 +58,12 @@ export const useEvents = () => {
       toast.success(`Jogador ${name} venceu!`)
 
       CYCLE.exists = false
+      // a finished game has nothing to continue
+      useSave().clear()
 
+      // back to the main menu, taking the finished game's map down too
       setTimeout(() => {
-        GLOBAL.reset()
+        useStart().exit({ save: false })
       }, 1000 * 5)
     }
   }

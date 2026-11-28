@@ -62,6 +62,8 @@ export interface HistoryTerrain {
     }
   }
   units?: HistoryTerrainUnits
+  /** Texture variant drawn on the hex, kept so a restored game looks the same */
+  texture?: string
 }
 export interface HistoryMapHexagonCreateOptions {
   type: HistoryTerrainType
