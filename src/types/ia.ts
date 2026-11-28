@@ -16,6 +16,8 @@ export interface HistoryIAPersonality {
   wallLevelWhenThreatened: number
   /** Share of military capacity in use before the academy is upgraded. */
   academyUpgradeAt: number
+  /** An attack is called off once its squad is weaker than this share of the defence. */
+  retreatRatio: number
 }
 
 /** How aggressive the IA empires are, chosen on the new game screen. */

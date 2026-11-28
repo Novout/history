@@ -33,6 +33,8 @@ export interface HistoryBattle {
   winner?: string
   /** Both sides were destroyed in the same round */
   draw?: boolean
+  /** The attacker called its units back: the defender holds the hex */
+  retreated?: boolean
   attacker: HistoryTerrain
   defender: HistoryTerrain
   /** Player names, kept after their squads are gone */

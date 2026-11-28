@@ -1,4 +1,5 @@
 import { useApplicationStore } from '../store/application'
+import { useBattleStore } from '../store/battle'
 import { useCycleState } from '../store/cycle'
 import {
   HistoryTerrain,
@@ -751,6 +752,26 @@ export const useIA = () => {
     }
   }
 
+  /**
+   * Calls off its attacks that are lost: when the attacking squad has grown
+   * weaker than `retreatRatio` of the defence, it retreats with what is left
+   * (a weak IA gives up sooner, a strong one fights on).
+   */
+  const retreatLostBattles = (
+    p: HistoryPlayer,
+    personality: HistoryIAPersonality
+  ) => {
+    useBattleStore()
+      .battles.filter((b) => b.isActive && b.attackerOwner === p.name)
+      .forEach((battle) => {
+        const attack = getSquadStrength(APP.terrain[battle.attacker.id].units)
+        const defence = getDefenseStrength(APP.terrain[battle.defender.id])
+
+        if (attack < defence * personality.retreatRatio)
+          useBattleStore().retreat(battle)
+      })
+  }
+
   /** Attacks the best neighbour target the squad is strong enough for. */
   const tryAttack = (
     p: HistoryPlayer,
@@ -862,6 +883,7 @@ export const useIA = () => {
     manageUpkeep(p)
     researchTechnologies(p)
     declareWars(p, personality)
+    retreatLostBattles(p, personality)
 
     const threatened = getThreatenedCities(p)
 
@@ -897,6 +919,7 @@ export const useIA = () => {
     colonize,
     buildWalls,
     buildNeededStructures,
+    retreatLostBattles,
     spendGold,
     buildStructures,
     upgradeTownHall,

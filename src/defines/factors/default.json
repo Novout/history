@@ -6,5 +6,6 @@
   "productionReserve": 10,
   "minSquadToMove": 6,
   "wallLevelWhenThreatened": 2,
-  "academyUpgradeAt": 0.8
+  "academyUpgradeAt": 0.8,
+  "retreatRatio": 0.5
 }

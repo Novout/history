@@ -23,7 +23,19 @@
       </div>
 
       <div
-        v-if="b.winner"
+        v-if="b.retreated"
+        data-battle="retreated"
+        class="p-3 rounded-lg text-center text-xl font-bold bg-dark-500"
+      >
+        {{
+          attackerName === APP.player?.name
+            ? 'Você recuou.'
+            : `${attackerName} recuou.`
+        }}
+        {{ defenderName }} manteve o terreno.
+      </div>
+      <div
+        v-else-if="b.winner"
         class="p-3 rounded-lg text-center text-xl font-bold"
         :class="b.winner === APP.player?.name ? 'bg-green-800' : 'bg-red-900'"
       >
@@ -55,6 +67,18 @@
         </div>
       </div>
       <p v-else class="opacity-70">A batalha começa ao passar a rodada.</p>
+
+      <div
+        v-if="b.isActive && attackerName === APP.player?.name"
+        data-battle="retreat"
+        class="flex flex-wrap items-center gap-3"
+      >
+        <Button @click="onRetreat">Recuar</Button>
+        <p class="text-sm opacity-80">
+          As tropas restantes ficam no hexágono de onde atacaram e o inimigo
+          mantém o terreno.
+        </p>
+      </div>
 
       <div class="flex flex-col w-full gap-5">
         <H2>Atacante - {{ attackerName }}</H2>
@@ -131,6 +155,14 @@
   // battles to look at after a round, to page through them
   const roundBattles = computed(() => BATTLE.getPlayerRoundBattles)
   const position = computed(() => roundBattles.value.indexOf(b.value))
+
+  const onRetreat = () => {
+    if (
+      b.value &&
+      confirm('Recuar? A batalha termina e o inimigo mantém o terreno.')
+    )
+      BATTLE.retreat(b.value)
+  }
 
   const go = (step: number) => {
     const list = roundBattles.value

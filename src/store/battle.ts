@@ -210,6 +210,50 @@ export const useBattleStore = defineStore('battle', {
       })
     },
     /**
+     * The attacker calls off its attack: its remaining units stay on the hex
+     * they attacked from, the defender keeps its hex and wins the battle.
+     * Only the attacker may retreat, and only while the battle goes on.
+     * Returns whether the battle ended.
+     */
+    retreat(battle: HistoryBattle): boolean {
+      if (!battle.isActive) return false
+
+      const APP = useApplicationStore()
+      const me = APP.player?.name
+      const attackerName = getAttackerName(battle)
+      const defenderName = getDefenderName(battle)
+
+      battle.isActive = false
+      battle.retreated = true
+      battle.winner = defenderName
+
+      const attacker = APP.terrain[battle.attacker.id]
+      const defender = APP.terrain[battle.defender.id]
+
+      // the retreating squad is spent for this round
+      if (attacker.units) {
+        attacker.units.inCombat = false
+        attacker.units.wasMoved = true
+        APP.setSquadSprite(attacker)
+      }
+
+      if (defender.units) {
+        defender.units.inCombat = false
+        APP.setSquadSprite(defender)
+      }
+
+      if (attackerName === me)
+        useToast().info(
+          `Suas tropas recuaram da batalha em ${battle.defender.id}.`
+        )
+      else if (defenderName === me)
+        useToast().success(
+          `${attackerName} recuou da batalha em ${battle.defender.id}!`
+        )
+
+      return true
+    },
+    /**
      * Opens the battle window on the first of the human's battles to look at
      * after a round: the ones still going and the ones that just ended.
      */

@@ -3,6 +3,7 @@ import { useApplicationStore } from '../store/application'
 import { useBattleStore } from '../store/battle'
 import { useCycleState } from '../store/cycle'
 import { useBattle } from '../use/battle'
+import { useIA } from '../use/ia'
 import { usePlayer } from '../use/player'
 import { HistoryPlayer } from '../types/player'
 import {
@@ -392,5 +393,84 @@ describe('battles always end', () => {
 
       expect(fight().battle.isActive).toBe(false)
     }
+  })
+})
+
+describe('retreating', () => {
+  it('ends the battle with the defender holding the hex', async () => {
+    await APP().attack(at(2, 2), at(3, 2))
+    const [battle] = useBattleStore().battles
+
+    expect(useBattleStore().retreat(battle)).toBe(true)
+
+    expect(battle.isActive).toBe(false)
+    expect(battle.retreated).toBe(true)
+    expect(battle.winner).toBe(ia.name)
+    expect(useBattleStore().getPlayerBattles).toEqual([])
+  })
+
+  it('keeps the remaining units on the hex they attacked from', async () => {
+    await APP().attack(at(2, 2), at(3, 2))
+    const [battle] = useBattleStore().battles
+    useBattleStore().runBattles()
+    const left = at(2, 2).units!.spearman.count
+
+    useBattleStore().retreat(battle)
+
+    expect(at(2, 2).units?.owner).toBe(me.name)
+    expect(at(2, 2).units?.spearman.count).toBe(left)
+    expect(at(2, 2).units?.inCombat).toBe(false)
+    // spent for this round
+    expect(at(2, 2).units?.wasMoved).toBe(true)
+    // the defender is free again and keeps its hex
+    expect(at(3, 2).units?.owner).toBe(ia.name)
+    expect(at(3, 2).units?.inCombat).toBe(false)
+  })
+
+  it('stops the fighting: no more rounds are fought', async () => {
+    await APP().attack(at(2, 2), at(3, 2))
+    const [battle] = useBattleStore().battles
+    useBattleStore().retreat(battle)
+    const counts = [
+      at(2, 2).units!.spearman.count,
+      at(3, 2).units!.spearman.count,
+    ]
+
+    useBattleStore().runBattles()
+
+    expect([
+      at(2, 2).units!.spearman.count,
+      at(3, 2).units!.spearman.count,
+    ]).toEqual(counts)
+  })
+
+  it('cannot retreat from a battle already over', async () => {
+    await APP().attack(at(2, 2), at(3, 2))
+    const [battle] = useBattleStore().battles
+    battle.isActive = false
+
+    expect(useBattleStore().retreat(battle)).toBe(false)
+    expect(battle.retreated).toBeUndefined()
+  })
+
+  it('lets the IA call off an attack it is losing', async () => {
+    // the IA attacks with 3 spearmen a squad of 10
+    await APP().attack(at(3, 2), at(2, 2))
+    const [battle] = useBattleStore().battles
+
+    useIA().retreatLostBattles(ia, useIA().getPersonality(ia))
+
+    expect(battle.retreated).toBe(true)
+    expect(battle.winner).toBe(me.name)
+  })
+
+  it('keeps the IA fighting an attack it is winning', async () => {
+    at(3, 2).units!.spearman.count = 30
+    await APP().attack(at(3, 2), at(2, 2))
+    const [battle] = useBattleStore().battles
+
+    useIA().retreatLostBattles(ia, useIA().getPersonality(ia))
+
+    expect(battle.isActive).toBe(true)
   })
 })
