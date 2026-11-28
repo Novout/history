@@ -62,7 +62,7 @@ export const useGame = () => {
         },
       },
       militaryCapability: import.meta.env.DEV ? 100 : 0,
-      cityLimit: 1,
+      cityLimit: import.meta.env.DEV ? 100 : 1,
       influenceBase: import.meta.env.DEV ? 100 : 3,
     }
 
