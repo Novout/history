@@ -38,7 +38,8 @@ export const useUtils = () => {
   /**
    * Hex steps between two terrains, ignoring obstacles. Matches the layout of
    * `isAdjacentHex`: columns where even columns sit half a hex lower than odd
-   * ones (map widths are even, so column parity equals id parity).
+   * ones (map widths are even, so column parity equals id parity). On a
+   * map that wraps around, the way across the left/right edge counts too.
    */
   const getHexDistance = (
     a: { x: number; y: number },
@@ -52,13 +53,22 @@ export const useUtils = () => {
     }
 
     const ca = toCube(a)
-    const cb = toCube(b)
+    const steps = (bx: number) => {
+      const cb = toCube({ x: bx, y: b.y })
 
-    return Math.max(
-      Math.abs(ca.q - cb.q),
-      Math.abs(ca.r - cb.r),
-      Math.abs(ca.s - cb.s)
-    )
+      return Math.max(
+        Math.abs(ca.q - cb.q),
+        Math.abs(ca.r - cb.r),
+        Math.abs(ca.s - cb.s)
+      )
+    }
+    const width = APP.wrapWidth
+
+    // a wrapping map: also across the edge (the width is even, so the
+    // shifted column keeps its parity)
+    return width
+      ? Math.min(steps(b.x), steps(b.x - width), steps(b.x + width))
+      : steps(b.x)
   }
 
   /**
@@ -110,31 +120,35 @@ export const useUtils = () => {
     return Texture.from(img)
   }
 
+  /**
+   * Columns between two hexes, from `a` to `b`. On a map that wraps around
+   * (`APP.wrapWidth`) the shorter way is taken, across the left/right edge
+   * when that is closer: the last column sits next to the first one.
+   */
+  const getColumnDelta = (a: number, b: number): number => {
+    const dx = b - a
+    const width = APP.wrapWidth
+
+    if (!width) return dx
+    if (dx > width / 2) return dx - width
+    if (dx < -width / 2) return dx + width
+
+    return dx
+  }
+
   const isAdjacentHex = (
     hex1: HistoryTerrain,
     hex2: HistoryTerrain
   ): boolean => {
-    const isEven = hex1.id % 2 === 0
+    const dx = getColumnDelta(hex1.x, hex2.x)
+    const dy = hex2.y - hex1.y
 
-    if (isEven) {
-      const case1 = hex1.x === hex2.x && hex1.y - 1 === hex2.y
-      const case2 = hex1.x + 1 === hex2.x && hex1.y === hex2.y
-      const case3 = hex1.x + 1 === hex2.x && hex1.y + 1 === hex2.y
-      const case4 = hex1.x === hex2.x && hex1.y + 1 === hex2.y
-      const case5 = hex1.x - 1 === hex2.x && hex1.y + 1 === hex2.y
-      const case6 = hex1.x - 1 === hex2.x && hex1.y === hex2.y
+    if (dx === 0) return dy === -1 || dy === 1
+    if (dx !== 1 && dx !== -1) return false
 
-      return case1 || case2 || case3 || case4 || case5 || case6
-    }
-
-    const case1 = hex1.x === hex2.x && hex1.y - 1 === hex2.y
-    const case2 = hex1.x + 1 === hex2.x && hex1.y - 1 === hex2.y
-    const case3 = hex1.x + 1 === hex2.x && hex1.y === hex2.y
-    const case4 = hex1.x === hex2.x && hex1.y + 1 === hex2.y
-    const case5 = hex1.x - 1 === hex2.x && hex1.y === hex2.y
-    const case6 = hex1.x - 1 === hex2.x && hex1.y - 1 === hex2.y
-
-    return case1 || case2 || case3 || case4 || case5 || case6
+    // even columns sit half a hex lower: their side neighbours are on the
+    // same row and the row below; odd columns, the same row and the one above
+    return hex1.id % 2 === 0 ? dy === 0 || dy === 1 : dy === 0 || dy === -1
   }
 
   const getRandomPercentage = (): number => {
@@ -144,6 +158,7 @@ export const useUtils = () => {
   return {
     loadImage,
     getHexDistance,
+    getColumnDelta,
     getSpawnTerrainID,
     getRandomTerrainID,
     getRandomInArray,

@@ -22,6 +22,7 @@ import { HistorySave, useSave } from './save'
 import { GOLD_DEFINE, useGold } from './gold'
 import START_DEFINE from '../defines/start.json'
 import { BARBARIAN_COLOR, getDistinctColor } from './colors'
+import { useHandicap } from './handicap'
 
 export const useGame = () => {
   const APP = useApplicationStore()
@@ -125,6 +126,14 @@ export const useGame = () => {
         isIA: 'default',
       })
 
+      // the difficulty (1-5) scales the IAs' starting stock too
+      const factor = useHandicap().getResourceFactor(computer)
+      ;(['food', 'production', 'influence', 'science'] as const).forEach(
+        (r) =>
+          (computer.resources[r] = Math.round(computer.resources[r] * factor))
+      )
+      computer.gold = Math.round((computer.gold ?? 0) * factor)
+
       taken.push(computer.color)
       nation.applyNation(computer, nation.getRandomNationId())
       APP.setNewPlayer(computer)
@@ -208,11 +217,13 @@ export const useGame = () => {
   }
 
   const runActions = (p: HistoryPlayer) => {
-    p.resources.food += player.getFood(p)
-    p.resources.production += player.getProduction(p)
-    p.resources.influence += player.getInfluence(p)
-    p.resources.science += player.getScience(p)
-    // trade routes pay gold to both their ends
+    // the difficulty (1-5) scales what the IA empires earn
+    const { scaleGain } = useHandicap()
+
+    p.resources.food += scaleGain(p, player.getFood(p))
+    p.resources.production += scaleGain(p, player.getProduction(p))
+    p.resources.influence += scaleGain(p, player.getInfluence(p))
+    p.resources.science += scaleGain(p, player.getScience(p))
     // trade, wonders and the base, minus building upkeep (never below 0)
     useGold().collectGold(p)
   }

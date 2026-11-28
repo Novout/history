@@ -110,6 +110,16 @@ export const useTrade = () => {
         `${p!.name} abriu uma rota comercial com ${destination.city!.name}!`
       )
 
+    // Caravaneira: every route it opens pays influence at once
+    const influence = useNation().getBonus(p, 'routeInfluence')
+
+    if (influence > 0) {
+      p!.resources.influence += influence
+
+      if (p === APP.player)
+        useToast().success(`+${influence} de influência pela nova rota!`)
+    }
+
     return true
   }
 
@@ -177,7 +187,8 @@ export const useTrade = () => {
 
       bonus.food += side.food
       bonus.production += side.production
-      bonus.gold += side.gold
+      // Caravaneira: more gold on each of its routes
+      bonus.gold += side.gold + useNation().getBonus(p, 'routeGold')
     })
 
     return bonus

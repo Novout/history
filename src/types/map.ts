@@ -92,4 +92,6 @@ export interface HistoryMapCreateOptions {
   radius: number
   size: 'small' | 'medium' | 'large' | 'giant'
   type: HistoryTerrainGenerate
+  /** The left and right edges meet: the map wraps around (older saves: off) */
+  wrap?: boolean
 }

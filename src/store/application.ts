@@ -45,6 +45,7 @@ export const useApplicationStore = defineStore('application', {
     viewport: null,
     terrainContainer: null,
     terrain: [],
+    wrapWidth: 0,
     player: null,
     IA: [],
     tradeRoutes: [],

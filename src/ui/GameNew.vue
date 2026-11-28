@@ -20,28 +20,28 @@
           <p class="text-xs opacity-70">
             {{ SIZE_NAMES[summary.size] }} · {{ TYPE_NAMES[summary.type] }} · IA
             {{ DIFFICULTIES.find((d) => d.id === summary!.difficulty)?.name }}
-            · salvo em {{ savedAtText }} · iniciar um novo jogo substitui este
-            salvamento
+            · dificuldade {{ summary.resourceLevel }} · salvo em
+            {{ savedAtText }} · iniciar um novo jogo substitui este salvamento
           </p>
         </div>
         <Button @click.prevent.stop="onContinue">Continuar</Button>
       </div>
       <div class="flex gap-6 min-h-0">
-        <div class="flex justify-between gap-8 flex-col w-64 text-white">
+        <div class="flex gap-3 flex-col w-64 text-white overflow-y-auto pr-1">
           <H1>Jogador</H1>
-          <div class="flex flex-col w-full gap-2">
+          <div class="flex flex-col w-full gap-1">
             <H2>Nome do Império</H2>
             <InputText v-model="OPTIONS.game.player.name" />
           </div>
-          <div class="flex flex-col w-full gap-2">
+          <div class="flex flex-col w-full gap-1">
             <H2>Cor do Império</H2>
             <InputColor v-model="OPTIONS.game.player.color" />
           </div>
-          <div class="flex flex-col w-full gap-2">
+          <div class="flex flex-col w-full gap-1">
             <H2>Nome da Capital</H2>
             <InputText v-model="OPTIONS.game.player.capital" />
           </div>
-          <div class="flex flex-col w-full gap-2">
+          <div class="flex flex-col w-full gap-1">
             <H2>Agressividade da IA</H2>
             <div class="flex gap-1" role="radiogroup">
               <button
@@ -65,6 +65,31 @@
             </div>
             <p class="text-xs opacity-70">{{ difficultyText }}</p>
           </div>
+          <div class="flex flex-col w-full gap-1">
+            <H2>Dificuldade</H2>
+            <div class="flex gap-1" role="radiogroup">
+              <button
+                v-for="level in RESOURCE_LEVELS_LIST"
+                :key="level"
+                type="button"
+                role="radio"
+                :aria-checked="OPTIONS.game.resourceLevel === level"
+                :data-resource-level="level"
+                class="flex-1 py-1 rounded-md text-sm font-bold cursor-pointer border-2 border-solid transition text-white"
+                :class="
+                  OPTIONS.game.resourceLevel === level
+                    ? 'border-white bg-white bg-opacity-20'
+                    : 'border-transparent bg-blur hover:border-gray-500'
+                "
+                @click="OPTIONS.game.resourceLevel = level"
+              >
+                {{ level }}
+              </button>
+            </div>
+            <p class="text-xs opacity-70" data-resource-level="text">
+              {{ resourceLevelText }}
+            </p>
+          </div>
         </div>
         <div class="flex gap-4 flex-col w-80 text-white">
           <H1>Nação</H1>
@@ -73,18 +98,28 @@
               v-for="n in nation.getNations()"
               :key="n.id"
               :data-nation="n.id"
-              class="flex flex-col gap-1 p-3 rounded-lg cursor-pointer border-2 border-solid transition"
-              :class="
+              class="flex flex-col gap-1 p-3 rounded-lg border-2 border-solid transition"
+              :class="[
                 OPTIONS.game.player.nation === n.id
                   ? 'border-white bg-white bg-opacity-20'
-                  : 'border-transparent bg-blur hover:border-gray-500'
-              "
-              @click="OPTIONS.game.player.nation = n.id"
+                  : 'border-transparent bg-blur hover:border-gray-500',
+                nationLockLevel(n.id)
+                  ? 'opacity-50 cursor-not-allowed'
+                  : 'cursor-pointer',
+              ]"
+              @click="pickNation(n.id)"
             >
               <div class="flex items-center justify-between">
                 <p class="text-lg font-bold">{{ n.name }}</p>
                 <p
-                  v-if="OPTIONS.game.player.nation === n.id"
+                  v-if="nationLockLevel(n.id)"
+                  :data-nation-lock="n.id"
+                  class="text-xs font-bold text-amber-300"
+                >
+                  🔒 Libera no nível {{ nationLockLevel(n.id) }}
+                </p>
+                <p
+                  v-else-if="OPTIONS.game.player.nation === n.id"
                   class="text-sm font-bold"
                 >
                   ✓ Escolhida
@@ -128,6 +163,23 @@
               <option value="archipelago">Arquipélagos</option>
             </select>
           </div>
+          <label
+            class="flex items-start gap-2 cursor-pointer"
+            data-map-wrap
+            title="Os hexágonos da borda direita ficam ao lado dos da esquerda"
+          >
+            <input
+              type="checkbox"
+              class="mt-1.5 cursor-pointer"
+              v-model="OPTIONS.map.wrap"
+            />
+            <span class="flex flex-col">
+              <span class="text-lg font-bold">Bordas interligadas</span>
+              <span class="text-xs opacity-70">
+                Atravesse a borda direita e chegue à esquerda.
+              </span>
+            </span>
+          </label>
           <div class="flex flex-col w-full gap-2">
             <H2>Impérios</H2>
             <input
@@ -162,6 +214,10 @@
   import { useSave } from '../use/save'
   import { computed } from 'vue'
   import { HistoryIADifficulty } from '../types/ia'
+  import { HistoryNationId } from '../types/nation'
+  import { useProfile } from '../use/profile'
+  import { useProfileStore } from '../store/profile'
+  import { RESOURCE_LEVELS_LIST, getLevelFactor } from '../use/handicap'
   import { HistoryMapCreateOptions } from '../types/map'
 
   const SIZE_NAMES = {
@@ -200,6 +256,28 @@
   ]
 
   const OPTIONS = useOptionsState()
+  const profile = useProfile()
+  const PROFILE = useProfileStore()
+
+  /** The level a nation still waits for, or 0 when the player may pick it. */
+  const nationLockLevel = (id: HistoryNationId): number => {
+    void PROFILE.xp
+
+    if (profile.isRewardUnlocked('nation', id)) return 0
+
+    return (
+      profile.getNextRewards().find((r) => r.kind === 'nation' && r.id === id)
+        ?.level ?? 0
+    )
+  }
+
+  const pickNation = (id: HistoryNationId) => {
+    if (!nationLockLevel(id)) OPTIONS.game.player.nation = id
+  }
+
+  // a nation picked before (or by a profile reset) that is locked now
+  if (nationLockLevel(OPTIONS.game.player.nation))
+    OPTIONS.game.player.nation = 'agrarian'
   const nation = useNation()
   const autoSave = useSave()
 
@@ -208,6 +286,14 @@
   // the auto-saved game, if any (production builds only)
   const saved = autoSave.read()
   const summary = saved ? autoSave.getSummary(saved) : null
+
+  const resourceLevelText = computed(() => {
+    const factor = getLevelFactor(OPTIONS.game.resourceLevel ?? 2)
+
+    return factor === 1
+      ? 'A IA ganha recursos na mesma quantidade que você.'
+      : `A IA ganha ${Math.round(factor * 100)}% dos recursos que você ganharia.`
+  })
 
   const difficultyText = computed(
     () =>

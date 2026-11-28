@@ -29,6 +29,7 @@ export const useOptionsState = defineStore('options', {
       size: 'medium',
       type: 'pangea',
       radius: 100,
+      wrap: true,
     },
     game: {
       playersCount: MAP_SIZES.medium.empires,
@@ -41,6 +42,8 @@ export const useOptionsState = defineStore('options', {
       },
       barbarians: MAP_SIZES.medium.barbarians,
       difficulty: 'medium',
+      // the IAs earn as much as the human
+      resourceLevel: 2,
     },
     debug: import.meta.env.DEV,
   }),

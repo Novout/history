@@ -13,6 +13,8 @@ export interface ApplicatonState {
   viewport: Viewport | null
   terrainContainer: Container | null
   terrain: HistoryTerrain[]
+  /** Columns of a map that wraps around its left and right edges; 0 when it does not */
+  wrapWidth: number
   player: HistoryPlayer | null
   IA: HistoryPlayer[]
   barbarians: HistoryPlayer[]

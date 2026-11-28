@@ -8,6 +8,7 @@ import { useRecruit } from './recruit'
 import { useTrade } from './trade'
 import { useWonders } from './wonders'
 import { useDefines } from './defines'
+import { useHandicap } from './handicap'
 
 export { GOLD_DEFINE }
 
@@ -69,7 +70,10 @@ export const useGold = () => {
    * below 0. There is no debt: a broke empire just cannot buy or rush.
    */
   const collectGold = (p: HistoryPlayer) => {
-    p.gold = Math.max(0, getGold(p) + getGoldIncome(p))
+    // the difficulty (1-5) scales what the IA empires earn
+    const income = useHandicap().scaleGain(p, getGoldIncome(p))
+
+    p.gold = Math.max(0, getGold(p) + income)
   }
 
   /** Gold that finishes an order now: its missing production, priced. */

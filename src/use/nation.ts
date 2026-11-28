@@ -1,4 +1,5 @@
 import NATIONS_DEFINE from '../defines/nations.json'
+import LEVELS_DEFINE from '../defines/levels.json'
 import {
   HistoryNation,
   HistoryNationBonus,
@@ -8,6 +9,11 @@ import {
 import { HistoryPlayer } from '../types/player'
 
 const NATIONS = NATIONS_DEFINE as HistoryNation[]
+
+/** Nations a player level unlocks: only the human gets them, once earned. */
+const LEVEL_NATIONS = (LEVELS_DEFINE.rewards as { kind: string; id: string }[])
+  .filter((r) => r.kind === 'nation')
+  .map((r) => r.id)
 
 /** Bonus types multiplied together; the rest are added up. */
 const MULTIPLIED: HistoryNationBonusType[] = [
@@ -27,8 +33,15 @@ export const useNation = () => {
   const getNation = (id?: HistoryNationId): HistoryNation | undefined =>
     NATIONS.find((n) => n.id === id)
 
-  const getRandomNationId = (): HistoryNationId =>
-    NATIONS[Math.floor(Math.random() * NATIONS.length)].id
+  /**
+   * A nation for an IA: never one a player level unlocks (levels.json
+   * rewards), those are the human's to earn.
+   */
+  const getRandomNationId = (): HistoryNationId => {
+    const open = NATIONS.filter((n) => !LEVEL_NATIONS.includes(n.id))
+
+    return open[Math.floor(Math.random() * open.length)].id
+  }
 
   const getBonuses = (
     p: HistoryPlayer | null | undefined,

@@ -21,4 +21,6 @@ export interface HistoryGameOptions {
   barbarians: number
   /** IA aggressiveness (older saves have none: medium) */
   difficulty: HistoryIADifficulty
+  /** Difficulty 1-5: how much the IAs earn (older saves have none: 2) */
+  resourceLevel: 1 | 2 | 3 | 4 | 5
 }

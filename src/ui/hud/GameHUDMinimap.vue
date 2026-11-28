@@ -58,6 +58,7 @@
   import { useOptionsState } from '../../store/options'
   import { useMap } from '../../use/map'
   import { useMinimap } from '../../use/minimap'
+  import { useWrap } from '../../use/wrap'
 
   const WIDTH = 260
   const HEIGHT = 170
@@ -72,6 +73,7 @@
   const OPTIONS = useOptionsState()
   const map = useMap()
   const minimap = useMinimap()
+  const wrap = useWrap()
 
   const canvas = ref<HTMLCanvasElement | null>(null)
   const zoom = ref(1)
@@ -207,11 +209,17 @@
     if (viewport) {
       ctx.strokeStyle = '#ffd23f'
       ctx.lineWidth = 1.5
-      ctx.strokeRect(
-        sx(viewport.left),
-        sy(viewport.top),
-        viewport.worldScreenWidth * scale,
-        viewport.worldScreenHeight * scale
+      // a wrapping map: the box also shows on the other side of the edge
+      const period = APP.wrapWidth ? wrap.getPeriod() : 0
+      const shifts = period ? [-period, 0, period] : [0]
+
+      shifts.forEach((shift) =>
+        ctx.strokeRect(
+          sx(viewport.left + shift),
+          sy(viewport.top),
+          viewport.worldScreenWidth * scale,
+          viewport.worldScreenHeight * scale
+        )
       )
     }
   }

@@ -5,6 +5,7 @@ import {
 } from '../types/map'
 import { useApplicationStore } from '../store/application'
 import { usePlayer } from './player'
+import { HistoryContainer } from '../types/sprite'
 
 /** Terrain colours of the minimap, close to the land textures. */
 export const MINIMAP_TERRAIN_COLORS: Record<HistoryTerrainType, string> = {
@@ -158,12 +159,17 @@ export const useMinimap = () => {
       return d < b ? h : best
     }, undefined)
 
-  /** Hex centres in map coordinates, read from the Pixi scene. */
+  /**
+   * Hex centres in map coordinates, read from the Pixi scene: where each hex
+   * sits on the map (`baseX`), not where a wrapping map moved it.
+   */
   const getPositions = () =>
     APP.terrain.map((t) => {
-      const hex = APP.terrainContainer?.children[t.id]
+      const hex = APP.terrainContainer?.children[t.id] as
+        | HistoryContainer
+        | undefined
 
-      return { x: hex?.x ?? 0, y: hex?.y ?? 0 }
+      return { x: hex?.baseX ?? hex?.x ?? 0, y: hex?.y ?? 0 }
     })
 
   return {

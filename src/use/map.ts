@@ -23,11 +23,15 @@ import CONTINENTS_DEFINE from '../defines/terrain/generate/continents.json'
 import ARCHIPELAGO_DEFINE from '../defines/terrain/generate/archipelago.json'
 import { MAP_SIZES } from '../store/options'
 import { useWonders } from './wonders'
+import { useWrap } from './wrap'
 
 /** Border of a hex that has an owner, in the owner's colour. */
 export const TERRITORY_BORDER = 3
 /** How much thicker a hex border gets under the mouse. */
 export const HOVER_BORDER_EXTRA = 2
+
+/** Visibility the trade routes were last drawn with. */
+let lastVisibility: HistoryVisibility[] = []
 
 export const useMap = () => {
   const APP = useApplicationStore()
@@ -59,8 +63,14 @@ export const useMap = () => {
     const define = CONTINENTS_DEFINE
     const sea = new Set<string>()
     const channel = Math.max(1, Math.round(width * define.channel))
+    // a wrapping map joins the two edges: a second sea runs down the first
+    // column, or the continents would meet across the edge
+    const wrap = !!APP.wrapWidth
+
+    if (wrap) for (let y = 0; y < height; y++) sea.add(`0,${y}`)
+
     // at least two land columns on each side
-    const min = 2
+    const min = wrap ? 3 : 2
     const max = Math.max(min, width - channel - 2)
 
     let start = Math.floor((width - channel) / 2)
@@ -94,7 +104,17 @@ export const useMap = () => {
    * Neighbours of a hex in map coordinates. Matches `utils.isAdjacentHex`:
    * map widths are even, so a hex's id parity is its column parity.
    */
-  const getNeighbourCoords = (x: number, y: number): [number, number][] =>
+  const getNeighbourCoords = (x: number, y: number): [number, number][] => {
+    const width = APP.wrapWidth
+    const coords = getRawNeighbourCoords(x, y)
+
+    // a wrapping map: the first and last columns are neighbours
+    return width
+      ? coords.map(([nx, ny]) => [((nx % width) + width) % width, ny])
+      : coords
+  }
+
+  const getRawNeighbourCoords = (x: number, y: number): [number, number][] =>
     x % 2 === 0
       ? [
           [x, y - 1],
@@ -319,6 +339,8 @@ export const useMap = () => {
     })
     target.x = x
     target.y = y
+    // where the hex sits on the map; a wrapping map moves x (useWrap)
+    target.baseX = x
     target.id = options.id
     target.eventMode = 'static'
     target.cursor = 'pointer'
@@ -494,6 +516,9 @@ export const useMap = () => {
   const create = (opts: HistoryMapCreateOptions, saved?: HistoryTerrain[]) => {
     const { width, height } = getSize()
 
+    // set first: map generation already needs the neighbours across the edge
+    APP.wrapWidth = opts.wrap ? width : 0
+
     let ID = 0
     const placed = new Map<string, string>()
 
@@ -575,6 +600,9 @@ export const useMap = () => {
     routes.type = 'routes'
     routes.eventMode = 'none'
     APP.viewport?.addChild(routes)
+
+    // a wrapping map keeps the hexes around the camera every frame
+    if (APP.wrapWidth) APP.context?.ticker.add(() => useWrap().update())
   }
 
   const getRoutesLayer = () =>
@@ -600,8 +628,13 @@ export const useMap = () => {
     )
   }
 
+  /** Redraws the routes with the last visibility (hexes moved, useWrap). */
+  const redrawTradeRoutes = () => drawTradeRoutes(lastVisibility)
+
   /** Gold lines for the trade routes the human sees. */
   const drawTradeRoutes = (visibility: HistoryVisibility[]) => {
+    lastVisibility = visibility
+
     const layer = getRoutesLayer()
 
     if (!layer) return
@@ -742,6 +775,7 @@ export const useMap = () => {
     explore,
     focusOn,
     isRouteShown,
+    redrawTradeRoutes,
     load,
   }
 }

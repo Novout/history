@@ -221,8 +221,17 @@ describe('rewards', () => {
     expect(useProfile().isRewardUnlocked('biome', 'pangea')).toBe(true)
   })
 
-  it('has no rewards yet, ready for nations and biomes', () => {
-    expect(useProfile().getUnlockedRewards()).toEqual([])
-    expect(useProfile().getNextRewards()).toEqual([])
+  it('holds the Caravaneira back until level 5', () => {
+    expect(useProfile().isRewardUnlocked('nation', 'caravan')).toBe(false)
+    expect(useProfile().getNextRewards()).toEqual([
+      expect.objectContaining({ level: 5, kind: 'nation', id: 'caravan' }),
+    ])
+
+    // the XP to reach level 5
+    useProfileStore().xp = [1, 2, 3, 4].reduce((s, l) => s + getLevelXp(l), 0)
+
+    expect(useProfile().getProgress().level).toBe(5)
+    expect(useProfile().isRewardUnlocked('nation', 'caravan')).toBe(true)
+    expect(useProfile().getUnlockedRewards('nation')).toHaveLength(1)
   })
 })

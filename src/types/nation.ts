@@ -1,7 +1,12 @@
 import { HistoryResourcesType } from './map'
 
 export type HistoryNationId =
-  'agrarian' | 'militarist' | 'mercantile' | 'expansionist' | 'industrial'
+  | 'agrarian'
+  | 'militarist'
+  | 'mercantile'
+  | 'expansionist'
+  | 'industrial'
+  | 'caravan'
 
 /**
  * One bonus of a nation. Bonuses on the player's stats are applied when the
@@ -24,6 +29,10 @@ export type HistoryNationBonus = { label: string } & (
   | { type: 'attack'; value: number }
   /** Multiplies the damage the player's squads take */
   | { type: 'defense'; value: number }
+  /** Influence given at once for every trade route the player opens */
+  | { type: 'routeInfluence'; value: number }
+  /** Gold per round for every trade route the player takes part in */
+  | { type: 'routeGold'; value: number }
 )
 
 export type HistoryNationBonusType = HistoryNationBonus['type']

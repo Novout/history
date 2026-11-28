@@ -44,6 +44,7 @@ export interface HistorySaveSummary {
   size: HistoryMapCreateOptions['size']
   type: HistoryMapCreateOptions['type']
   difficulty: HistoryGameOptions['difficulty']
+  resourceLevel: HistoryGameOptions['resourceLevel']
   savedAt: number
 }
 
@@ -151,6 +152,7 @@ export const useSave = (
     size: save.options.map.size,
     type: save.options.map.type,
     difficulty: save.options.game.difficulty ?? 'medium',
+    resourceLevel: save.options.game.resourceLevel ?? 2,
     savedAt: save.savedAt,
   })
 

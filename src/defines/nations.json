@@ -48,5 +48,15 @@
       { "type": "structureCost", "value": 0.7, "label": "Construções custam 30% menos" },
       { "type": "militaryCapability", "value": 3, "label": "+3 de capacidade militar" }
     ]
+  },
+  {
+    "id": "caravan",
+    "name": "Caravaneira",
+    "description": "Caravanas que levam o nome do império a terras distantes.",
+    "bonuses": [
+      { "type": "routeInfluence", "value": 50, "label": "+50 de influência a cada rota comercial aberta" },
+      { "type": "routeGold", "value": 2, "label": "+2 de ouro por rodada em cada rota comercial" },
+      { "type": "tradeRoutes", "value": 1, "label": "+1 rota comercial" }
+    ]
   }
 ]
