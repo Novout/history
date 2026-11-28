@@ -25,6 +25,8 @@ pnpm format     # Prettier on src/**/*.{vue,ts}
 
 Unit tests use **Vitest** with happy-dom (config in `vite.config.ts`). `pnpm type-check` runs `vue-tsc --noEmit` (also run by `pnpm build`). TypeScript is pinned to 6.x because vue-tsc does not support TS 7 yet.
 
+`vite build` splits Vue/Pinia (`vue` chunk) and the other small libraries (`vendor`) out of the app chunk (`build.rolldownOptions.output.codeSplitting` in `vite.config.ts`), which keeps every chunk under the 500 kB warning. Never put Pixi in a group: it registers its extensions as side effects in module order, and a split Pixi chunk breaks at runtime (blank page, `Cannot read properties of undefined (reading 'add')`). Check a build change with `npx vite preview`, not only the build output.
+
 ## Code style
 
 - Prettier: 2-space indent, single quotes, **no semicolons**, indented `<script>`/`<style>` in Vue files.

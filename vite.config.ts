@@ -49,5 +49,23 @@ export default defineConfig({
   },
   build: {
     emptyOutDir: true,
+    rolldownOptions: {
+      output: {
+        // Vue and the small libraries in their own cached chunks. Pixi keeps
+        // its default chunking: it registers its extensions as side effects in
+        // module order, and splitting it into groups breaks that at runtime.
+        codeSplitting: {
+          groups: [
+            { name: 'vue', test: /node_modules[\\/](@vue|vue|pinia|vue-.*)[\\/]/ },
+            {
+              name: 'vendor',
+              test: (id: string) =>
+                id.includes('node_modules') &&
+                !/[\\/](pixi\.js|@pixi|pixi-viewport)[\\/]/.test(id),
+            },
+          ],
+        },
+      },
+    },
   },
 })

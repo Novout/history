@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite --port 3000",
     "build": "vue-tsc --noEmit && vite build",
-    "preview": "vite build && vite preview --port 5000",
+    "preview": "vite build && vite preview",
     "type-check": "vue-tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
