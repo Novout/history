@@ -45,7 +45,8 @@ const STRUCTURE_BY_TERRAIN: Partial<
   water: 'fishery',
   // land with nothing else to give hosts the academies
   snow: 'academy',
-  tundra: 'academy',
+  // influence for annexing more land
+  tundra: 'altar',
 }
 
 // Economy first, then the army, then trade and the late technologies.
@@ -65,6 +66,7 @@ const RESEARCH_ORDER: HistoryTechnologyId[] = [
   'heavy_metals',
   'writing',
   'education',
+  'unity',
   'center_3',
   'navigation',
   'dragons',

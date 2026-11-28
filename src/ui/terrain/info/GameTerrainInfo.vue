@@ -256,6 +256,7 @@
             class="flex flex-col gap-1 w-full"
             v-else-if="
               !terrain.city &&
+              !terrain.wonder &&
               terrain.owner === APP.player?.name &&
               !terrain.structure
             "
@@ -418,6 +419,36 @@
                 Requer a tecnologia {{ lockedBy('academy') }}
               </p>
             </div>
+            <div
+              v-if="ALTAR_DEFINE.isBuildable.includes(terrain.type)"
+              data-structure="altar"
+              class="flex flex-wrap items-center gap-2 mt-5"
+              :class="lockedBy('altar') ? 'opacity-50 pointer-events-none' : ''"
+            >
+              <IconAltar class="w-8 h-8" />
+              <Button @click="APP.setStructure(APP.player, 'altar', terrain)"
+                >Altar</Button
+              >
+              <Food
+                >{{ player.getStructureCost('altar', APP.player).food }}
+              </Food>
+              <Production>{{
+                player.getStructureCost('altar', APP.player).production
+              }}</Production>
+              <Button
+                class="!py-1 !px-2"
+                :data-buy="'altar'"
+                title="Comprar com ouro"
+                @click="buy('altar')"
+                ><Gold>{{
+                  gold.getStructureGoldCost('altar', APP.player)
+                }}</Gold></Button
+              >
+              <Influence>+{{ ALTAR_DEFINE.resources.influence[0] }}</Influence>
+              <p v-if="lockedBy('altar')" class="w-full text-xs">
+                Requer a tecnologia {{ lockedBy('altar') }}
+              </p>
+            </div>
           </div>
           <div
             class="flex flex-col gap-1 w-full"
@@ -452,6 +483,11 @@
               :terrain="terrain"
               :define="ACADEMY_DEFINE"
             />
+            <GameTerrainInfoStructureItem
+              v-if="terrain.structure === 'altar'"
+              :terrain="terrain"
+              :define="ALTAR_DEFINE"
+            />
           </div>
           <GameTerrainInfoUnits
             v-if="
@@ -478,6 +514,7 @@
   import FISHERY_DEFINE from '../../../defines/buildings/fishery.json'
   import ACADEMIC_CENTER_DEFINE from '../../../defines/buildings/academic_center.json'
   import ACADEMY_DEFINE from '../../../defines/buildings/academy.json'
+  import ALTAR_DEFINE from '../../../defines/buildings/altar.json'
   import { useDefines } from '../../../use/defines'
   import { useTechnology } from '../../../use/technology'
   import { useGold } from '../../../use/gold'

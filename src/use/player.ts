@@ -195,7 +195,14 @@ export const usePlayer = () => {
   const getInfluence = (player: HistoryPlayer | null) => {
     if (player === null) return 0.0
 
-    const add = player.influenceBase * getMultiplier(player, 'influence')
+    // the base, plus what buildings give (the Altar)
+    const buildings = getTerritories(player).reduce(
+      (sum, t) =>
+        sum + (t.structure ? getStructureValue(t, t.structure).influence : 0),
+      0
+    )
+    const add =
+      (player.influenceBase + buildings) * getMultiplier(player, 'influence')
 
     const sub = getUnitsMaintenance(player, 'influence')
 
@@ -254,6 +261,11 @@ export const usePlayer = () => {
         return {
           food: COST_DEFINE.CONSTRUCTION_FISHERY_UPGRADE_FOOD[0],
           production: COST_DEFINE.CONSTRUCTION_FISHERY_UPGRADE_PRODUCTION[0],
+        }
+      case 'altar':
+        return {
+          food: COST_DEFINE.CONSTRUCTION_ALTAR_UPGRADE_FOOD[0],
+          production: COST_DEFINE.CONSTRUCTION_ALTAR_UPGRADE_PRODUCTION[0],
         }
       case 'academy':
         return {

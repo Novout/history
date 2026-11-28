@@ -119,6 +119,7 @@
     fishery: 'Pesqueiro',
     academic_center: 'Centro Acadêmico',
     academy: 'Academia',
+    altar: 'Altar',
   }
   const UNIT_NAMES: Record<string, string> = {
     archer: 'Arqueiro',

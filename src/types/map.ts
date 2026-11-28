@@ -3,7 +3,7 @@ import { HistoryUnit } from './units'
 export type HistoryTerrainType =
   'forest' | 'plain' | 'water' | 'snow' | 'tundra'
 export type HistoryTerrainStructure =
-  'farm' | 'lumber' | 'fishery' | 'academic_center' | 'academy'
+  'farm' | 'lumber' | 'fishery' | 'academic_center' | 'academy' | 'altar'
 export type HistoryTerrainGenerate =
   'pangea' | 'continents' | 'archipelago' | 'continents'
 

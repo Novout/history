@@ -356,11 +356,25 @@ describe('useIA', () => {
       expect(at(2, 2).structure).toBeUndefined()
     })
 
+    it('builds altars on tundra, after Unidade only', () => {
+      rich(ia)
+      at(2, 1).owner = ia.name
+      at(2, 1).type = 'tundra'
+
+      ia.technologies = ia.technologies.filter((t) => t !== 'unity')
+      useIA().buildStructures(ia, personality())
+      expect(at(2, 1).structure).toBeUndefined()
+
+      ia.technologies.push('unity')
+      useIA().buildStructures(ia, personality())
+      expect(at(2, 1).structure).toBe('altar')
+    })
+
     it('builds no academy before Educação', () => {
       rich(ia)
       ia.technologies = ia.technologies.filter((t) => t !== 'education')
       at(2, 1).owner = ia.name
-      at(2, 1).type = 'tundra'
+      at(2, 1).type = 'snow'
 
       useIA().buildStructures(ia, personality())
 

@@ -144,6 +144,14 @@
     }
   },
   {
+    "id": "unity",
+    "name": "Unidade",
+    "description": "Ritos e altares que unem o povo em torno do império.",
+    "cost": 10,
+    "requires": ["writing"],
+    "unlocks": { "structures": ["altar"], "units": [], "features": [] }
+  },
+  {
     "id": "masonry",
     "name": "Alvenaria",
     "description": "Pedra talhada para muralhas mais altas e fortes.",

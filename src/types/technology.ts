@@ -16,6 +16,7 @@ export type HistoryTechnologyId =
   | 'center_3'
   | 'masonry'
   | 'militarism'
+  | 'unity'
   | 'navigation'
   | 'education'
   | 'advanced_agriculture'
