@@ -10,6 +10,7 @@ import { useUtils } from './utils'
 import { useDefines } from './defines'
 import { HistoryUnitType } from '../types/units'
 import COST_DEFINE from '../defines/cost.json'
+import CITY_DEFINE from '../defines/city.json'
 import { HistoryContainer } from '../types/sprite'
 import { useNation } from './nation'
 import { useTrade } from './trade'
@@ -207,14 +208,23 @@ export const usePlayer = () => {
     return add - sub
   }
 
+  /**
+   * Units a city adds to its owner's military capacity: each level of its
+   * military academy (src/defines/city.json).
+   */
+  const getCityMilitaryCapacity = (terrain: HistoryTerrain): number =>
+    terrain.city
+      ? terrain.city.structure.militaryAcademy *
+        CITY_DEFINE.militaryCapacityPerAcademy
+      : 0
+
   const getMilitaryCapacity = (player: HistoryPlayer | null) => {
     if (player === null) return 0
 
-    const value = getTerritories(player).reduce((sum, acc) => {
-      return (sum += acc.city ? acc.city.structure.militaryAcademy * 6 : 0)
-    }, player.militaryCapability)
-
-    return value
+    return getTerritories(player).reduce(
+      (sum, t) => sum + getCityMilitaryCapacity(t),
+      player.militaryCapability
+    )
   }
 
   const getBaseStructureCost = (type: HistoryTerrainStructure) => {
@@ -593,6 +603,7 @@ export const usePlayer = () => {
   return {
     canEnter,
     getMultiplier,
+    getCityMilitaryCapacity,
     getTerritoryYield,
     isFogTerrain,
     isAdjacentTerritory,

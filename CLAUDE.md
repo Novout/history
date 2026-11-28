@@ -76,6 +76,9 @@ Events → battles → for each IA: `ia.runTurn` + collect resources → player 
 ### Structures
 Built on a terrain with `APP.setStructure(player, type, terrain)`: only on the player's own annexed land, never on a city, only on the terrain types in the building's `isBuildable` and once its technology is known. Costs are in `cost.json` (`usePlayer().getStructureCost`), income in `getStructureValue` (the building's `resources` level 0 plus the terrain's own). Farm (plain, food), Madeireira (forest, production), Pesqueiro (water, food), Academia (plain/forest/snow/tundra, science) and Centro Acadêmico (plain/forest, +20% science for the whole empire). A building's `multipliers` (level 0) add to the player's own in `usePlayer().getMultiplier(player, resource)`, which `getFood/getProduction/getInfluence/getScience` and recruit production use instead of `player.resources.multipliers`. The IA builds by terrain type (`STRUCTURE_BY_TERRAIN`: academies on snow and tundra).
 
+### Starting economy
+Every player's influence per round is `influenceBase` × multiplier: 8 for the human and the IAs (set in `game.start`, plus nation bonuses), 3 for barbarians. A new city (`APP.createCity`) takes its own yield from `src/defines/city.json`: 3 food, 3 production, 1 science, on top of its terrain and town hall. Military capacity is `militaryCapacityPerAcademy` (6) per academy level of each city (`usePlayer().getCityMilitaryCapacity`) plus `militaryCapability`. The city panel shows these same numbers (`getTerritoryYield`, `getCityMilitaryCapacity`).
+
 ### Data definitions (`src/defines/`)
 Game balance is data-driven via JSON: terrain types and map generation (`terrain/`), buildings (`buildings/`), units with line/stack/attack/HP/cost/maintenance (`units/`), AI personality (`factors/`, typed by `HistoryIAPersonality` in `src/types/ia.ts`), random names (`random/`) and costs (`cost.json`). Add new content here and wire it in `src/use/defines.ts`.
 

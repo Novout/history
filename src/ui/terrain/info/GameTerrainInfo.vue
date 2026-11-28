@@ -40,18 +40,16 @@
             <p>{{ terrain.city.structure.townHall }}</p>
             <p>
               Produção por Turno:
-              {{
-                terrain.city.resources.production + terrain.resources.production
-              }}
+              {{ player.getTerritoryYield(owner, terrain, 'production') }}
             </p>
             <p>
               Comida por Turno:
-              {{ terrain.city.resources.food + terrain.resources.food }}
+              {{ player.getTerritoryYield(owner, terrain, 'food') }}
             </p>
             <p>Ciência por Turno: {{ terrain.city.resources.science * 2 }}</p>
             <p>
               Capacidade Militar:
-              {{ terrain.city.structure.militaryAcademy * 5 }}
+              {{ player.getCityMilitaryCapacity(terrain) }}
             </p>
           </div>
           <GameTerrainInfoTrade :terrain="terrain" />
@@ -441,6 +439,10 @@
   const defines = useDefines()
 
   const terrain = computed(() => APP.terrain[APP.actives.terrain])
+  // the city's owner, for its yields (technology bonuses)
+  const owner = computed(() =>
+    terrain.value.owner ? player.getPlayer(terrain.value.owner) || null : null
+  )
 
   const cityName = ref(defines.getRandomCityName())
 

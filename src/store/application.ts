@@ -12,6 +12,7 @@ import { Color, Container, Graphics, Sprite, Text } from 'pixi.js'
 import { usePlayer } from '../use/player'
 import { useMap } from '../use/map'
 import COST_DEFINE from '../defines/cost.json'
+import CITY_DEFINE from '../defines/city.json'
 import { useDefines } from '../use/defines'
 import { useOptionsState } from './options'
 import { useCycleState } from './cycle'
@@ -242,11 +243,9 @@ export const useApplicationStore = defineStore('application', {
             (newPlayer && !player.isIA
               ? useOptionsState().game.player.capital
               : useDefines().getRandomCityName()),
+          // base yield of a new city: src/defines/city.json
           resources: {
-            influence: 0,
-            food: 1,
-            production: 1,
-            science: 1,
+            ...CITY_DEFINE.resources,
             multipliers: {
               influence: 1.0,
               food: 1.0,
