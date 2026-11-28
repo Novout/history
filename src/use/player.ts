@@ -126,19 +126,40 @@ export const usePlayer = () => {
       return sum + (bonus || 0)
     }, player.resources.multipliers[resource])
 
+  /**
+   * Food or production a hex of the player yields each round, before the
+   * multipliers: the city (terrain, city and town hall) or the structure on
+   * it. Bare annexed land yields nothing. A hex already yielding at least 1
+   * gets the technology bonus (Agricultura, Metais Pesados).
+   */
+  const getTerritoryYield = (
+    player: HistoryPlayer | null,
+    terrain: HistoryTerrain,
+    resource: 'food' | 'production'
+  ): number => {
+    const base =
+      (terrain.city
+        ? terrain.resources[resource] +
+          terrain.city.resources[resource] +
+          terrain.city.structure.townHall
+        : 0) +
+      (terrain.structure
+        ? getStructureValue(terrain, terrain.structure)[resource]
+        : 0)
+
+    return base >= 1
+      ? base + useTechnology().getTileYieldBonus(player, resource)
+      : base
+  }
+
   const getFood = (player: HistoryPlayer | null) => {
     if (player === null) return 0
 
     const add =
-      getTerritories(player).reduce((sum, acc) => {
-        return (sum +=
-          (acc.city
-            ? acc.resources.food +
-              acc.city.resources.food +
-              acc.city.structure.townHall
-            : 0) +
-          (acc.structure ? getStructureValue(acc, acc.structure).food : 0))
-      }, 0) * getMultiplier(player, 'food')
+      getTerritories(player).reduce(
+        (sum, t) => sum + getTerritoryYield(player, t, 'food'),
+        0
+      ) * getMultiplier(player, 'food')
 
     const sub = getUnitsMaintenance(player, 'food')
 
@@ -149,17 +170,10 @@ export const usePlayer = () => {
     if (player === null) return 0
 
     const add =
-      getTerritories(player).reduce((sum, acc) => {
-        return (sum +=
-          (acc.city
-            ? acc.resources.production +
-              acc.city.resources.production +
-              acc.city.structure.townHall
-            : 0) +
-          (acc.structure
-            ? getStructureValue(acc, acc.structure).production
-            : 0))
-      }, 0) * getMultiplier(player, 'production')
+      getTerritories(player).reduce(
+        (sum, t) => sum + getTerritoryYield(player, t, 'production'),
+        0
+      ) * getMultiplier(player, 'production')
 
     const sub = getUnitsMaintenance(player, 'production')
 
@@ -579,6 +593,7 @@ export const usePlayer = () => {
   return {
     canEnter,
     getMultiplier,
+    getTerritoryYield,
     isFogTerrain,
     isAdjacentTerritory,
     isAdjacentUnitOwnerTerritory,

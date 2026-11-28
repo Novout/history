@@ -246,7 +246,13 @@ describe('tree layout', () => {
     expect(links).toContainEqual({ from: 'center_2', to: 'center_3' })
     expect(links).toContainEqual({ from: 'fishing', to: 'navigation' })
     expect(links).toContainEqual({ from: 'writing', to: 'education' })
-    expect(links).toHaveLength(9)
+    expect(links).toContainEqual({
+      from: 'agriculture',
+      to: 'advanced_agriculture',
+    })
+    expect(links).toContainEqual({ from: 'blacksmith', to: 'heavy_metals' })
+    expect(links).toContainEqual({ from: 'engineering', to: 'heavy_metals' })
+    expect(links).toHaveLength(12)
   })
 
   it('never puts two technologies in the same place', () => {
@@ -256,14 +262,23 @@ describe('tree layout', () => {
     expect(new Set(places).size).toBe(nodes.length)
   })
 
-  it('keeps a technology on the row of its requirement when it has one', () => {
+  it('keeps a technology on the row of its requirement when it is free', () => {
     const nodes = useTechnology().getTreeLayout().nodes
     const row = (id: string) => nodes.find((n) => n.id === id)!.row
 
     expect(row('trade')).toBe(row('agriculture'))
-    expect(row('engineering')).toBe(row('woodworking'))
-    expect(row('center_2')).toBe(row('center_1'))
     expect(row('center_3')).toBe(row('center_2'))
+    // a requirement's row may be taken by a sibling pushed down: never above it
+    expect(row('center_2')).toBeGreaterThanOrEqual(row('center_1'))
+  })
+
+  it('pushes a technology down when a sibling took its row', () => {
+    const nodes = useTechnology().getTreeLayout().nodes
+    const row = (id: string) => nodes.find((n) => n.id === id)!.row
+
+    // Lavoura opens Comércio and Agricultura: the second one goes below
+    expect(row('advanced_agriculture')).toBeGreaterThan(row('agriculture'))
+    expect(row('engineering')).toBeGreaterThanOrEqual(row('woodworking'))
   })
 })
 

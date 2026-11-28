@@ -1,5 +1,6 @@
 import TECHNOLOGIES_DEFINE from '../defines/technologies.json'
 import { HistoryPlayer } from '../types/player'
+import { HistoryResourcesType } from '../types/map'
 import {
   HistoryTechnology,
   HistoryTechnologyId,
@@ -78,6 +79,9 @@ export const useTechnology = () => {
         case 'cityLimit':
           p.cityLimit += effect.value
           break
+        // read every round by getTileYieldBonus, nothing to keep
+        case 'tileYield':
+          break
       }
     })
   }
@@ -97,6 +101,25 @@ export const useTechnology = () => {
 
     return true
   }
+
+  /**
+   * Extra yield of a resource on each of the player's hexes that already
+   * yield at least 1 of it (Agricultura, Metais Pesados).
+   */
+  const getTileYieldBonus = (
+    p: HistoryPlayer | null | undefined,
+    resource: HistoryResourcesType
+  ): number =>
+    TECHNOLOGIES.filter((t) => hasTechnology(p, t.id)).reduce(
+      (sum, t) =>
+        sum +
+        (t.effects ?? []).reduce(
+          (s, e) =>
+            e.type === 'tileYield' && e.resource === resource ? s + e.value : s,
+          0
+        ),
+      0
+    )
 
   /** Highest wall level a player may build: 1 until Alvenaria, then all of them. */
   const getWallLimit = (p: HistoryPlayer | null | undefined): number =>
@@ -162,6 +185,7 @@ export const useTechnology = () => {
   return {
     getTier,
     getWallLimit,
+    getTileYieldBonus,
     getTreeLayout,
     getTechnologies,
     getTechnology,

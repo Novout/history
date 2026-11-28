@@ -91,7 +91,9 @@ export const makeUnits = (
 /**
  * A player for tests. It knows every technology unless `technologies` is
  * given, so tests about other rules are not blocked by research; technology
- * tests pass `technologies: []`.
+ * tests pass `technologies: []`. Technologies that raise hex yields every
+ * round (`tileYield`, Agricultura and Metais Pesados) are left out, so
+ * income tests keep their plain numbers.
  */
 export const makePlayer = (
   values: Partial<HistoryPlayer> = {}
@@ -105,6 +107,7 @@ export const makePlayer = (
   opinions: {},
   technologies: useTechnology()
     .getTechnologies()
+    .filter((t) => !t.effects?.some((e) => e.type === 'tileYield'))
     .map((t) => t.id),
   resources: makeResources({
     influence: 5,

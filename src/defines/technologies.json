@@ -1,7 +1,7 @@
 [
   {
     "id": "agriculture",
-    "name": "Agricultura",
+    "name": "Lavoura",
     "description": "Campos cultivados ao redor das cidades.",
     "cost": 4,
     "requires": [],
@@ -151,5 +151,37 @@
     "cost": 12,
     "requires": ["writing"],
     "unlocks": { "structures": ["academy"], "units": [], "features": [] }
+  },
+  {
+    "id": "advanced_agriculture",
+    "name": "Agricultura",
+    "description": "Rotação de culturas e irrigação nos campos.",
+    "cost": 15,
+    "requires": ["agriculture"],
+    "unlocks": { "structures": [], "units": [], "features": [] },
+    "effects": [
+      {
+        "type": "tileYield",
+        "resource": "food",
+        "value": 1,
+        "label": "+1 de alimento por hexágono produtivo"
+      }
+    ]
+  },
+  {
+    "id": "heavy_metals",
+    "name": "Metais Pesados",
+    "description": "Minas profundas e fundições de ferro e cobre.",
+    "cost": 20,
+    "requires": ["blacksmith", "engineering"],
+    "unlocks": { "structures": [], "units": [], "features": [] },
+    "effects": [
+      {
+        "type": "tileYield",
+        "resource": "production",
+        "value": 1,
+        "label": "+1 de produção por hexágono produtivo"
+      }
+    ]
   }
 ]

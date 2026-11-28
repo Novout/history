@@ -30,9 +30,7 @@ export const useRecruit = () => {
     const multiplier = owner ? player.getMultiplier(owner, 'production') : 1
 
     const production =
-      (terrain.resources.production +
-        terrain.city.resources.production +
-        terrain.city.structure.townHall) *
+      player.getTerritoryYield(owner || null, terrain, 'production') *
       multiplier
 
     return Math.max(1, production)

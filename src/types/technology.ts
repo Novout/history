@@ -17,6 +17,8 @@ export type HistoryTechnologyId =
   | 'masonry'
   | 'navigation'
   | 'education'
+  | 'advanced_agriculture'
+  | 'heavy_metals'
 
 /** Game features a technology can unlock, besides structures and units. */
 export type HistoryTechnologyFeature =
@@ -42,6 +44,8 @@ export interface HistoryTechnology {
 export type HistoryTechnologyEffect = { label: string } & (
   | { type: 'multiplier'; resource: HistoryResourcesType; value: number }
   | { type: 'cityLimit'; value: number }
+  /** +value on every own hex already yielding at least 1 of the resource */
+  | { type: 'tileYield'; resource: HistoryResourcesType; value: number }
 )
 
 /** What a technology can unlock, as asked by `isUnlocked`. */
