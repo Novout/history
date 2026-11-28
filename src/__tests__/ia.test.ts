@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useIA } from '../use/ia'
+import { useRecruit } from '../use/recruit'
 import { usePlayer } from '../use/player'
 import { useBattleStore } from '../store/battle'
 import { useCycleState } from '../store/cycle'
@@ -372,14 +373,31 @@ describe('useIA', () => {
       expect(usePlayer().getFood(ia) - upkeep).toBeGreaterThanOrEqual(0)
     })
 
-    it('creates a squad in a city and recruits into it', () => {
+    it('orders units in a city and gets them once the city trains them', () => {
       rich(ia)
 
       useIA().recruit(ia, personality(), [])
 
+      const order = useRecruit().getCityOrder(at(2, 2).id)
+      expect(order?.owner).toBe(ia.name)
+      expect(useRecruit().getQueuedUnits(ia).weight).toBe(6)
+      expect(ia.resources.food).toBeLessThan(500)
+
+      // the city trains the order with its production, round after round
+      for (let i = 0; i < 20 && useRecruit().getCityOrder(at(2, 2).id); i++)
+        useRecruit().runRecruitment()
+
       expect(at(2, 2).units?.owner).toBe(ia.name)
       expect(usePlayer().getAllUnitsCount(ia)).toBe(6)
-      expect(ia.resources.food).toBeLessThan(500)
+    })
+
+    it('does not order more while a city is training', () => {
+      rich(ia)
+
+      useIA().recruit(ia, personality(), [])
+      useIA().recruit(ia, personality(), [])
+
+      expect(APP().recruitQueue).toHaveLength(1)
     })
 
     it('does not leave an empty squad when it cannot recruit', () => {
@@ -500,7 +518,8 @@ describe('useIA', () => {
 
       const player = usePlayer()
       expect(player.getTerritories(ia).length).toBeGreaterThan(1)
-      expect(player.getAllUnitsCount(ia)).toBeGreaterThan(0)
+      // the units are in training
+      expect(useRecruit().getQueuedUnits(ia).count).toBeGreaterThan(0)
       expect(ia.resources.food).toBeGreaterThanOrEqual(0)
       expect(ia.resources.production).toBeGreaterThanOrEqual(0)
     })
@@ -511,6 +530,7 @@ describe('useIA', () => {
 
       for (let round = 1; round <= 30; round++) {
         useCycleState().round = round
+        useRecruit().runRecruitment()
         runTurn(ia)
 
         // what game.next() does after the IA plays

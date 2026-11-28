@@ -96,6 +96,13 @@ Shared TypeScript types (`map`, `player`, `units`, `battle`, `stores`, `actions`
 - Each fought round stores `battle.lastReport`: the game round, the battle round and the units (or wall/barrier pieces) each side lost. A wounded unit (fractional count) still counts as standing. The survivors are synced back to the squads on the map (`useBattle().syncSquad`).
 - After the round passes, `BATTLE.showPlayerRoundBattles()` opens the battle window on the human's battles still going or fought in the round that just passed (`getPlayerRoundBattles`); the window pages through them and shows the last round's losses and the winner.
 
+## Recruitment
+`src/use/recruit.ts`, orders in `APP.recruitQueue` (`HistoryRecruitOrder`).
+- `APP.recruitUnits(player, city, units)` checks capacity (units in training count too), pays the cost at once and queues the order. **One order per city at a time**; it returns false when refused.
+- An order needs its units' production cost (`getRequiredProduction`). Each round (`runRecruitment` in `next()`, after the battles) the city adds its production: terrain + city + town hall, times the player's production multiplier (`getCityProduction`, at least 1). So production decides how many rounds recruiting takes (`getRecruitRounds`, `getRoundsLeft`).
+- When done, the units join the city's squad (a new squad if there is none) and the human gets a toast. They wait while another player's squad or a squad in battle holds the city; the order is lost if the city falls or changes hands.
+- `GameRecruitProgress.vue` draws the progress bar and rounds left, in the city panel (with the time estimate before recruiting) and, compact, in the HUD city list.
+
 ## Squad movement
 - Water is annexable (for fisheries, `buildings/fishery.json`) but not accessible: squads never march into it, and `APP.attack` refuses hexes they cannot enter.
 - Squads raised in cities march **once per round** to an **adjacent** hex that is accessible, has no squad and is unowned or the player's own (`usePlayer().canMarch`). New squads start with `wasMoved: true`, so they march from the next round. Barbarians never march.
@@ -127,7 +134,7 @@ Shared TypeScript types (`map`, `player`, `units`, `battle`, `stores`, `actions`
 2. **War:** after `graceTurns`, declare war on the weakest neighbour it dislikes (opinion at most `OPINION.WAR`) when its own army is `warRatio` times stronger. One war at a time; barbarians are always hostile.
 3. **Expansion:** annex the best adjacent territory (one per round, like every player), paying influence and food while keeping the food reserve.
 4. **Defense:** build walls up to `wallLevelWhenThreatened` in cities with hostile squads next to them.
-5. **Recruitment:** keep a squad in every city, filling the military capacity (2 spearmen : 1 archer, catapults when there is room) without dropping below the reserves (unless threatened) or making income per round negative.
+5. **Recruitment:** order units in every city that is not already training, filling the military capacity (2 spearmen : 1 archer, catapults when there is room; units in training count) without dropping below the reserves (unless threatened) or making income per round negative (counting the upkeep of units in training).
 6. **Development:** found cities (not next to another city), farms on plains, lumber camps on forests, town hall upgrades, academy upgrades when the army is near capacity. While it has a spot for a new city (`getColonizeSpot`), it saves food for it: no annexing below `COLONIZE_FOOD` + reserve, no building on the spot, no town hall/academy upgrades and recruiting only in threatened cities.
 7. **Squads:** attack a neighbouring target if `attackRatio` times stronger (cities first), hold a threatened city, otherwise march one step (BFS) toward the closest target once at least `minSquadToMove` weight.
 

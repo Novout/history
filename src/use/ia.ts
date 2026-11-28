@@ -14,6 +14,7 @@ import { useDefines } from './defines'
 import { OPINION, useDiplomacy } from './diplomacy'
 import { usePlayer } from './player'
 import { useTrade } from './trade'
+import { useRecruit } from './recruit'
 import { useUtils } from './utils'
 
 type SquadUnitType = 'spearman' | 'archer' | 'catapult' | 'dragon'
@@ -509,8 +510,18 @@ export const useIA = () => {
 
     let food = p.resources.food
     let production = p.resources.production
-    let foodIncome = player.getFood(p)
-    let productionIncome = player.getProduction(p)
+    // units still in training will add their upkeep once they are done
+    const queued = useRecruit().getPlayerOrders(p)
+    const queuedUpkeep = (resource: 'food' | 'production') =>
+      queued.reduce(
+        (sum, order) =>
+          sum +
+          player.getUnitsMaintenanceInBaseResources(order.units, resource),
+        0
+      )
+
+    let foodIncome = player.getFood(p) - queuedUpkeep('food')
+    let productionIncome = player.getProduction(p) - queuedUpkeep('production')
     let weight = 0
 
     const foodReserve = keepReserve ? personality.foodReserve : 0
@@ -564,12 +575,18 @@ export const useIA = () => {
     const saving = !!getColonizeSpot(p)
 
     for (const city of cities) {
+      // units in training already use military capacity
       const capacity =
-        player.getMilitaryCapacity(p) - player.getAllUnitsCount(p)
+        player.getMilitaryCapacity(p) -
+        player.getAllUnitsCount(p) -
+        useRecruit().getQueuedUnits(p).weight
 
       if (capacity <= 0) return
 
       if (saving && !threatenedIds.includes(city.id)) continue
+
+      // one order at a time per city
+      if (useRecruit().getCityOrder(city.id)) continue
 
       if (city.units && (city.units.owner !== p.name || city.units.inCombat))
         continue
@@ -582,8 +599,6 @@ export const useIA = () => {
       )
 
       if (player.getUnitsCountInRecord(order) === 0) return
-
-      if (!city.units) APP.createSquad(p, city)
 
       APP.recruitUnits(p, city, order)
     }

@@ -5,6 +5,7 @@ import { HistoryPlayer } from './player'
 import { HistoryGameOptions } from './game'
 import { HistoryBattle } from './battle'
 import { HistoryTradeRoute } from './trade'
+import { HistoryRecruitOrder } from './recruit'
 
 export interface ApplicatonState {
   context: Application | null
@@ -15,6 +16,8 @@ export interface ApplicatonState {
   IA: HistoryPlayer[]
   barbarians: HistoryPlayer[]
   tradeRoutes: HistoryTradeRoute[]
+  /** Units being trained, one order per city */
+  recruitQueue: HistoryRecruitOrder[]
   actives: {
     terrain: number
     terrainClicked: boolean

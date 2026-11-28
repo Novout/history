@@ -18,6 +18,13 @@
           >{{ terrain.city?.name }} {{ terrain.city?.structure.townHall }}</H3
         >
       </div>
+      <GameRecruitProgress
+        v-if="recruit.getCityOrder(terrain.id)"
+        :order="recruit.getCityOrder(terrain.id)!"
+        compact
+        class="mt-1 cursor-pointer"
+        @click="onTerrainInfo(terrain.id)"
+      />
     </div>
     <H2 class="mt-3">Tropas</H2>
     <div
@@ -70,12 +77,14 @@
   import { useCycleState } from '../../store/cycle'
   import { useGame } from '../../use/game'
   import { usePlayer } from '../../use/player'
+  import { useRecruit } from '../../use/recruit'
 
   const CYCLE = useCycleState()
   const APP = useApplicationStore()
 
   const game = useGame()
   const player = usePlayer()
+  const recruit = useRecruit()
 
   const onTerrainInfo = async (index: number) => {
     APP.actives.terrain = index

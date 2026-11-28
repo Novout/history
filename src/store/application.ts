@@ -23,6 +23,7 @@ import { useBattleStore } from './battle'
 import { useBattle } from '../use/battle'
 import { useDiplomacy } from '../use/diplomacy'
 import { useNation } from '../use/nation'
+import { useRecruit } from '../use/recruit'
 
 export const useApplicationStore = defineStore('application', {
   state: (): ApplicatonState => ({
@@ -33,6 +34,7 @@ export const useApplicationStore = defineStore('application', {
     player: null,
     IA: [],
     tradeRoutes: [],
+    recruitQueue: [],
     barbarians: [],
     actives: {
       terrain: -1,
@@ -447,17 +449,38 @@ export const useApplicationStore = defineStore('application', {
         this.terrain[terrain.id].units = undefined
       }
     },
+    /**
+     * Pays for `units` and puts them in the city's recruit queue; the city's
+     * production trains them over the next rounds (`useRecruit`). One order
+     * per city. Returns false if the order is refused.
+     */
     recruitUnits(
       player: HistoryPlayer | null,
       terrain: HistoryTerrain,
       units: Record<HistoryUnitType, number>
-    ) {
-      if (!player) return
+    ): boolean {
+      if (!player) return false
+
+      const recruit = useRecruit()
+      const city = this.terrain[terrain.id]
+
+      if (!city?.city || city.owner !== player.name) return false
+      if (usePlayer().getUnitsCountInRecord(units) === 0) return false
+
+      if (recruit.getCityOrder(city.id)) {
+        if (!player.isIA)
+          useToast().error('Esta cidade já está recrutando tropas!')
+
+        return false
+      }
 
       const { food, production, science, influence } =
         useUnits().getRecruitCost(units)
 
-      const count = usePlayer().getAllUnitsCount(player)
+      // units still in training count against the military capacity too
+      const count =
+        usePlayer().getAllUnitsCount(player) +
+        recruit.getQueuedUnits(player).weight
 
       if (
         count + usePlayer().getUnitsCountInRecord(units) >
@@ -468,31 +491,29 @@ export const useApplicationStore = defineStore('application', {
             'Você não pode recrutar mais do que a sua capacidade militar!'
           )
 
-        return
+        return false
       }
 
       if (
-        player.resources.food >= food &&
-        player.resources.production >= production &&
-        player.resources.science >= science &&
-        player.resources.influence >= influence
+        player.resources.food < food ||
+        player.resources.production < production ||
+        player.resources.science < science ||
+        player.resources.influence < influence
       ) {
-        if (this.terrain[terrain.id]?.units) {
-          this.terrain[terrain.id].units!.spearman.count += units.spearman
-          this.terrain[terrain.id].units!.archer.count += units.archer
-          this.terrain[terrain.id].units!.dragon.count += units.dragon
-          this.terrain[terrain.id].units!.catapult.count += units.catapult
+        if (!player.isIA)
+          useToast().error('Você não possui recursos suficientes para recrutar!')
 
-          player.resources.food -= food
-          player.resources.production -= production
-          player.resources.influence -= influence
-          player.resources.science -= science
-
-          this.setSquadSprite(terrain)
-        }
-      } else if (!player.isIA) {
-        useToast().error('Você não possui recursos suficientes para recrutar!')
+        return false
       }
+
+      player.resources.food -= food
+      player.resources.production -= production
+      player.resources.influence -= influence
+      player.resources.science -= science
+
+      recruit.enqueue(player, city, units)
+
+      return true
     },
     removeSquadFromTerrain(terrain: HistoryTerrain) {
       this.terrain[terrain.id].units = undefined

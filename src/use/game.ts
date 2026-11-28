@@ -16,6 +16,7 @@ import { useSquads } from './squads'
 import { useDiplomacy } from './diplomacy'
 import { useNation } from './nation'
 import { useTrade } from './trade'
+import { useRecruit } from './recruit'
 
 export const useGame = () => {
   const APP = useApplicationStore()
@@ -156,6 +157,8 @@ export const useGame = () => {
 
     useDiplomacy().runRound()
     useTrade().validateRoutes()
+    // cities put their production into the units they are training
+    useRecruit().runRecruitment()
 
     APP.IA.forEach((p) => {
       ia.runTurn(p)
