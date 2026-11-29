@@ -53,6 +53,7 @@ beforeEach(() => {
   me.resources.production = 100
   me.resources.science = 0
   me.players.known.push(ia.name)
+  ia.players.known.push(me.name)
 })
 
 afterEach(() => {

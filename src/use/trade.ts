@@ -41,6 +41,12 @@ export const useTrade = () => {
         (r.fromOwner === b.name && r.toOwner === a.name)
     )
 
+  /**
+   * Whether `p` may trade with `name`: a living empire (no barbarians), not
+   * at war, and met by both sides. Knowing the other is not enough: an IA
+   * may have seen the human before the human met it, and neither opens nor
+   * receives a route until both have met.
+   */
   const isPartner = (p: HistoryPlayer, name: string) => {
     const other = player.getPlayer(name)
 
@@ -50,6 +56,7 @@ export const useTrade = () => {
       !other.isBarbarian &&
       other.name !== p.name &&
       p.players.known.includes(name) &&
+      other.players.known.includes(p.name) &&
       useDiplomacy().getRelation(p, name) !== 'enemy'
     )
   }

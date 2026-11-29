@@ -193,7 +193,7 @@ The player's XP is kept between games in `useProfileStore` (`src/store/profile.t
 
 ## Trade routes
 `src/use/trade.ts`, routes in `APP.tradeRoutes` (`HistoryTradeRoute`: origin and destination city ids and owners), bonuses in `src/defines/trade.json`.
-- A city opens a route to a city of another player it knows and is not at war with (no barbarians). **Each city takes part in one route at most**, as origin or destination.
+- A city opens a route to a city of another player both sides have met (each has the other in `players.known`; `isPartner`) and is not at war with (no barbarians). An IA can know the human one way (`meetNeighbours`) before the human met it: until then it neither opens a route to the human nor receives one. **Each city takes part in one route at most**, as origin or destination.
 - Anyone may open routes, no technology needed. A player opens at most `routesPerPlayer` (2) routes, plus the `tradeRoutes` nation bonus (Mercantil +2) and Comércio (+2). Only routes it opened count (`getOpenedRoutes`), not routes others open to its cities. The HUD shows opened/limit.
 - Each round the origin's owner gets `origin` food/production and the destination's owner `destination` (added in `usePlayer().getFood/getProduction` via `getTradeBonus`). Trade partners also get `OPINION_PER_ROUND.TRADE`.
 - War between the owners cancels their routes (`diplomacy.declareWar` → `cancelRoutesBetween`); `validateRoutes()` (each round in `next()`) drops routes whose cities fell or changed hands, and `getTradeBonus` ignores them right away.

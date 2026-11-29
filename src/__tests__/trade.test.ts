@@ -74,6 +74,25 @@ describe('partners', () => {
     expect(useTrade().getPartnerCities(me)).toEqual([])
   })
 
+  it('leave out a player the other side has not met yet', () => {
+    // IA 2 saw the human first: the human has not met it
+    me.players.known = me.players.known.filter((n) => n !== ia2.name)
+
+    expect(
+      useTrade()
+        .getPartnerCities(ia2)
+        .some((t) => t.owner === me.name)
+    ).toBe(false)
+    expect(useTrade().createRoute(ia2, at(5, 0), at(0, 0))).toBe(false)
+  })
+
+  it('open once both sides have met', () => {
+    me.players.known = me.players.known.filter((n) => n !== ia2.name)
+    useDiplomacy().meet(me, ia2)
+
+    expect(useTrade().createRoute(ia2, at(5, 0), at(0, 0))).toBe(true)
+  })
+
   it('include allies', () => {
     useDiplomacy().makeAlliance(me, ia1)
 
