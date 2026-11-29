@@ -8,6 +8,7 @@ import { usePlayer } from '../use/player'
 import { useUtils } from '../use/utils'
 import { useDiplomacy } from '../use/diplomacy'
 import { useNation } from '../use/nation'
+import { useBarbarians } from '../use/barbarians'
 import { useApplicationStore } from './application'
 import { useCycleState } from './cycle'
 
@@ -194,6 +195,12 @@ export const useBattleStore = defineStore('battle', {
           battle.isActive = false
           battle.winner = attackerName
 
+          // a barbarian camp pays its prize to whoever takes it
+          const wasCamp = useBarbarians().isCamp(
+            APP.terrain[battle.terrainId],
+            defenderPlayer
+          )
+
           APP.terrain[battle.defender.id].units = undefined
           APP.removeSquadSprite(battle.defender)
 
@@ -217,6 +224,12 @@ export const useBattleStore = defineStore('battle', {
           }
 
           APP.moveSquad(battle.attacker, battle.defender)
+
+          if (wasCamp)
+            useBarbarians().rewardCampTaken(
+              attackerPlayer,
+              APP.terrain[battle.defender.id]
+            )
 
           return
         }

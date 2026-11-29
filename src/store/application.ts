@@ -29,6 +29,7 @@ import { MAX_ACADEMY_LEVEL, useTechnology } from '../use/technology'
 import { useGold } from '../use/gold'
 import { useConstruction } from '../use/construction'
 import { BARBARIAN_MARK } from '../use/colors'
+import { useBarbarians } from '../use/barbarians'
 
 /** Every building type, for the map badges (public/icons/structures). */
 export const STRUCTURE_TYPES: HistoryTerrainStructure[] = [
@@ -825,6 +826,8 @@ export const useApplicationStore = defineStore('application', {
         if (owner && !this.declareWar(attacker, owner)) return
 
         const lostCity = to.city?.name
+        // an undefended barbarian camp pays its prize too
+        const wasCamp = useBarbarians().isCamp(to, owner)
 
         this.moveSquad(from, to)
 
@@ -834,6 +837,9 @@ export const useApplicationStore = defineStore('application', {
 
         this.setTerrainOwner(attacker, this.terrain[to.id].id, false)
         useDiplomacy().onLandTaken(attacker, owner ? owner.name : undefined)
+
+        if (wasCamp)
+          useBarbarians().rewardCampTaken(attacker, this.terrain[to.id])
 
         if (owner && owner === this.player)
           useToast().error(

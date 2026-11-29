@@ -1,0 +1,9 @@
+[
+  { "id": "gold", "kind": "gold", "value": 60, "label": "+60 de ouro" },
+  { "id": "food", "kind": "resource", "resource": "food", "value": 50, "label": "+50 de comida" },
+  { "id": "production", "kind": "resource", "resource": "production", "value": 50, "label": "+50 de produção" },
+  { "id": "science", "kind": "resource", "resource": "science", "value": 20, "label": "+20 de ciência" },
+  { "id": "influence", "kind": "resource", "resource": "influence", "value": 40, "label": "+40 de influência" },
+  { "id": "spearmen", "kind": "units", "unit": "spearman", "value": 5, "label": "5 lanceiros se juntam à tropa" },
+  { "id": "archers", "kind": "units", "unit": "archer", "value": 4, "label": "4 arqueiros se juntam à tropa" }
+]
