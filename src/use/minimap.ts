@@ -31,6 +31,8 @@ export interface MinimapHex {
   /** Darkened: seen before, not in sight now */
   fog: boolean
   city: boolean
+  /** The hex's owner is a barbarian tribe: its camp is drawn apart */
+  barbarian: boolean
   /** Colour of the squad on the hex, when one is in sight */
   squad?: string
   /** A wonder stands here (shown once the hex has been seen) */
@@ -53,6 +55,12 @@ export const useMinimap = () => {
     return owner ? owner.color : undefined
   }
 
+  const isBarbarianLand = (name?: string) => {
+    const owner = name ? player.getPlayer(name) : undefined
+
+    return !!owner && owner.isBarbarian
+  }
+
   /** What the minimap draws for one hex. */
   const getHex = (
     terrain: HistoryTerrain,
@@ -66,6 +74,7 @@ export const useMinimap = () => {
       city: false,
       fog: false,
       wonder: false,
+      barbarian: false,
     }
 
     if (visibility === 'black') return { ...base, fill: MINIMAP_BLACK }
@@ -83,6 +92,7 @@ export const useMinimap = () => {
       fill: MINIMAP_TERRAIN_COLORS[terrain.type],
       owner: colorOf(terrain.owner),
       city: !!terrain.city,
+      barbarian: isBarbarianLand(terrain.owner),
       squad: terrain.units ? colorOf(terrain.units.owner) : undefined,
       wonder: !!terrain.wonder,
     }
@@ -166,8 +176,7 @@ export const useMinimap = () => {
   const getPositions = () =>
     APP.terrain.map((t) => {
       const hex = APP.terrainContainer?.children[t.id] as
-        | HistoryContainer
-        | undefined
+        HistoryContainer | undefined
 
       return { x: hex?.baseX ?? hex?.x ?? 0, y: hex?.y ?? 0 }
     })

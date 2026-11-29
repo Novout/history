@@ -8,4 +8,6 @@ export interface HistorySpriteHexagonOptions {
   x: number
   y: number
   color: number
+  /** Barbarian land: red double border instead of the owner's colour */
+  barbarian?: boolean
 }

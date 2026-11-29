@@ -24,9 +24,12 @@ import ARCHIPELAGO_DEFINE from '../defines/terrain/generate/archipelago.json'
 import { MAP_SIZES } from '../store/options'
 import { useWonders } from './wonders'
 import { useWrap } from './wrap'
+import { BARBARIAN_MARK } from './colors'
 import { useDiplomacy } from './diplomacy'
 import { useNation } from './nation'
 import { useToast } from 'vue-toastification'
+
+const BARBARIAN_MARK_NUMBER = new Color(BARBARIAN_MARK).toNumber()
 
 /** Border of a hex that has an owner, in the owner's colour. */
 export const TERRITORY_BORDER = 3
@@ -464,10 +467,24 @@ export const useMap = () => {
       type: 'fog',
       radius: OPTIONS.map.radius,
       color: options.color,
-      colorAlpha: 0.15,
-      border: TERRITORY_BORDER,
+      colorAlpha: options.barbarian ? 0.3 : 0.15,
+      border: options.barbarian ? undefined : TERRITORY_BORDER,
       borderAlpha: 1.0,
     })
+
+    // barbarian land: a red border with a dark one inside it, unlike any
+    // empire's single border in its own colour
+    if (options.barbarian) {
+      const radius = OPTIONS.map.radius
+
+      target.addChild(
+        new Graphics()
+          .poly(factory.hexagonPoints(radius))
+          .stroke({ width: TERRITORY_BORDER + 1, color: BARBARIAN_MARK_NUMBER })
+          .poly(factory.hexagonPoints(radius - 7))
+          .stroke({ width: 2, color: 0x000000, alpha: 0.7 })
+      )
+    }
 
     const { x, y } = factory.hexagonTile({
       radius: 100,

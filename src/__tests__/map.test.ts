@@ -354,3 +354,24 @@ describe('hex hover', () => {
     expect(hovers(5, 5)).toHaveLength(0)
   })
 })
+
+describe('barbarian land', () => {
+  // no textures in tests: Pixi warns about the missing assets
+  beforeEach(() => vi.spyOn(console, 'warn').mockImplementation(() => {}))
+
+  it('gets a red double border, unlike an empire', () => {
+    const map = useMap()
+    const empire = map.hexOwner({ id: 1, x: 0, y: 0, color: 0x3355ff })
+    const tribe = map.hexOwner({
+      id: 2,
+      x: 0,
+      y: 0,
+      color: 0x4a341c,
+      barbarian: true,
+    })
+
+    // the hex itself, plus the red and dark borders
+    expect(tribe.children.length).toBe(empire.children.length + 1)
+    expect(tribe.type).toBe('territory')
+  })
+})

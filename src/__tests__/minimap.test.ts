@@ -67,6 +67,23 @@ describe('minimap hexes', () => {
     expect(hex).toMatchObject({ owner: '#ff0000', city: true, x: 10, y: 20 })
   })
 
+  it('marks a barbarian camp apart from an empire city', () => {
+    APP().barbarians = [
+      makePlayer({
+        name: 'Bárbaros 1',
+        isIA: 'barbarian',
+        isBarbarian: true,
+      }),
+    ]
+    Object.assign(at(5, 5), { owner: 'Bárbaros 1', city: makeCity() })
+
+    expect(useMinimap().getHex(at(5, 5), 'visible', POS)).toMatchObject({
+      city: true,
+      barbarian: true,
+    })
+    expect(useMinimap().getHex(at(2, 2), 'visible', POS).barbarian).toBe(false)
+  })
+
   it('shows free land in its terrain colour', () => {
     const hex = useMinimap().getHex(at(0, 0), 'visible', POS)
 

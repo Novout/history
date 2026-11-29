@@ -5,6 +5,12 @@
 
 /** The barbarians' fixed colour. */
 export const BARBARIAN_COLOR = '#4A341C'
+/**
+ * The red that marks everything barbarian on the map and the minimap (camp
+ * badges, territory and squad borders), so a tribe never passes for an
+ * empire.
+ */
+export const BARBARIAN_MARK = '#D0342C'
 
 /**
  * Colours of the map itself (grass, forest, water, snow): a territory in one

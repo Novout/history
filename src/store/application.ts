@@ -28,6 +28,7 @@ import { useRecruit } from '../use/recruit'
 import { MAX_ACADEMY_LEVEL, useTechnology } from '../use/technology'
 import { useGold } from '../use/gold'
 import { useConstruction } from '../use/construction'
+import { BARBARIAN_MARK } from '../use/colors'
 
 /** Every building type, for the map badges (public/icons/structures). */
 export const STRUCTURE_TYPES: HistoryTerrainStructure[] = [
@@ -129,6 +130,7 @@ export const useApplicationStore = defineStore('application', {
           x: 0,
           y: 0,
           color: new Color(player.color).toNumber(),
+          barbarian: player.isBarbarian,
         })
 
         target?.addChild(terrain)
@@ -371,27 +373,43 @@ export const useApplicationStore = defineStore('application', {
 
       const castleX = -32
       const castleY = -18
+      // a barbarian tribe has a camp, not a castle: a tent on a dark badge
+      // ringed in red, and its name in red
+      const barbarian = !!owner && owner.isBarbarian
+      const mark = new Color(BARBARIAN_MARK).toNumber()
 
       // Light badge keeps the owner-colored castle readable on any terrain
       const backdrop = new Graphics()
         .circle(castleX, castleY, 30)
-        .fill({ color: 0xffffff, alpha: 0.8 })
-        .stroke({ width: 2, color: 0x000000, alpha: 0.4 })
+        .fill(
+          barbarian
+            ? { color: 0x2b1a0e, alpha: 0.9 }
+            : { color: 0xffffff, alpha: 0.8 }
+        )
+        .stroke(
+          barbarian
+            ? { width: 3, color: mark }
+            : { width: 2, color: 0x000000, alpha: 0.4 }
+        )
 
-      const castle = Sprite.from('icon_castle')
+      const castle = Sprite.from(barbarian ? 'icon_camp' : 'icon_castle')
       castle.anchor.set(0.5)
       castle.width = 46
       castle.height = 46
       castle.x = castleX
       castle.y = castleY
-      castle.tint = owner ? new Color(owner.color).toNumber() : 0xffffff
+      castle.tint = barbarian
+        ? 0xf3d3b0
+        : owner
+          ? new Color(owner.color).toNumber()
+          : 0xffffff
 
       const text = new Text({
         text: terrain.city.name,
         style: {
           fontFamily: 'Arial',
           fontSize: 20,
-          fill: 0xffffff,
+          fill: barbarian ? 0xff9a80 : 0xffffff,
           align: 'center',
           dropShadow: { color: 0x000000, alpha: 0.8, blur: 2, distance: 1 },
         },
@@ -456,9 +474,7 @@ export const useApplicationStore = defineStore('application', {
 
       if (city.structure.wall >= useTechnology().getWallLimit(player)) {
         if (!player.isIA)
-          useToast().error(
-            'Pesquise Alvenaria para construir muralhas!'
-          )
+          useToast().error('Pesquise Alvenaria para construir muralhas!')
 
         return false
       }
@@ -931,9 +947,15 @@ export const useApplicationStore = defineStore('application', {
       // faded until the next round once the squad has used its move
       container.alpha = tr.units.wasMoved ? 0.5 : 1
 
-      const rect = new Graphics()
-        .rect(0, 0, 80, 50)
-        .stroke({ width: 2, color: new Color(player.color).toNumber() })
+      // a barbarian squad is a red box; an empire's is outlined in its colour
+      const rect = player.isBarbarian
+        ? new Graphics()
+            .rect(0, 0, 80, 50)
+            .fill({ color: 0x5a0f0f, alpha: 0.75 })
+            .stroke({ width: 3, color: new Color(BARBARIAN_MARK).toNumber() })
+        : new Graphics()
+            .rect(0, 0, 80, 50)
+            .stroke({ width: 2, color: new Color(player.color).toNumber() })
       rect.x = -25
       rect.y += 22
 

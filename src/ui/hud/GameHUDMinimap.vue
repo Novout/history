@@ -59,6 +59,7 @@
   import { useMap } from '../../use/map'
   import { useMinimap } from '../../use/minimap'
   import { useScreen } from '../../use/screen'
+  import { BARBARIAN_MARK } from '../../use/colors'
   import { useWrap } from '../../use/wrap'
 
   const MIN_ZOOM = 1
@@ -185,7 +186,18 @@
         ctx.stroke()
       }
 
-      if (hex.city) {
+      if (hex.city && hex.barbarian) {
+        // a barbarian camp: a red cross, never the white square of a city
+        const s = Math.max(2.5, r * 0.4)
+        ctx.strokeStyle = BARBARIAN_MARK
+        ctx.lineWidth = Math.max(1.5, r * 0.18)
+        ctx.beginPath()
+        ctx.moveTo(x - s, y - s)
+        ctx.lineTo(x + s, y + s)
+        ctx.moveTo(x + s, y - s)
+        ctx.lineTo(x - s, y + s)
+        ctx.stroke()
+      } else if (hex.city) {
         const s = Math.max(2.5, r * 0.45)
         ctx.fillStyle = '#ffffff'
         ctx.strokeStyle = '#111111'

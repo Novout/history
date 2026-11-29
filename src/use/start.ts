@@ -65,6 +65,8 @@ export const useStart = () => {
       { alias: 'icon_food', src: '/icons/food.svg' },
       { alias: 'icon_unit', src: '/icons/unit.svg' },
       { alias: 'icon_castle', src: '/icons/castle.svg' },
+      // a barbarian camp, drawn instead of the castle
+      { alias: 'icon_camp', src: '/icons/camp.svg' },
       { alias: 'icon_wonder', src: '/icons/wonder.svg' },
       // map badges of the buildings (scripts/generate-structure-icons.mjs)
       ...STRUCTURE_TYPES.map((type) => ({
