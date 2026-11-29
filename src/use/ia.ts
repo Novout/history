@@ -26,7 +26,8 @@ import { useTechnology } from './technology'
 import { HistoryTechnologyId } from '../types/technology'
 import { useUtils } from './utils'
 import { useBattle } from './battle'
-import { useGold } from './gold'
+import { GOLD_DEFINE, useGold } from './gold'
+import { useConstruction } from './construction'
 
 type SquadUnitType = 'spearman' | 'archer' | 'catapult' | 'dragon'
 
@@ -458,11 +459,44 @@ export const useIA = () => {
     })
   }
 
-  /** Farms on plains, lumber camps on forests, fisheries on water, best terrain first. */
+  /**
+   * Gold a building adds to the income once it stands: its own gold (the
+   * Mercado) minus its upkeep.
+   */
+  const getStructureGoldDelta = (type: HistoryTerrainStructure) =>
+    (defines.getStructureDefine(type)?.gold?.[0] ?? 0) -
+    GOLD_DEFINE.structureUpkeep
+
+  /**
+   * Gold income per round once the buildings under way stand too: they will
+   * cost their upkeep as soon as they are done.
+   */
+  const getProjectedGoldIncome = (p: HistoryPlayer) =>
+    useConstruction()
+      .getPlayerConstructions(p)
+      .reduce(
+        (income, t) => income + getStructureGoldDelta(t.construction!.type),
+        useGold().getGoldIncome(p)
+      )
+
+  /**
+   * Whether the IA can keep one more building of `type`: its gold income
+   * stays at 0 or above with the upkeep of the new one. A building that pays
+   * for itself (the Mercado) always passes.
+   */
+  const canKeepUpStructure = (
+    p: HistoryPlayer,
+    type: HistoryTerrainStructure
+  ) => {
+    const delta = getStructureGoldDelta(type)
+
+    return delta >= 0 || getProjectedGoldIncome(p) + delta >= 0
+  }
+
   /**
    * Buildings it needs rather than the terrain's usual one: a Mercado when
-   * its gold income is low, a Centro Militar when its army nears the
-   * military capacity. They go on its poorest free land, leaving the best to
+   * its gold income is low (counting the buildings under way), a Centro
+   * Militar when its army nears the military capacity. They go on its poorest free land, leaving the best to
    * farms and lumber camps.
    */
   const buildNeededStructures = (
@@ -471,7 +505,7 @@ export const useIA = () => {
   ) => {
     const needs: HistoryTerrainStructure[] = []
 
-    if (useGold().getGoldIncome(p) < 2) needs.push('market')
+    if (getProjectedGoldIncome(p) < 2) needs.push('market')
     if (
       player.getAllUnitsCount(p) >=
       player.getMilitaryCapacity(p) * personality.academyUpgradeAt
@@ -510,6 +544,7 @@ export const useIA = () => {
       const { food, production } = player.getStructureCost(type, p)
 
       if (!canAfford(p, personality, food, production, true)) continue
+      if (!canKeepUpStructure(p, type)) continue
 
       APP.setStructure(p, type, terrain)
     }
@@ -544,6 +579,9 @@ export const useIA = () => {
       const { food, production } = player.getStructureCost(type, p)
 
       if (!canAfford(p, personality, food, production, true)) return
+      // no building it could not keep: its upkeep would push the gold
+      // income below 0
+      if (!canKeepUpStructure(p, type)) return
 
       APP.setStructure(p, type, terrain)
     }
@@ -580,6 +618,7 @@ export const useIA = () => {
         if (!useTechnology().isUnlocked(p, { kind: 'structure', id: type }))
           return
         if (gold.getGold(p) < gold.getStructureGoldCost(type, p)) return
+        if (!canKeepUpStructure(p, type)) return
 
         APP.buyStructure(p, type, terrain)
       })
@@ -939,6 +978,8 @@ export const useIA = () => {
     colonize,
     buildWalls,
     buildNeededStructures,
+    getProjectedGoldIncome,
+    canKeepUpStructure,
     retreatLostBattles,
     spendGold,
     buildStructures,
