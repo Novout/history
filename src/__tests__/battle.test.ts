@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { useBattle } from '../use/battle'
 import { HistoryBattleRoundPlayer } from '../types/battle'
+import { HistoryTerrain } from '../types/map'
 import { makeCity, makeTerrain, makeUnits } from './helpers'
 
 describe('useBattle', () => {
@@ -117,19 +118,34 @@ describe('useBattle', () => {
       ['spearman', 'front_line', 4],
     ]
 
-    it('counts catapults as 1 damage each against units', () => {
-      // spearman attack 5 * 4 + 2 catapults
-      expect(useBattle().damageInUnits(army)).toBe(5 * 4 + 2)
+    it('gives catapults their field attack against units', () => {
+      // spearman attack 5 * 4 + catapult field attack 8 * 2
+      expect(useBattle().getFieldAttack('catapult')).toBe(8)
+      expect(useBattle().damageInUnits(army)).toBe(5 * 4 + 8 * 2)
     })
 
-    it('makes catapults deal double damage to a barrier', () => {
-      // catapult attack 35 * 2 * 2 + spearman (5 * 4) / 2
-      expect(useBattle().damageInWall(army, true)).toBe(140 + 10)
+    it('uses each unit attack in the field otherwise', () => {
+      expect(useBattle().getFieldAttack('spearman')).toBe(5)
+      expect(useBattle().getFieldAttack('archer')).toBe(3)
+      expect(useBattle().getFieldAttack('dragon')).toBe(35)
     })
 
-    it('counts other units as 1 damage each against a wall', () => {
-      // catapult attack 35 * 2 + 4 spearmen
-      expect(useBattle().damageInWall(army, false)).toBe(70 + 4)
+    it('gives every unit its siege attack against a wall', () => {
+      // catapult 35 * 2 + 4 spearmen * 1
+      expect(useBattle().damageInWall(army)).toBe(70 + 4)
+      // dragons break walls too, far better than foot soldiers
+      expect(useBattle().damageInWall([['dragon', 'extra', 2]])).toBe(30)
+    })
+
+    it('makes a defender take less damage in a forest or a city', () => {
+      const battle = useBattle()
+      const hex = (type: 'plain' | 'forest', city = false) =>
+        ({ type, city: city ? {} : undefined }) as HistoryTerrain
+
+      expect(battle.getDefenseFactor(hex('plain'))).toBe(1)
+      expect(battle.getDefenseFactor(hex('forest'))).toBe(0.9)
+      expect(battle.getDefenseFactor(hex('plain', true))).toBe(0.85)
+      expect(battle.getDefenseFactor(hex('forest', true))).toBeCloseTo(0.765)
     })
 
     it('limits damage to three stacks of each unit', () => {
@@ -172,8 +188,39 @@ describe('useBattle', () => {
         ['archer', 'back_line', 3],
       ]
 
-      expect(useBattle().killUnits(1000, context)).toEqual([
-        ['archer', 'back_line', 3],
+      // 5 spearmen take 90: the 4 left over wound an archer (HP 7)
+      const [archers] = useBattle().killUnits(94, context)
+
+      expect(archers[0]).toBe('archer')
+      expect(archers[2]).toBeCloseTo(3 - 4 / 7)
+    })
+
+    it('carries the damage left over to the next lines', () => {
+      const context: HistoryBattleRoundPlayer = [
+        ['spearman', 'front_line', 1],
+        ['archer', 'back_line', 10],
+        ['catapult', 'destruction_line', 2],
+      ]
+
+      // 18 kills the spearman, 70 the archers, 22 one catapult
+      expect(useBattle().killUnits(18 + 70 + 22, context)).toEqual([
+        ['catapult', 'destruction_line', 1],
+      ])
+      expect(useBattle().killUnits(1000, context)).toEqual([])
+    })
+
+    it('hits the front line first, whatever the order of the line-up', () => {
+      // the attacker's line-up is shown dragons first
+      const context: HistoryBattleRoundPlayer = [
+        ['dragon', 'extra', 1],
+        ['catapult', 'destruction_line', 1],
+        ['archer', 'back_line', 2],
+        ['spearman', 'front_line', 2],
+      ]
+
+      expect(useBattle().killUnits(36 + 14, context)).toEqual([
+        ['dragon', 'extra', 1],
+        ['catapult', 'destruction_line', 1],
       ])
     })
   })

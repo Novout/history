@@ -7,9 +7,18 @@ import {
 import { HistoryTerrain } from '../types/map'
 import { HistoryUnitLineType, HistoryUnitType } from '../types/units'
 import { useDefines } from './defines'
+import COMBAT from '../defines/factors/combat.json'
 
 /** A share of a unit this small is gone (floating point leftovers). */
 const DEAD = 1e-6
+
+/** The order in which the lines of a line-up take the blows. */
+export const LINE_ORDER: HistoryUnitLineType[] = [
+  'front_line',
+  'back_line',
+  'destruction_line',
+  'extra',
+]
 
 export const useBattle = () => {
   const defines = useDefines()
@@ -216,90 +225,72 @@ export const useBattle = () => {
     })
   }
 
-  const damageInWall = (
-    context: HistoryBattleRoundPlayer,
-    isBarrier: boolean
-  ) => {
-    let val = 0
+  /**
+   * Damage one unit deals to other units: its attack, or its field attack
+   * when `factors/combat.json` gives one (a catapult, built for walls, hits
+   * troops for 8 instead of its 35).
+   */
+  const getFieldAttack = (type: HistoryUnitType): number => {
+    const field = (COMBAT.fieldAttack as Partial<Record<string, number>>)[type]
 
-    context.forEach((c) => {
-      const [type, line, count] = c
+    if (field !== undefined) return field
 
-      const maxCount = getMaxCountByStack(count, type)
+    const unit = (defines.getUnits() as Record<string, any>)[type]
 
-      if (line === 'destruction_line') {
-        if (type === 'catapult') {
-          const dmg = defines.getUnits().catapult.attack * maxCount
-
-          isBarrier ? (val += dmg * 2) : (val += dmg)
-        }
-      } else {
-        if (isBarrier) {
-          if (type === 'spearman')
-            val += (defines.getUnits().spearman.attack * maxCount) / 2
-          if (type === 'archer')
-            val += (defines.getUnits().archer.attack * maxCount) / 2
-          if (type === 'dragon')
-            val += (defines.getUnits().dragon.attack * maxCount) / 2
-        } else {
-          val += maxCount
-        }
-      }
-    })
-
-    return val
+    return typeof unit?.attack === 'number' ? unit.attack : 0
   }
 
-  const damageInUnits = (context: HistoryBattleRoundPlayer) => {
-    let val = 0
+  /**
+   * Damage one unit deals to a wall piece (`factors/combat.json`): catapults
+   * the most, dragons a good share, foot soldiers little.
+   */
+  const getSiegeAttack = (type: HistoryUnitType): number =>
+    (COMBAT.siegeAttack as Partial<Record<string, number>>)[type] ?? 1
 
-    context.forEach((c) => {
-      const [type, line, count] = c
+  /** Attacker damage to a city wall: each fighting unit's siege attack. */
+  const damageInWall = (context: HistoryBattleRoundPlayer) =>
+    context.reduce(
+      (val, [type, line, count]) =>
+        line === 'wall'
+          ? val
+          : val + getSiegeAttack(type) * getMaxCountByStack(count, type),
+      0
+    )
 
-      const maxCount = getMaxCountByStack(count, type)
-
-      if (line === 'destruction_line') {
-        val += maxCount
-      } else {
-        if (type === 'spearman')
-          val += defines.getUnits().spearman.attack * maxCount
-        if (type === 'archer')
-          val += defines.getUnits().archer.attack * maxCount
-        if (type === 'dragon')
-          val += defines.getUnits().dragon.attack * maxCount
-      }
-    })
-
-    return val
-  }
+  /** Damage a line-up deals to units: each fighting unit's field attack. */
+  const damageInUnits = (context: HistoryBattleRoundPlayer) =>
+    context.reduce(
+      (val, [type, line, count]) =>
+        line === 'wall'
+          ? val
+          : val + getFieldAttack(type) * getMaxCountByStack(count, type),
+      0
+    )
 
   /** Defender damage while the wall stands: the units plus the wall pieces. */
   const damageInUnitsWithWall = (
     context: HistoryBattleRoundPlayer,
     wallLevel: number
-  ) => {
-    let val = 0
+  ) =>
+    context.reduce(
+      (val, [, line, count]) =>
+        line === 'wall'
+          ? val + getWallAttack(wallLevel) * getFighting(count)
+          : val,
+      damageInUnits(context)
+    )
 
-    context.forEach((c) => {
-      const [type, line, count] = c
+  /**
+   * Share of the damage a defender's units take on their hex
+   * (`factors/combat.json` `defense`): less in a forest and in a city, and
+   * both together in a city on a forest.
+   */
+  const getDefenseFactor = (terrain: HistoryTerrain): number => {
+    const defense = COMBAT.defense as Partial<Record<string, number>>
 
-      const maxCount = getMaxCountByStack(count, type)
-
-      if (line === 'wall') {
-        val += getWallAttack(wallLevel) * getFighting(count)
-      } else if (line === 'destruction_line') {
-        val += maxCount
-      } else {
-        if (type === 'spearman')
-          val += defines.getUnits().spearman.attack * maxCount
-        if (type === 'archer')
-          val += defines.getUnits().archer.attack * maxCount
-        if (type === 'dragon')
-          val += defines.getUnits().dragon.attack * maxCount
-      }
-    })
-
-    return val
+    return (
+      (terrain.city ? (defense.city ?? 1) : 1) * (defense[terrain.type] ?? 1)
+    )
   }
 
   /**
@@ -338,21 +329,47 @@ export const useBattle = () => {
   const getFighting = (count: number) =>
     count <= DEAD ? 0 : Math.ceil(count - DEAD)
 
+  /**
+   * The entry of the line-up that takes the next blow: the first line still
+   * standing in `LINE_ORDER` (front line first), whatever the order the
+   * line-up is shown in.
+   */
+  const getTarget = (context: HistoryBattleRoundPlayer) => {
+    for (const line of LINE_ORDER) {
+      const index = context.findIndex(([, l, count]) => l === line && count > 0)
+
+      if (index >= 0) return index
+    }
+
+    return -1
+  }
+
+  /**
+   * Deals `damage` to a line-up: the front line first, and what is left once
+   * a line falls goes on to the next one (back line, siege, dragons). It
+   * used to stop at the first line, so a single spearman in front soaked a
+   * whole round of damage.
+   */
   const killUnits = (damage: number, context: HistoryBattleRoundPlayer) => {
-    if (context.length === 0) return context
+    let left = damage
 
-    let [[type, line, count]] = context
+    while (left > DEAD) {
+      const index = getTarget(context)
 
-    const total = damage / getHPByType(type)
+      if (index < 0) break
 
-    // what is left below DEAD is rounding noise, not a wounded unit
-    if (total >= count - DEAD) {
-      context.splice(0, 1)
-    } else {
-      const newValue = (count -= total)
+      const [type, line, count] = context[index]
+      const HP = getHPByType(type)
+      const kill = left / HP
 
-      context.splice(0, 1)
-      context.unshift([type, line, newValue])
+      // what is left below DEAD is rounding noise, not a wounded unit
+      if (kill >= count - DEAD) {
+        left -= count * HP
+        context.splice(index, 1)
+      } else {
+        context[index] = [type, line, count - kill]
+        left = 0
+      }
     }
 
     return context
@@ -433,10 +450,14 @@ export const useBattle = () => {
     splitUnitsByStack,
     getUnitsCounter,
     getLineSequence,
+    getTarget,
     asType,
     damageInWall,
     damageInUnits,
     damageInUnitsWithWall,
+    getFieldAttack,
+    getSiegeAttack,
+    getDefenseFactor,
     wallSet,
     getWallHP,
     getWallAttack,

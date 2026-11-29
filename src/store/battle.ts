@@ -59,13 +59,15 @@ export const useBattleStore = defineStore('battle', {
           nation.getBonus(defenderPlayer || null, 'attack') *
           nation.getBonus(attackerPlayer || null, 'defense')
 
+        // a defender's units take less damage in a forest or a city
+        const defense = battles.getDefenseFactor(
+          APP.terrain[battle.defender.id]
+        )
         const attackerDmg =
           (asWall
-            ? battles.damageInWall(
-                battle.round.attacker,
-                battle.defender.city!.structure.wall === 0
-              )
-            : battles.damageInUnits(battle.round.attacker)) * toDefender
+            ? battles.damageInWall(battle.round.attacker)
+            : battles.damageInUnits(battle.round.attacker) * defense) *
+          toDefender
         const defenderDmg =
           (asWall
             ? battles.damageInUnitsWithWall(
@@ -82,9 +84,25 @@ export const useBattleStore = defineStore('battle', {
           )
 
           if (result === true) {
+            // the share of the blow the wall did not need goes on to the
+            // units behind it, at their own (field) attack
+            const wallHP =
+              asWall[2] *
+              battles.getWallHP(battle.defender.city!.structure.wall)
+            const spare = attackerDmg > 0 ? 1 - wallHP / attackerDmg : 0
+
             battle.round.defender = battle.round.defender.filter(
               (d) => d[1] !== 'wall'
             )
+
+            if (spare > 0)
+              battle.round.defender = battles.killUnits(
+                battles.damageInUnits(battle.round.attacker) *
+                  defense *
+                  toDefender *
+                  spare,
+                battle.round.defender
+              )
           } else {
             battle.round.defender.forEach((d) => {
               if (d[1] === 'wall') d[2] -= result
@@ -208,6 +226,19 @@ export const useBattleStore = defineStore('battle', {
 
         battle.round.value++
       })
+    },
+    /**
+     * Whether the hex is fighting a battle right now, as attacker or as
+     * defender (a city under siege included). A squad fights one battle at a
+     * time: attacking it again made it fight with all its units in both
+     * battles, and the map kept only one of its losses.
+     */
+    isEngaged(terrain: { id: number }): boolean {
+      return this.battles.some(
+        (b) =>
+          b.isActive &&
+          (b.attacker.id === terrain.id || b.defender.id === terrain.id)
+      )
     },
     /**
      * The attacker calls off its attack: its remaining units stay on the hex

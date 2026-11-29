@@ -658,6 +658,8 @@ export const usePlayer = () => {
 
     return APP.terrain.filter((to) => {
       if (!utils.isAdjacentHex(from, to) || !canEnter(player, to)) return false
+      // a hex already fighting a battle cannot be attacked again
+      if (useBattleStore().isEngaged(to)) return false
 
       const owner = to.units ? to.units.owner : to.owner
 

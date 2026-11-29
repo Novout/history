@@ -191,13 +191,16 @@ export const useIA = () => {
     return SQUAD_UNIT_TYPES.reduce((sum, type) => {
       const unit = units[type]
 
-      return sum + unit.count * (unit.attack + unit.HP / 4)
+      // what the unit deals in the field (a catapult is built for walls)
+      return sum + unit.count * (useBattle().getFieldAttack(type) + unit.HP / 4)
     }, 0)
   }
 
   /** Squad strength plus the wall of a city (none at level 0). */
   const getDefenseStrength = (terrain: HistoryTerrain) => {
-    const squad = getSquadStrength(terrain.units)
+    // a forest or a city makes the squad harder to beat
+    const squad =
+      getSquadStrength(terrain.units) / useBattle().getDefenseFactor(terrain)
 
     if (!terrain.city || terrain.city.structure.wall === 0) return squad
 
@@ -223,6 +226,8 @@ export const useIA = () => {
   /** Terrain the squad can fight for: a hostile squad or hostile land with no squad. */
   const isTarget = (p: HistoryPlayer, terrain: HistoryTerrain) =>
     player.canEnter(p, terrain) &&
+    // one battle at a time on a hex
+    !useBattleStore().isEngaged(terrain) &&
     (terrain.units
       ? isHostile(p, terrain.units.owner)
       : isHostile(p, terrain.owner))

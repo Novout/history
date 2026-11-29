@@ -1,0 +1,15 @@
+{
+  "fieldAttack": {
+    "catapult": 8
+  },
+  "siegeAttack": {
+    "spearman": 1,
+    "archer": 1,
+    "catapult": 35,
+    "dragon": 15
+  },
+  "defense": {
+    "forest": 0.9,
+    "city": 0.85
+  }
+}

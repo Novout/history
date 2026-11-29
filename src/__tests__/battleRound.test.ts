@@ -278,6 +278,33 @@ describe('city walls in combat', () => {
     expect(wall[2]).toBeCloseTo(2.95)
   })
 
+  it('sends the damage the wall did not need on to the units behind it', async () => {
+    // 6 catapults and 10 spearmen deal 210 + 10 to the wall pieces (3 x 50 HP):
+    // the 70 left over reach the units at field attack, 7/22 of (6 x 8 + 10 x 5)
+    at(2, 2).units = makeUnits('Player 1', { spearman: 10, catapult: 6 })
+    await APP().attack(at(2, 2), makeCity(1))
+
+    useBattleStore().runBattles()
+
+    const [battle] = useBattleStore().battles
+    expect(battle.round!.defender.some(([, line]) => line === 'wall')).toBe(
+      false
+    )
+    const share = 1 - 150 / 220
+    const left = 3 - ((6 * 8 + 10 * 5) * 0.85 * share) / 18
+    expect(battle.round!.defender[0][2]).toBeCloseTo(left)
+  })
+
+  it('shields the units in a city: they take 15% less damage', async () => {
+    await APP().attack(at(2, 2), makeCity(0))
+
+    useBattleStore().runBattles()
+
+    // 10 spearmen deal 50, 42.5 in the city: 2.36 of 3 spearmen
+    const [battle] = useBattleStore().battles
+    expect(battle.round!.defender[0][2]).toBeCloseTo(3 - 42.5 / 18)
+  })
+
   it('defends a city with no squad behind its wall', async () => {
     await APP().attack(at(2, 2), makeCity(1, false))
 
@@ -472,5 +499,80 @@ describe('retreating', () => {
     useIA().retreatLostBattles(ia, useIA().getPersonality(ia))
 
     expect(battle.isActive).toBe(true)
+  })
+})
+
+describe('one battle at a time', () => {
+  beforeEach(() => {
+    // a second squad of the human, also next to the IA's at (3,2)
+    at(3, 1).units = makeUnits('Player 1', { spearman: 10 })
+  })
+
+  it('does not let a squad already fighting be attacked again', async () => {
+    await APP().attack(at(2, 2), at(3, 2))
+
+    await APP().attack(at(3, 1), at(3, 2))
+
+    expect(useBattleStore().battles).toHaveLength(1)
+    expect(at(3, 1).units?.inCombat).toBeFalsy()
+  })
+
+  it('leaves a squad in battle out of the attacks shown on the map', async () => {
+    const before = usePlayer()
+      .getSquadAttacks(me, at(3, 1))
+      .map((t) => t.id)
+    expect(before).toContain(at(3, 2).id)
+
+    await APP().attack(at(2, 2), at(3, 2))
+
+    expect(
+      usePlayer()
+        .getSquadAttacks(me, at(3, 1))
+        .map((t) => t.id)
+    ).not.toContain(at(3, 2).id)
+  })
+
+  it('counts the attacker too: it cannot be attacked while it attacks', async () => {
+    at(1, 2).units = makeUnits('IA 1', { spearman: 3 })
+    ia.players.enemies.push(me.name)
+
+    await APP().attack(at(2, 2), at(3, 2))
+    await APP().attack(at(1, 2), at(2, 2))
+
+    expect(useBattleStore().battles).toHaveLength(1)
+    expect(useBattleStore().isEngaged(at(2, 2))).toBe(true)
+  })
+
+  it('frees the squad once its battle is over', async () => {
+    await APP().attack(at(2, 2), at(3, 2))
+    useBattleStore().retreat(useBattleStore().battles[0])
+
+    expect(useBattleStore().isEngaged(at(3, 2))).toBe(false)
+  })
+})
+
+describe('damage reaches every line', () => {
+  it('kills the whole line-up when the damage is enough', async () => {
+    // 30 spearmen deal 150: 1 spearman (18) and 10 archers (70) all fall
+    at(2, 2).units = makeUnits('Player 1', { spearman: 30 })
+    at(3, 2).units = makeUnits('IA 1', { spearman: 1, archer: 10 })
+
+    await APP().attack(at(2, 2), at(3, 2))
+    passRound()
+
+    const [battle] = useBattleStore().battles
+    expect(battle.winner).toBe(me.name)
+    expect(battle.lastReport?.defender).toEqual({ spearman: 1, archer: 10 })
+  })
+
+  it("shields the attacker's dragons behind its spearmen", async () => {
+    at(2, 2).units = makeUnits('Player 1', { spearman: 10, dragon: 1 })
+    at(3, 2).units = makeUnits('IA 1', { archer: 30 })
+
+    await APP().attack(at(2, 2), at(3, 2))
+    passRound()
+
+    expect(at(2, 2).units?.dragon.count).toBe(1)
+    expect(at(2, 2).units!.spearman.count).toBeLessThan(10)
   })
 })

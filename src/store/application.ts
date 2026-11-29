@@ -775,6 +775,13 @@ export const useApplicationStore = defineStore('application', {
       // squads cannot fight for hexes they cannot enter (water before Navegação)
       if (!attacker || !usePlayer().canEnter(attacker, to)) return
 
+      // one battle at a time for a squad (or a city under siege)
+      if (useBattleStore().isEngaged(to)) {
+        if (!attacker.isIA) useToast().error('Esta tropa já está em batalha!')
+
+        return
+      }
+
       // a city with no squad is still defended by its wall (level 1 and up);
       // at level 0 it is undefended land
       const isEmptyCity =
