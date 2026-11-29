@@ -1,9 +1,9 @@
 <template>
   <div
-    class="flex items-center justify-center absolute top-0 left-0 z-max bg-dark w-full h-screen bg-main"
+    class="flex items-start md:items-center justify-center absolute top-0 left-0 z-max bg-dark w-full h-screen bg-main"
   >
     <div
-      class="flex flex-col gap-4 max-h-screen md:max-h-3/4 p-6 rounded-xl shadow-xl bg-blur"
+      class="flex flex-col gap-4 w-full md:w-auto max-h-screen md:max-h-3/4 overflow-y-auto md:overflow-visible p-4 md:p-6 md:rounded-xl shadow-xl bg-blur"
     >
       <!-- the player's level, kept between games -->
       <GameProfileLevel />
@@ -11,7 +11,7 @@
       <div
         v-if="summary"
         data-save="continue"
-        class="flex items-center justify-between gap-6 p-3 rounded-lg text-white bg-white bg-opacity-10 border-2 border-solid border-white border-opacity-30"
+        class="flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-6 p-3 rounded-lg text-white bg-white bg-opacity-10 border-2 border-solid border-white border-opacity-30"
       >
         <div class="flex flex-col gap-1">
           <p class="text-lg font-bold">
@@ -26,8 +26,10 @@
         </div>
         <Button @click.prevent.stop="onContinue">Continuar</Button>
       </div>
-      <div class="flex gap-6 min-h-0">
-        <div class="flex gap-3 flex-col w-64 text-white overflow-y-auto pr-1">
+      <div class="flex flex-col md:flex-row gap-6 md:min-h-0">
+        <div
+          class="flex gap-3 flex-col w-full md:w-64 text-white md:overflow-y-auto md:pr-1"
+        >
           <H1>Jogador</H1>
           <div class="flex flex-col w-full gap-1">
             <H2>Nome do Império</H2>
@@ -91,9 +93,9 @@
             </p>
           </div>
         </div>
-        <div class="flex gap-4 flex-col w-80 text-white">
+        <div class="flex gap-4 flex-col w-full md:w-80 text-white">
           <H1>Nação</H1>
-          <div class="flex flex-col gap-2 overflow-y-auto pr-1">
+          <div class="flex flex-col gap-2 md:overflow-y-auto md:pr-1">
             <div
               v-for="n in nation.getNations()"
               :key="n.id"
@@ -132,7 +134,9 @@
             </div>
           </div>
         </div>
-        <div class="flex gap-3 flex-col w-64 text-white overflow-y-auto pr-1">
+        <div
+          class="flex gap-3 flex-col w-full md:w-64 text-white md:overflow-y-auto md:pr-1"
+        >
           <H1>Mapa</H1>
           <div class="flex flex-col w-full gap-2">
             <H2>Tamanho do Mapa</H2>

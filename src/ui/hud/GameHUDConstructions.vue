@@ -2,7 +2,7 @@
   <div
     v-if="sites.length > 0"
     data-hud="constructions"
-    class="bg-blur text-white rounded-lg p-3 select-none flex flex-col gap-2 w-64 max-h-60"
+    class="bg-blur text-white rounded-lg p-2 md:p-3 select-none flex flex-col gap-2 w-52 md:w-64 max-h-40 md:max-h-60 text-sm md:text-base"
   >
     <div
       class="flex items-center justify-between gap-2 cursor-pointer"

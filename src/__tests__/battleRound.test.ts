@@ -272,8 +272,8 @@ describe('city walls in combat', () => {
   it('lets only ranged units shoot from behind the wall', () => {
     const battle = useBattle()
 
-    // 3 level 1 pieces (10 each) + 4 archers x 3 + 1 catapult x 8; the 10
-    // spearmen and the dragon wait
+    // 3 level 1 pieces (10 each) + 4 archers x 3 + 1 catapult x 8 + 1 dragon
+    // x 35 (it flies over the wall); the 10 spearmen wait
     expect(
       battle.damageInUnitsWithWall(
         [
@@ -285,11 +285,11 @@ describe('city walls in combat', () => {
         ],
         1
       )
-    ).toBe(30 + 12 + 8)
+    ).toBe(30 + 12 + 8 + 35)
     expect(battle.isRanged('archer')).toBe(true)
     expect(battle.isRanged('catapult')).toBe(true)
     expect(battle.isRanged('spearman')).toBe(false)
-    expect(battle.isRanged('dragon')).toBe(false)
+    expect(battle.isRanged('dragon')).toBe(true)
   })
 
   it('lets every unit fight once the wall falls', async () => {

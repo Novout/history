@@ -12,6 +12,12 @@ import { useGlobalStore } from '../store/global'
 import { useProfile } from './profile'
 import { useProfileStore } from '../store/profile'
 import { useToast } from 'vue-toastification'
+import { isMobileScreen } from './screen'
+
+/** Map zoom limits (pinch on touch screens) and the starting zoom on phones. */
+export const MIN_MAP_ZOOM = 0.3
+export const MAX_MAP_ZOOM = 1.5
+export const MOBILE_MAP_ZOOM = 0.55
 
 /**
  * The running game's watchers (map redraws) and window listeners. They are
@@ -78,7 +84,14 @@ export const useStart = () => {
 
     app.stage.addChild(viewport)
 
-    viewport.drag()
+    // drag to move; on touch screens two fingers zoom (within limits)
+    viewport
+      .drag()
+      .pinch()
+      .clampZoom({ minScale: MIN_MAP_ZOOM, maxScale: MAX_MAP_ZOOM })
+
+    // a phone sees more of the map at once: the hexes are drawn for desktop
+    if (isMobileScreen()) viewport.setZoom(MOBILE_MAP_ZOOM, true)
 
     document.querySelector('#game')?.appendChild(app.canvas)
 

@@ -4,7 +4,7 @@
       v-if="b"
       v-provider-close
       :esc="() => (APP.absolute.battleWindow = false)"
-      class="flex flex-col w-1/3 min-w-120 max-h-screen md:max-h-3/4 overflow-y-auto bg-blur text-white p-10 rounded-lg gap-5"
+      class="flex flex-col w-full md:w-1/3 md:min-w-120 max-h-screen md:max-h-3/4 overflow-y-auto bg-blur text-white p-4 md:p-10 md:rounded-lg gap-3 md:gap-5"
     >
       <div class="flex items-center justify-between">
         <H1>Batalha em {{ b.terrainId }} - Rodada {{ b.round?.value || 0 }}</H1>
@@ -55,7 +55,7 @@
         class="flex flex-col gap-3 p-4 rounded-lg bg-dark-800"
       >
         <H3>Baixas na rodada {{ b.lastReport.battleRound }}</H3>
-        <div class="flex gap-10">
+        <div class="flex flex-wrap gap-4 md:gap-10">
           <GameTerrainBattleLosses
             :title="attackerName"
             :losses="b.lastReport.attacker"

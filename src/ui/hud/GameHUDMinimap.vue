@@ -40,7 +40,7 @@
     <canvas
       ref="canvas"
       class="rounded cursor-pointer touch-none"
-      :style="{ width: `${WIDTH}px`, height: `${HEIGHT}px` }"
+      :style="{ width: `${W}px`, height: `${H}px` }"
       title="Clique para mover a câmera; role para dar zoom; arraste para mover o mapa"
       @wheel.prevent="onWheel"
       @pointerdown="onPointerDown"
@@ -58,10 +58,9 @@
   import { useOptionsState } from '../../store/options'
   import { useMap } from '../../use/map'
   import { useMinimap } from '../../use/minimap'
+  import { useScreen } from '../../use/screen'
   import { useWrap } from '../../use/wrap'
 
-  const WIDTH = 260
-  const HEIGHT = 170
   const MIN_ZOOM = 1
   const MAX_ZOOM = 6
   const ZOOM_STEP = 1.5
@@ -76,6 +75,10 @@
   const wrap = useWrap()
 
   const canvas = ref<HTMLCanvasElement | null>(null)
+  // smaller on phones, where the HUD is compact
+  const { isMobile } = useScreen()
+  const W = computed(() => (isMobile.value ? 150 : 260))
+  const H = computed(() => (isMobile.value ? 98 : 170))
   const zoom = ref(1)
   const center = ref({ x: 0, y: 0 })
   const dragging = ref<{
@@ -99,7 +102,7 @@
   })
 
   const transform = () =>
-    minimap.getTransform(bounds(), WIDTH, HEIGHT, zoom.value, center.value)
+    minimap.getTransform(bounds(), W.value, H.value, zoom.value, center.value)
 
   const toMap = (px: number, py: number) => {
     const { scale, offsetX, offsetY } = transform()
@@ -131,9 +134,9 @@
 
     const ratio = window.devicePixelRatio || 1
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
-    ctx.clearRect(0, 0, WIDTH, HEIGHT)
+    ctx.clearRect(0, 0, W.value, H.value)
     ctx.fillStyle = '#050505'
-    ctx.fillRect(0, 0, WIDTH, HEIGHT)
+    ctx.fillRect(0, 0, W.value, H.value)
 
     const { scale, offsetX, offsetY } = transform()
     // a hair bigger than the tile, so neighbours meet without seams
@@ -262,8 +265,8 @@
       const nextScale = (scale / zoom.value) * next
 
       center.value = {
-        x: point.x - (around.x - WIDTH / 2) / nextScale,
-        y: point.y - (around.y - HEIGHT / 2) / nextScale,
+        x: point.x - (around.x - W.value / 2) / nextScale,
+        y: point.y - (around.y - H.value / 2) / nextScale,
       }
     }
 
@@ -331,11 +334,26 @@
     if (hex) APP.viewport?.moveCenter(hex.x, hex.y)
   }
 
-  onMounted(() => {
-    const el = canvas.value!
+  /** Sizes the canvas buffer to its box (sharp on high-density screens). */
+  const fitCanvas = () => {
+    const el = canvas.value
+
+    if (!el) return
+
     const ratio = window.devicePixelRatio || 1
-    el.width = WIDTH * ratio
-    el.height = HEIGHT * ratio
+    el.width = W.value * ratio
+    el.height = H.value * ratio
+  }
+
+  // turning the phone or resizing the window across the phone width
+  watch([W, H], () => {
+    fitCanvas()
+    reset()
+    scheduleDraw()
+  })
+
+  onMounted(() => {
+    fitCanvas()
 
     positions = minimap.getPositions()
     reset()

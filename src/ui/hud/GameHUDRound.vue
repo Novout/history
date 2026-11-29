@@ -1,6 +1,6 @@
 <template>
   <div
-    class="p-5 gap-5 fixed text-white bottom-0 right-20 z-max bg-blur flex flex-col items-center rounded-t-md"
+    class="p-2 gap-1 md:p-5 md:gap-5 fixed text-white bottom-0 right-2 md:right-20 z-max bg-blur flex flex-col items-center rounded-t-md"
   >
     <button
       data-hud="main-menu"
@@ -10,9 +10,11 @@
     >
       ← Menu principal
     </button>
-    <p class="font-bold text-lg select-none">Rodada {{ CYCLE.round }}</p>
+    <p class="font-bold text-sm md:text-lg select-none">
+      Rodada {{ CYCLE.round }}
+    </p>
     <Icon @click="game.next()">
-      <IconNext class="w-10 h-10" />
+      <IconNext class="w-8 h-8 md:w-10 md:h-10" />
     </Icon>
   </div>
 </template>

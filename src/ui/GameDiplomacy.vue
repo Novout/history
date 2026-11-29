@@ -4,7 +4,7 @@
       v-if="other && me"
       v-provider-close
       :esc="close"
-      class="flex flex-col gap-5 w-120 max-h-screen md:max-h-3/4 overflow-y-auto bg-blur text-white p-10 rounded-lg"
+      class="flex flex-col gap-4 md:gap-5 w-full md:w-120 max-h-screen md:max-h-3/4 overflow-y-auto bg-blur text-white p-4 md:p-10 md:rounded-lg"
     >
       <div class="flex items-center justify-between">
         <H1>Diplomacia - {{ other.name }}</H1>

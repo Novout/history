@@ -2,7 +2,7 @@
   <button
     :disabled="disabled"
     :style="{ fontFamily: 'Poppins' }"
-    class="flex-1 cursor-pointer border-none !bg-blur-button text-white p-2 rounded-lg shadow-lg font-bold text-lg"
+    class="flex-1 cursor-pointer border-none !bg-blur-button text-white p-2 rounded-lg shadow-lg font-bold text-base md:text-lg"
   >
     <slot />
   </button>

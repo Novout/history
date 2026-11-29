@@ -4,7 +4,7 @@
       v-if="me"
       v-provider-close
       :esc="close"
-      class="flex flex-col gap-5 max-w-full max-h-screen md:max-h-11/12 overflow-auto bg-blur text-white p-8 rounded-lg"
+      class="flex flex-col gap-3 md:gap-5 w-full md:w-auto max-w-full max-h-screen md:max-h-11/12 overflow-auto bg-blur text-white p-3 md:p-8 md:rounded-lg"
     >
       <div class="flex items-center justify-between">
         <H1>Tecnologias</H1>

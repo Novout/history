@@ -3,9 +3,11 @@
     <div
       v-provider-close
       :esc="() => (APP.absolute.terrainInfo = false)"
-      class="flex flex-col w-auto max-h-screen md:max-h-3/4 bg-blur p-5"
+      class="flex flex-col w-full md:w-auto max-h-screen md:max-h-3/4 bg-blur p-3 md:p-5 overflow-y-auto md:overflow-visible"
     >
-      <div class="flex w-full text-white justify-between items-center mb-5">
+      <div
+        class="flex w-full text-white justify-between items-center mb-3 md:mb-5"
+      >
         <div>
           <H1
             >Terreno {{ terrain.id }} -
@@ -16,9 +18,9 @@
           <IconClose class="w-8 h-8 cursor-pointer" />
         </Icon>
       </div>
-      <div class="flex overflow-y-auto gap-2 flex-wrap w-full">
+      <div class="flex md:overflow-y-auto gap-2 flex-wrap w-full">
         <div
-          class="flex flex-col gap-5 w-80 overflow-y-auto text-white shadow-xl p-5"
+          class="flex flex-col gap-5 w-full md:w-80 md:overflow-y-auto text-white shadow-xl p-2 md:p-5"
         >
           <div class="flex flex-col w-full gap-2">
             <H2>Território</H2>
@@ -160,7 +162,7 @@
         </div>
         <div
           id="terrain-info-right"
-          class="flex flex-col gap-2 w-80 overflow-y-auto text-white shadow-xl p-5"
+          class="flex flex-col gap-2 w-full md:w-80 md:overflow-y-auto text-white shadow-xl p-2 md:p-5"
         >
           <div
             class="flex flex-col gap-2 w-full"

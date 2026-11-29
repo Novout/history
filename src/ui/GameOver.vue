@@ -3,12 +3,12 @@
     <div
       data-game-over
       :data-outcome="result.outcome"
-      class="flex flex-col gap-6 max-w-full max-h-screen md:max-h-11/12 overflow-auto bg-blur text-white p-8 rounded-xl shadow-xl w-[720px]"
+      class="flex flex-col gap-4 md:gap-6 max-w-full max-h-screen md:max-h-11/12 overflow-auto bg-blur text-white p-4 md:p-8 md:rounded-xl shadow-xl w-full md:w-[720px]"
     >
       <div class="flex flex-col items-center gap-2 text-center">
-        <p class="text-6xl">{{ isVictory ? '🏆' : '⚔️' }}</p>
+        <p class="text-4xl md:text-6xl">{{ isVictory ? '🏆' : '⚔️' }}</p>
         <p
-          class="text-5xl font-bold"
+          class="text-3xl md:text-5xl font-bold"
           :class="isVictory ? 'text-amber-300' : 'text-red-400'"
         >
           {{ isVictory ? 'Vitória!' : 'Derrota!' }}
@@ -16,7 +16,7 @@
         <p class="text-lg opacity-90">{{ subtitle }}</p>
       </div>
 
-      <div class="grid grid-cols-3 gap-3">
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-3">
         <div
           v-for="stat in stats"
           :key="stat.label"
