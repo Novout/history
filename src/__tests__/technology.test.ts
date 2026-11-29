@@ -473,3 +473,31 @@ describe('Militarismo', () => {
     expect(at(5, 5).city?.structure.militaryAcademy).toBe(3)
   })
 })
+
+describe('Escrita', () => {
+  it('gives 0.5 science a round, besides the Academia', () => {
+    const technology = useTechnology()
+
+    expect(technology.getTechnology('writing')?.effects).toEqual([
+      expect.objectContaining({
+        type: 'perRound',
+        resource: 'science',
+        value: 0.5,
+      }),
+    ])
+    expect(
+      technology.getRequiredTechnology({ kind: 'structure', id: 'academy' })
+        ?.id
+    ).toBe('writing')
+  })
+
+  it('adds the 0.5 to the science of every round once researched', () => {
+    const before = usePlayer().getScience(me)
+    me.resources.science = 100
+
+    expect(useTechnology().research(me, 'writing')).toBe(true)
+
+    expect(useTechnology().getPerRoundBonus(me, 'science')).toBe(0.5)
+    expect(usePlayer().getScience(me)).toBeCloseTo(before + 0.5)
+  })
+})

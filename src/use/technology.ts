@@ -117,6 +117,7 @@ export const useTechnology = () => {
         // read every round by getTileYieldBonus, nothing to keep
         case 'tileYield':
         case 'tradeRouteLimit':
+        case 'perRound':
           break
       }
     })
@@ -156,6 +157,25 @@ export const useTechnology = () => {
         (t.effects ?? []).reduce(
           (s, e) =>
             e.type === 'tileYield' && e.resource === resource ? s + e.value : s,
+          0
+        ),
+      0
+    )
+
+  /**
+   * A flat amount of a resource the player's technologies give every round
+   * (Escrita: +0.5 science).
+   */
+  const getPerRoundBonus = (
+    p: HistoryPlayer | null | undefined,
+    resource: HistoryResourcesType
+  ): number =>
+    TECHNOLOGIES.filter((t) => hasTechnology(p, t.id)).reduce(
+      (sum, t) =>
+        sum +
+        (t.effects ?? []).reduce(
+          (s, e) =>
+            e.type === 'perRound' && e.resource === resource ? s + e.value : s,
           0
         ),
       0
@@ -286,6 +306,7 @@ export const useTechnology = () => {
     dismissResearchNotice,
     getTileYieldBonus,
     getTradeRouteBonus,
+    getPerRoundBonus,
     getTreeLayout,
     getTechnologies,
     getTechnology,

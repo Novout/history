@@ -53,6 +53,8 @@ export type HistoryTechnologyEffect = { label: string } & (
   | { type: 'tileYield'; resource: HistoryResourcesType; value: number }
   /** +value trade routes the player may open (Comércio) */
   | { type: 'tradeRouteLimit'; value: number }
+  /** +value of the resource every round, flat (Escrita: science) */
+  | { type: 'perRound'; resource: HistoryResourcesType; value: number }
 )
 
 /** What a technology can unlock, as asked by `isUnlocked`. */

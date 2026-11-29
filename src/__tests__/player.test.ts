@@ -135,8 +135,8 @@ describe('usePlayer', () => {
       expect(usePlayer().getInfluence(me)).toBe(3)
     })
 
-    it('adds city science', () => {
-      expect(usePlayer().getScience(me)).toBe(1)
+    it('adds city science, and the 0.5 a round of Escrita', () => {
+      expect(usePlayer().getScience(me)).toBe(1 + 0.5)
     })
 
     it('applies the player multipliers', () => {

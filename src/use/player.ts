@@ -238,7 +238,9 @@ export const usePlayer = () => {
     const sub = getUnitsMaintenance(player, 'science')
 
     return (
-      (add + useWonders().getWonderBonus(player, 'science')) *
+      (add +
+        useWonders().getWonderBonus(player, 'science') +
+        useTechnology().getPerRoundBonus(player, 'science')) *
         getRate('science') -
       sub
     )

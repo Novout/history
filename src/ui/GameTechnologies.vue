@@ -21,6 +21,7 @@
       </p>
 
       <div
+        ref="tree"
         class="relative flex-shrink-0"
         :style="{ width: `${width}px`, height: `${height}px` }"
       >
@@ -53,7 +54,7 @@
             left: `${x(node.column)}px`,
             top: `${y(node.row)}px`,
             width: `${CARD_WIDTH}px`,
-            height: `${CARD_HEIGHT}px`,
+            height: `${cardHeight}px`,
           }"
         >
           <div class="flex items-center justify-between">
@@ -102,14 +103,17 @@
 </template>
 
 <script setup lang="ts">
-  import { computed } from 'vue'
+  import { computed, nextTick, onMounted, ref, watch } from 'vue'
   import { useToast } from 'vue-toastification'
   import { useApplicationStore } from '../store/application'
   import { useTechnology } from '../use/technology'
   import { HistoryTechnologyId } from '../types/technology'
 
   const CARD_WIDTH = 220
-  const CARD_HEIGHT = 150
+  /** Cards are at least this tall; they grow to fit the tallest content. */
+  const CARD_MIN_HEIGHT = 150
+  /** border-2 on both sides: the scroll height leaves it out */
+  const CARD_BORDER = 4
   const GAP_X = 80
   const GAP_Y = 16
 
@@ -142,11 +146,35 @@
 
   const layout = technology.getTreeLayout()
 
+  /**
+   * Every card's height: the tallest content among the cards (a long effect
+   * and the Pesquisar button take room), never below `CARD_MIN_HEIGHT`. It
+   * was a fixed 150px, and a card with more text hid its button.
+   */
+  const cardHeight = ref(CARD_MIN_HEIGHT)
+  const tree = ref<HTMLElement | null>(null)
+
+  const fitCards = async () => {
+    await nextTick()
+
+    const cards = tree.value?.querySelectorAll<HTMLElement>('[data-technology]')
+
+    if (!cards?.length) return
+
+    const tallest = Math.max(...[...cards].map((c) => c.scrollHeight))
+
+    cardHeight.value = Math.max(cardHeight.value, tallest + CARD_BORDER)
+  }
+
+  onMounted(fitCards)
+  // a card's content changes with its state (button, Pesquisada, Requer)
+  watch(() => me.value?.technologies.length, fitCards)
+
   const x = (column: number) => column * (CARD_WIDTH + GAP_X)
-  const y = (row: number) => row * (CARD_HEIGHT + GAP_Y)
+  const y = (row: number) => row * (cardHeight.value + GAP_Y)
 
   const width = x(layout.columns - 1) + CARD_WIDTH
-  const height = y(layout.rows - 1) + CARD_HEIGHT
+  const height = computed(() => y(layout.rows - 1) + cardHeight.value)
 
   const nodeOf = (id: HistoryTechnologyId) =>
     layout.nodes.find((n) => n.id === id)!
@@ -157,9 +185,9 @@
     const b = nodeOf(to)
 
     const x1 = x(a.column) + CARD_WIDTH
-    const y1 = y(a.row) + CARD_HEIGHT / 2
+    const y1 = y(a.row) + cardHeight.value / 2
     const x2 = x(b.column)
-    const y2 = y(b.row) + CARD_HEIGHT / 2
+    const y2 = y(b.row) + cardHeight.value / 2
     const middle = (x1 + x2) / 2
 
     return `M ${x1} ${y1} C ${middle} ${y1}, ${middle} ${y2}, ${x2} ${y2}`

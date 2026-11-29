@@ -52,7 +52,15 @@
       "structures": ["academy"],
       "units": [],
       "features": []
-    }
+    },
+    "effects": [
+      {
+        "type": "perRound",
+        "resource": "science",
+        "value": 0.5,
+        "label": "+0.5 de ciência por rodada"
+      }
+    ]
   },
   {
     "id": "engineering",
