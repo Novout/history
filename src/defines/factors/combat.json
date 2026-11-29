@@ -11,5 +11,10 @@
   "defense": {
     "forest": 0.9,
     "city": 0.85
-  }
+  },
+  "rangedBehindWall": [
+    "archer",
+    "catapult",
+    "dragon"
+  ]
 }

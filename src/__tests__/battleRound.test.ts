@@ -262,10 +262,53 @@ describe('city walls in combat', () => {
 
     useBattleStore().runBattles()
 
-    // 3 pieces x 20 attack + 3 spearmen x 5 = 75 damage: 4.2 spearmen die
+    // 3 pieces x 20 attack = 60 damage (the 3 spearmen behind the wall do
+    // not shoot): 3.3 spearmen die
     expect(useBattleStore().battles[0].lastReport?.attacker).toEqual({
-      spearman: 4,
+      spearman: 3,
     })
+  })
+
+  it('lets only ranged units shoot from behind the wall', () => {
+    const battle = useBattle()
+
+    // 3 level 1 pieces (10 each) + 4 archers x 3 + 1 catapult x 8; the 10
+    // spearmen and the dragon wait
+    expect(
+      battle.damageInUnitsWithWall(
+        [
+          ['wall', 'wall', 3],
+          ['spearman', 'front_line', 10],
+          ['archer', 'back_line', 4],
+          ['catapult', 'destruction_line', 1],
+          ['dragon', 'extra', 1],
+        ],
+        1
+      )
+    ).toBe(30 + 12 + 8)
+    expect(battle.isRanged('archer')).toBe(true)
+    expect(battle.isRanged('catapult')).toBe(true)
+    expect(battle.isRanged('spearman')).toBe(false)
+    expect(battle.isRanged('dragon')).toBe(false)
+  })
+
+  it('lets every unit fight once the wall falls', async () => {
+    // a level 1 wall (150 HP) against 6 catapults falls in the first round
+    at(2, 2).units = makeUnits('Player 1', { spearman: 10, catapult: 6 })
+    makeCity(1)
+    at(3, 2).units = makeUnits('IA 1', { spearman: 10 })
+    await APP().attack(at(2, 2), at(3, 2))
+
+    useBattleStore().runBattles()
+    // first round: only the wall shot (30)
+    expect(useBattleStore().battles[0].lastReport?.attacker).toEqual({
+      spearman: 1,
+    })
+
+    useBattleStore().runBattles()
+    // second round: no wall left, the defenders' spearmen fight too
+    const lost = useBattleStore().battles[0].lastReport?.attacker.spearman ?? 0
+    expect(lost).toBeGreaterThanOrEqual(2)
   })
 
   it('lets small hits add up on a level 5 wall', async () => {
@@ -574,5 +617,61 @@ describe('damage reaches every line', () => {
 
     expect(at(2, 2).units?.dragon.count).toBe(1)
     expect(at(2, 2).units!.spearman.count).toBeLessThan(10)
+  })
+})
+
+describe('a wall under siege', () => {
+  const siege = async (wall: number) => {
+    const city = at(3, 2)
+    city.owner = ia.name
+    city.city = {
+      name: 'IA city',
+      resources: city.resources,
+      structure: { townHall: 1, wall, militaryAcademy: 1 },
+    }
+    ia.resources.food = 999
+    ia.resources.production = 999
+
+    await APP().attack(at(2, 2), city)
+
+    return city
+  }
+
+  it('cannot be raised while the battle goes on', async () => {
+    const city = await siege(2)
+    useBattleStore().runBattles()
+
+    expect(useBattleStore().isUnderSiege(city)).toBe(true)
+    expect(APP().upgradeWall(ia, city)).toBe(false)
+    expect(city.city!.structure.wall).toBe(2)
+  })
+
+  it('keeps the damage already taken', async () => {
+    const city = await siege(2)
+    useBattleStore().runBattles()
+    const [wall] = useBattleStore().battles[0].round!.defender
+    const hp = wall[2] * useBattle().getWallHP(2)
+
+    APP().upgradeWall(ia, city)
+
+    expect(wall[2] * useBattle().getWallHP(city.city!.structure.wall)).toBe(hp)
+  })
+
+  it('is left to the IA too, which builds walls when threatened', async () => {
+    const city = await siege(1)
+    const personality = { ...useIA().getPersonality(ia) }
+
+    useIA().buildWalls(ia, personality, [city])
+
+    expect(city.city!.structure.wall).toBe(1)
+  })
+
+  it('can be raised again once the battle is over', async () => {
+    const city = await siege(2)
+    useBattleStore().retreat(useBattleStore().battles[0])
+
+    expect(useBattleStore().isUnderSiege(city)).toBe(false)
+    expect(APP().upgradeWall(ia, city)).toBe(true)
+    expect(city.city!.structure.wall).toBe(3)
   })
 })

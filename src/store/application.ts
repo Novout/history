@@ -443,6 +443,17 @@ export const useApplicationStore = defineStore('application', {
 
       if (!city) return false
 
+      // a wall under siege cannot be raised: its pieces would get the new
+      // level's HP and win back the damage already taken
+      if (useBattleStore().isUnderSiege(this.terrain[target])) {
+        if (!player.isIA)
+          useToast().error(
+            'A cidade está sob cerco: não é possível melhorar a muralha agora!'
+          )
+
+        return false
+      }
+
       if (city.structure.wall >= useTechnology().getWallLimit(player)) {
         if (!player.isIA)
           useToast().error(

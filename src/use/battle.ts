@@ -268,16 +268,30 @@ export const useBattle = () => {
     )
 
   /** Defender damage while the wall stands: the units plus the wall pieces. */
+  /**
+   * Whether a unit can shoot over its city's wall
+   * (`factors/combat.json` `rangedBehindWall`: archers and catapults).
+   */
+  const isRanged = (type: HistoryUnitType) =>
+    (COMBAT.rangedBehindWall as string[]).includes(type)
+
+  /**
+   * Defender damage while the wall stands: the wall pieces, plus only the
+   * units that shoot over it (archers, catapults). Spearmen and dragons wait
+   * behind the wall until it falls.
+   */
   const damageInUnitsWithWall = (
     context: HistoryBattleRoundPlayer,
     wallLevel: number
   ) =>
     context.reduce(
-      (val, [, line, count]) =>
+      (val, [type, line, count]) =>
         line === 'wall'
           ? val + getWallAttack(wallLevel) * getFighting(count)
-          : val,
-      damageInUnits(context)
+          : isRanged(type)
+            ? val + getFieldAttack(type) * getMaxCountByStack(count, type)
+            : val,
+      0
     )
 
   /**
@@ -456,6 +470,7 @@ export const useBattle = () => {
     damageInUnits,
     damageInUnitsWithWall,
     getFieldAttack,
+    isRanged,
     getSiegeAttack,
     getDefenseFactor,
     wallSet,

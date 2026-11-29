@@ -195,7 +195,8 @@
                 terrain.city.structure.townHall <=
                   terrain.city.structure.wall ||
                 terrain.city.structure.wall === 5 ||
-                wallLocked
+                wallLocked ||
+                underSiege
                   ? 'pointer-events-none opacity-50'
                   : '',
               ]"
@@ -217,6 +218,14 @@
               }}</Production>
               <p v-if="wallLocked" class="w-full text-xs">
                 Requer a tecnologia Alvenaria para passar do nível 1
+              </p>
+              <p
+                v-if="underSiege"
+                class="w-full text-xs"
+                data-city="wall-siege"
+              >
+                A cidade está sob cerco: a muralha não pode ser melhorada até o
+                fim da batalha
               </p>
             </div>
             <div
@@ -702,6 +711,7 @@
   import { HistoryTerrainStructure } from '../../../types/map'
   import { STRUCTURE_NAMES, useConstruction } from '../../../use/construction'
   import { useNation } from '../../../use/nation'
+  import { useBattleStore } from '../../../store/battle'
 
   const APP = useApplicationStore()
   const OPTIONS = useOptionsState()
@@ -759,6 +769,11 @@
       terrain.value.city.structure.militaryAcademy >=
         technology.getAcademyLimit(APP.player) &&
       terrain.value.city.structure.militaryAcademy < 5
+  )
+
+  // a city under siege cannot raise its wall until the battle ends
+  const underSiege = computed(() =>
+    useBattleStore().isUnderSiege(terrain.value)
   )
 
   const wallLocked = computed(

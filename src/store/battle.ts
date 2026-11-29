@@ -241,6 +241,14 @@ export const useBattleStore = defineStore('battle', {
       )
     },
     /**
+     * Whether the hex is being attacked right now (a city under siege).
+     */
+    isUnderSiege(terrain: { id: number }): boolean {
+      return this.battles.some(
+        (b) => b.isActive && b.defender.id === terrain.id
+      )
+    },
+    /**
      * The attacker calls off its attack: its remaining units stay on the hex
      * they attacked from, the defender keeps its hex and wins the battle.
      * Only the attacker may retreat, and only while the battle goes on.
