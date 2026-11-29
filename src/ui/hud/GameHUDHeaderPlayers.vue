@@ -24,13 +24,11 @@
         <p>{{ player.getMilitaryPower(APP.player) }}</p>
       </div>
     </div>
-    <div
-      v-for="(ia, index) in APP.IA"
-      :key="index"
-      :class="[APP.player?.players.known.includes(ia.name) ? 'p-2' : '']"
-    >
+    <div v-for="(ia, index) in APP.IA" :key="index">
+      <!-- the same padding as the human's card, inside the card -->
       <div
         class="shadow-lg bg-blur border-b-5 rounded-b-md w-18"
+        :class="{ 'p-2': APP.player?.players.known.includes(ia.name) }"
         :style="cardStyle(ia.color)"
         v-if="ia.isAlive"
         @click="openDiplomacy(ia.name)"
