@@ -831,15 +831,19 @@ export const useApplicationStore = defineStore('application', {
 
         this.moveSquad(from, to)
 
-        if (to.city) to.city = undefined
+        // an empire's undefended city is razed; a camp is settled below
+        if (to.city && !wasCamp) to.city = undefined
         if (to.structure) to.structure = undefined
         to.construction = undefined
 
         this.setTerrainOwner(attacker, this.terrain[to.id].id, false)
         useDiplomacy().onLandTaken(attacker, owner ? owner.name : undefined)
 
-        if (wasCamp)
+        if (wasCamp) {
+          // a city only within the winner's city limit, razed otherwise
+          useBarbarians().settleCamp(attacker, this.terrain[to.id])
           useBarbarians().rewardCampTaken(attacker, this.terrain[to.id])
+        }
 
         if (owner && owner === this.player)
           useToast().error(

@@ -225,11 +225,17 @@ export const useBattleStore = defineStore('battle', {
 
           APP.moveSquad(battle.attacker, battle.defender)
 
-          if (wasCamp)
+          if (wasCamp) {
+            // a city only within the winner's city limit, razed otherwise
+            useBarbarians().settleCamp(
+              attackerPlayer,
+              APP.terrain[battle.defender.id]
+            )
             useBarbarians().rewardCampTaken(
               attackerPlayer,
               APP.terrain[battle.defender.id]
             )
+          }
 
           return
         }

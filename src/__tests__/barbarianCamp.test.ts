@@ -142,3 +142,62 @@ describe('barbarian camps', () => {
     expect(seen.size).toBe(BARBARIAN_REWARDS.length)
   })
 })
+
+describe('a taken camp', () => {
+  beforeEach(() => {
+    // gold is the prize: nothing else changes the squad
+    pick('gold')
+  })
+
+  it('becomes a city when the winner has room under its city limit', async () => {
+    me.cityLimit = 2
+    Object.assign(at(0, 0), { owner: me.name, city: makeCity() })
+
+    await takeCamp()
+
+    expect(at(3, 2).owner).toBe(me.name)
+    expect(at(3, 2).city).toBeDefined()
+    expect(at(3, 2).city!.name).not.toBe('Acampamento')
+    expect(at(3, 2).city!.structure).toEqual({
+      townHall: 1,
+      wall: 0,
+      militaryAcademy: 1,
+    })
+    expect(useToast().success).toHaveBeenCalledWith(
+      expect.stringContaining('O acampamento virou a cidade')
+    )
+  })
+
+  it('is razed when the winner is at its city limit, keeping the land', async () => {
+    me.cityLimit = 1
+    Object.assign(at(0, 0), { owner: me.name, city: makeCity() })
+
+    await takeCamp()
+
+    expect(at(3, 2).owner).toBe(me.name)
+    expect(at(3, 2).city).toBeUndefined()
+    expect(useToast().info).toHaveBeenCalledWith(
+      'Sem limite de cidades disponível: o acampamento foi destruído.'
+    )
+  })
+
+  it('follows the same rule when taken undefended', async () => {
+    me.cityLimit = 1
+    Object.assign(at(0, 0), { owner: me.name, city: makeCity() })
+    at(3, 2).units = undefined
+
+    await APP().attack(at(2, 2), at(3, 2))
+    expect(at(3, 2).city).toBeUndefined()
+
+    // with room, the empty camp becomes a city
+    me.cityLimit = 3
+    Object.assign(at(4, 2), {
+      owner: 'Bárbaros 1',
+      city: makeCity({ name: 'Acampamento' }),
+    })
+    at(3, 2).units!.wasMoved = false
+    await APP().attack(at(3, 2), at(4, 2))
+    expect(at(4, 2).owner).toBe(me.name)
+    expect(at(4, 2).city).toBeDefined()
+  })
+})
