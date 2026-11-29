@@ -24,6 +24,8 @@ import ARCHIPELAGO_DEFINE from '../defines/terrain/generate/archipelago.json'
 import { MAP_SIZES } from '../store/options'
 import { useWonders } from './wonders'
 import { useWrap } from './wrap'
+import { useDiplomacy } from './diplomacy'
+import { useToast } from 'vue-toastification'
 
 /** Border of a hex that has an owner, in the owner's colour. */
 export const TERRITORY_BORDER = 3
@@ -671,8 +673,54 @@ export const useMap = () => {
       !!terrain.owner &&
       (terrain.owner === APP.player.name ||
         player.isKnownPlayer(APP.player, terrain.owner))) ||
+    isSighted(terrain)
+
+  /**
+   * What the human's own eyes reach: its land and every hex next to its
+   * land or squads (known players' land aside).
+   */
+  const isSighted = (terrain: HistoryTerrain) =>
+    (!!APP.player && terrain.owner === APP.player.name) ||
     player.isAdjacentTerritory(APP.player, terrain) ||
     !!player.isAdjacentUnitOwnerTerritory(APP.player, terrain)
+
+  /**
+   * Meets the leaders whose hexes the human sees for the first time: they
+   * become known (both ways), so all of their land is in sight from now on.
+   * Returns the players met.
+   */
+  const meetSighted = (): HistoryPlayer[] => {
+    const me = APP.player
+
+    if (!me) return []
+
+    const owners = new Set(
+      APP.terrain
+        .filter(
+          (t) =>
+            t.owner &&
+            t.owner !== me.name &&
+            !player.isKnownPlayer(me, t.owner) &&
+            isSighted(t)
+        )
+        .map((t) => t.owner!)
+    )
+
+    const met = [...owners]
+      .map((name) => player.getPlayer(name))
+      .filter((p): p is HistoryPlayer => !!p)
+
+    met.forEach((other) => {
+      useDiplomacy().meet(me, other)
+      useToast().info(
+        other.isBarbarian
+          ? `Você encontrou ${other.name}: as terras deles foram reveladas.`
+          : `Você encontrou ${other.name}: todo o território do império foi revelado.`
+      )
+    })
+
+    return met
+  }
 
   /**
    * Visibility of every hex, by terrain id: `visible`; `fog` for the ring of
@@ -711,6 +759,9 @@ export const useMap = () => {
   }
 
   const load = () => {
+    // a leader's hex in sight reveals all of its land
+    meetSighted()
+
     const visibility = getVisibility()
 
     explore(visibility)
@@ -771,6 +822,8 @@ export const useMap = () => {
     hexOwner,
     create,
     isVisible,
+    isSighted,
+    meetSighted,
     getVisibility,
     explore,
     focusOn,
