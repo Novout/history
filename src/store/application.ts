@@ -429,7 +429,7 @@ export const useApplicationStore = defineStore('application', {
       }
     },
     /**
-     * Raises a city's wall one level. Above level 1 it needs Alvenaria.
+     * Raises a city's wall one level. Any wall needs Alvenaria.
      * Returns false if the wall did not go up.
      */
     upgradeWall(
@@ -457,7 +457,7 @@ export const useApplicationStore = defineStore('application', {
       if (city.structure.wall >= useTechnology().getWallLimit(player)) {
         if (!player.isIA)
           useToast().error(
-            'Pesquise Alvenaria para construir muralhas acima do nível 1!'
+            'Pesquise Alvenaria para construir muralhas!'
           )
 
         return false

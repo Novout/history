@@ -219,7 +219,7 @@
                 ]
               }}</Production>
               <p v-if="wallLocked" class="w-full text-xs">
-                Requer a tecnologia Alvenaria para passar do nível 1
+                Requer a tecnologia Alvenaria
               </p>
               <p
                 v-if="underSiege"
@@ -763,7 +763,6 @@
       : (technology.getRequiredTechnology({ kind: 'structure', id })?.name ??
         '')
 
-  /** The wall reached the highest level allowed without Alvenaria. */
   /** The military academy reached the highest level allowed without Militarismo. */
   const academyLocked = computed(
     () =>
@@ -778,6 +777,7 @@
     useBattleStore().isUnderSiege(terrain.value)
   )
 
+  /** No wall without Alvenaria. */
   const wallLocked = computed(
     () =>
       !!terrain.value.city &&

@@ -194,7 +194,7 @@
   {
     "id": "masonry",
     "name": "Alvenaria",
-    "description": "Pedra talhada para muralhas mais altas e fortes.",
+    "description": "Pedra talhada para erguer muralhas nas cidades.",
     "cost": 8,
     "requires": [],
     "unlocks": { "structures": [], "units": [], "features": ["advancedWalls"] }

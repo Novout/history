@@ -438,7 +438,7 @@ export const useIA = () => {
     personality: HistoryIAPersonality,
     threatened: HistoryTerrain[]
   ) => {
-    // above level 1 walls need Alvenaria
+    // walls need Alvenaria
     const target = Math.min(
       personality.wallLevelWhenThreatened,
       useTechnology().getWallLimit(p)

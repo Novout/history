@@ -345,10 +345,10 @@ describe('technology effects', () => {
 })
 
 describe('Alvenaria', () => {
-  it('limits walls to level 1 until researched', () => {
+  it('allows no wall until researched', () => {
     const technology = useTechnology()
 
-    expect(technology.getWallLimit(me)).toBe(1)
+    expect(technology.getWallLimit(me)).toBe(0)
 
     me.resources.science = 8
     technology.research(me, 'masonry')
@@ -356,34 +356,31 @@ describe('Alvenaria', () => {
     expect(technology.getWallLimit(me)).toBe(5)
   })
 
-  it('lets anyone build the first wall level', () => {
-    expect(APP().upgradeWall(me, at(2, 2))).toBe(true)
-    expect(at(2, 2).city?.structure.wall).toBe(1)
-  })
-
-  it('refuses a wall above level 1 without Alvenaria', () => {
-    at(2, 2).city!.structure.wall = 1
+  it('refuses even the first wall level without Alvenaria', () => {
     const food = me.resources.food
+    const production = me.resources.production
 
     expect(APP().upgradeWall(me, at(2, 2))).toBe(false)
 
-    expect(at(2, 2).city?.structure.wall).toBe(1)
+    expect(at(2, 2).city?.structure.wall).toBe(0)
     expect(me.resources.food).toBe(food)
+    expect(me.resources.production).toBe(production)
     expect(useToast().error).toHaveBeenCalledWith(
-      'Pesquise Alvenaria para construir muralhas acima do nível 1!'
+      'Pesquise Alvenaria para construir muralhas!'
     )
   })
 
-  it('builds higher walls after Alvenaria', () => {
-    at(2, 2).city!.structure.wall = 1
+  it('builds walls, every level, after Alvenaria', () => {
     me.resources.science = 8
     useTechnology().research(me, 'masonry')
 
     expect(APP().upgradeWall(me, at(2, 2))).toBe(true)
+    expect(at(2, 2).city?.structure.wall).toBe(1)
+    expect(APP().upgradeWall(me, at(2, 2))).toBe(true)
     expect(at(2, 2).city?.structure.wall).toBe(2)
   })
 
-  it('keeps the IA walls at level 1 without it', () => {
+  it('leaves the IA cities without walls until it researches it', () => {
     ia.resources.food = 500
     ia.resources.production = 500
     at(5, 4).units = makeUnits('Bárbaros 1', { spearman: 3 })
@@ -393,7 +390,7 @@ describe('Alvenaria', () => {
 
     const personality = useIA().getPersonality(ia)
     useIA().buildWalls(ia, personality, useIA().getThreatenedCities(ia))
-    expect(at(5, 5).city?.structure.wall).toBe(1)
+    expect(at(5, 5).city?.structure.wall).toBe(0)
 
     ia.technologies = ['masonry']
     useIA().buildWalls(ia, personality, useIA().getThreatenedCities(ia))
@@ -486,8 +483,7 @@ describe('Escrita', () => {
       }),
     ])
     expect(
-      technology.getRequiredTechnology({ kind: 'structure', id: 'academy' })
-        ?.id
+      technology.getRequiredTechnology({ kind: 'structure', id: 'academy' })?.id
     ).toBe('writing')
   })
 

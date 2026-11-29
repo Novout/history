@@ -11,8 +11,8 @@ import {
 
 const TECHNOLOGIES = TECHNOLOGIES_DEFINE as HistoryTechnology[]
 
-/** Wall levels: anyone builds the first; Alvenaria opens the rest. */
-export const BASE_WALL_LEVEL = 1
+/** Wall levels: none until Alvenaria, which opens all of them. */
+export const BASE_WALL_LEVEL = 0
 export const MAX_WALL_LEVEL = 5
 
 /** Military academy levels: up to 2 for anyone; Militarismo opens the rest. */
@@ -236,7 +236,7 @@ export const useTechnology = () => {
       ? MAX_ACADEMY_LEVEL
       : BASE_ACADEMY_LEVEL
 
-  /** Highest wall level a player may build: 1 until Alvenaria, then all of them. */
+  /** Highest wall level a player may build: none until Alvenaria, then all of them. */
   const getWallLimit = (p: HistoryPlayer | null | undefined): number =>
     isUnlocked(p, { kind: 'feature', id: 'advancedWalls' })
       ? MAX_WALL_LEVEL
