@@ -1,6 +1,6 @@
 <template>
   <header
-    class="gap-5 cursor-pointer fixed text-white top-0 left-15 flex z-max items-start text-xl select-none"
+    class="gap-5 cursor-pointer text-white flex flex-wrap items-start text-xl select-none"
   >
     <div
       :style="cardStyle(APP.player?.color)"

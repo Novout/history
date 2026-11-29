@@ -1,6 +1,14 @@
 <template>
-  <GameHUDHeaderPlayers />
-  <GameHUDHeaderData />
+  <!-- top: the player cards and the resource bar share one row; when the
+       window is too narrow for both, the resource bar drops to a second row
+       instead of covering the cards -->
+  <div
+    class="fixed top-0 left-15 right-10 z-max flex flex-wrap items-start justify-between gap-x-5 gap-y-2 pointer-events-none"
+    data-hud="top"
+  >
+    <GameHUDHeaderPlayers class="pointer-events-auto" />
+    <GameHUDHeaderData class="pointer-events-auto" />
+  </div>
   <GameHUDRound />
   <GameHUDCities />
   <GameHUDBattles />

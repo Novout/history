@@ -1,6 +1,6 @@
 <template>
   <header
-    class="p-2 select-none gap-8 fixed text-white top-0 right-10 flex z-max bg-blur flex items-center text-xl rounded-b-md"
+    class="p-2 select-none gap-4 xl:gap-8 text-white flex flex-wrap bg-blur items-center text-xl rounded-b-md"
   >
     <Influence
       >{{ APP.player?.resources.influence.toFixed(0)
