@@ -25,6 +25,12 @@
       "kind": "nation",
       "id": "scholar",
       "name": "Nação Erudita"
+    },
+    {
+      "level": 15,
+      "kind": "nation",
+      "id": "boreal",
+      "name": "Nação Boreal"
     }
   ]
 }

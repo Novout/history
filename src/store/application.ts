@@ -72,7 +72,12 @@ export const useApplicationStore = defineStore('application', {
   }),
   actions: {
     setNewPlayer(player: HistoryPlayer) {
-      const id = useUtils().getSpawnTerrainID()
+      // Boreal starts on snow: a free snow hex, or one turned into snow
+      const start = useNation().getStartTerrain(player)
+      const id = useUtils().getSpawnTerrainID(start)
+
+      if (start && this.terrain[id].type !== start)
+        useMap().setTerrainType(id, start)
 
       this.setTerrainOwner(player, id, true)
 
@@ -234,9 +239,15 @@ export const useApplicationStore = defineStore('application', {
     ) {
       const terrain = this.terrain[index]
 
+      // a capital may stand where its nation starts (Boreal: snow, which is
+      // not colonizable otherwise)
+      const startsHere =
+        newPlayer && useNation().getStartTerrain(player) === terrain?.type
+
       if (
         !player ||
-        !terrain?.isColonizable ||
+        !terrain ||
+        (!terrain.isColonizable && !startsHere) ||
         usePlayer().getCityTerritories(player).length >= player.cityLimit
       )
         return

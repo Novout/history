@@ -64,6 +64,7 @@ describe('nations', () => {
       'industrial',
       'caravan',
       'scholar',
+      'boreal',
     ])
     nations.forEach((n) => {
       expect(n.bonuses, n.id).toHaveLength(3)

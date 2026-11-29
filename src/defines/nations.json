@@ -68,5 +68,15 @@
       { "type": "researchCost", "value": 0.8, "label": "Tecnologias custam 20% menos ciência" },
       { "type": "startTechnology", "technology": "writing", "label": "Começa com Escrita (Academia liberada)" }
     ]
+  },
+  {
+    "id": "boreal",
+    "name": "Boreal",
+    "description": "Um povo das neves, que tira sustento do gelo.",
+    "bonuses": [
+      { "type": "startTerrain", "terrain": "snow", "label": "A capital começa na neve" },
+      { "type": "terrainYield", "terrain": "snow", "food": 1, "production": 2, "label": "Cada hexágono de neve seu rende 1 de comida e 2 de produção" },
+      { "type": "defense", "value": 0.85, "label": "Tropas recebem 15% menos dano" }
+    ]
   }
 ]

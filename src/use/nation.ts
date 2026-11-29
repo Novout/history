@@ -7,6 +7,11 @@ import {
   HistoryNationId,
 } from '../types/nation'
 import { HistoryPlayer } from '../types/player'
+import {
+  HistoryResources,
+  HistoryTerrain,
+  HistoryTerrainType,
+} from '../types/map'
 import { useTechnology } from './technology'
 
 const NATIONS = NATIONS_DEFINE as HistoryNation[]
@@ -67,6 +72,42 @@ export const useNation = () => {
       : bonuses.reduce((sum, b) => sum + value(b), 0)
   }
 
+  /** The terrain the player's capital starts on (Boreal: snow), if any. */
+  const getStartTerrain = (
+    p: HistoryPlayer | null | undefined
+  ): HistoryTerrainType | undefined => {
+    const [bonus] = getBonuses(p, 'startTerrain')
+
+    return bonus?.type === 'startTerrain' ? bonus.terrain : undefined
+  }
+
+  /**
+   * What each of the player's hexes of `type` yields by its nation (Boreal:
+   * snow gives 1 food and 2 production), if the nation changes it.
+   */
+  const getTerrainYield = (
+    p: HistoryPlayer | null | undefined,
+    type: HistoryTerrainType
+  ): { food: number; production: number } | undefined => {
+    const bonus = getBonuses(p, 'terrainYield').find(
+      (b) => b.type === 'terrainYield' && b.terrain === type
+    )
+
+    return bonus?.type === 'terrainYield'
+      ? { food: bonus.food, production: bonus.production }
+      : undefined
+  }
+
+  /** The hex's resources as the player sees them (its nation's terrain yield). */
+  const getTerrainResources = (
+    p: HistoryPlayer | null | undefined,
+    terrain: HistoryTerrain
+  ): HistoryResources => {
+    const own = getTerrainYield(p, terrain.type)
+
+    return own ? { ...terrain.resources, ...own } : terrain.resources
+  }
+
   /** Gives `p` the nation and the bonuses that change its stats. */
   const applyNation = (p: HistoryPlayer, id: HistoryNationId) => {
     const nation = getNation(id)
@@ -101,6 +142,9 @@ export const useNation = () => {
     getNation,
     getRandomNationId,
     getBonus,
+    getStartTerrain,
+    getTerrainYield,
+    getTerrainResources,
     applyNation,
   }
 }

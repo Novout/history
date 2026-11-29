@@ -25,8 +25,8 @@
             <p class="text-lg" v-if="terrain.owner">
               Dominado por: <b>{{ terrain.owner }}</b>
             </p>
-            <p>Produção: {{ terrain.resources.production }}</p>
-            <p>Comida: {{ terrain.resources.food }}</p>
+            <p>Produção: {{ shownResources.production }}</p>
+            <p>Comida: {{ shownResources.food }}</p>
             <p v-if="OPTIONS.debug">
               Posição: {{ terrain.x }} - {{ terrain.y }}
             </p>
@@ -701,6 +701,7 @@
   import { useToast } from 'vue-toastification'
   import { HistoryTerrainStructure } from '../../../types/map'
   import { STRUCTURE_NAMES, useConstruction } from '../../../use/construction'
+  import { useNation } from '../../../use/nation'
 
   const APP = useApplicationStore()
   const OPTIONS = useOptionsState()
@@ -712,6 +713,10 @@
   const terrain = computed(() => APP.terrain[APP.actives.terrain])
 
   const gold = useGold()
+  // what the hex yields for the human (Boreal: snow gives food and production)
+  const shownResources = computed(() =>
+    useNation().getTerrainResources(APP.player, terrain.value)
+  )
   /** Buys a building with gold (its technology must be researched). */
   const buy = (type: HistoryTerrainStructure) => {
     if (APP.buyStructure(APP.player, type, terrain.value))

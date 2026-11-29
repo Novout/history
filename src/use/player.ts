@@ -139,13 +139,20 @@ export const usePlayer = () => {
     terrain: HistoryTerrain,
     resource: 'food' | 'production' | 'science'
   ): number => {
+    // a nation that lives off a terrain (Boreal: snow) gets its yield from
+    // every hex of it, built on or not
+    const own =
+      resource === 'science'
+        ? undefined
+        : useNation().getTerrainYield(player, terrain.type)?.[resource]
+
     const base =
       (terrain.city
-        ? terrain.resources[resource] +
+        ? (own ?? terrain.resources[resource]) +
           terrain.city.resources[resource] +
           // the town hall adds food and production, not science
           (resource === 'science' ? 0 : terrain.city.structure.townHall)
-        : 0) +
+        : (own ?? 0)) +
       (terrain.structure
         ? getStructureValue(terrain, terrain.structure)[resource]
         : 0)

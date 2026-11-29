@@ -226,6 +226,7 @@ describe('rewards', () => {
     expect(useProfile().getNextRewards()).toEqual([
       expect.objectContaining({ level: 5, kind: 'nation', id: 'caravan' }),
       expect.objectContaining({ level: 10, kind: 'nation', id: 'scholar' }),
+      expect.objectContaining({ level: 15, kind: 'nation', id: 'boreal' }),
     ])
 
     // the XP to reach level 5

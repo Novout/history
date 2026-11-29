@@ -1,4 +1,4 @@
-import { HistoryResourcesType } from './map'
+import { HistoryResourcesType, HistoryTerrainType } from './map'
 import { HistoryTechnologyId } from './technology'
 
 export type HistoryNationId =
@@ -9,6 +9,7 @@ export type HistoryNationId =
   | 'industrial'
   | 'caravan'
   | 'scholar'
+  | 'boreal'
 
 /**
  * One bonus of a nation. Bonuses on the player's stats are applied when the
@@ -39,6 +40,15 @@ export type HistoryNationBonus = { label: string } & (
   | { type: 'researchCost'; value: number }
   /** A technology the player starts the game with */
   | { type: 'startTechnology'; technology: HistoryTechnologyId }
+  /** The terrain the capital starts on */
+  | { type: 'startTerrain'; terrain: HistoryTerrainType }
+  /** Food and production each of the player's hexes of a terrain yields */
+  | {
+      type: 'terrainYield'
+      terrain: HistoryTerrainType
+      food: number
+      production: number
+    }
 )
 
 export type HistoryNationBonusType = HistoryNationBonus['type']

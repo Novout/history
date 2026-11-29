@@ -25,6 +25,7 @@ import { MAP_SIZES } from '../store/options'
 import { useWonders } from './wonders'
 import { useWrap } from './wrap'
 import { useDiplomacy } from './diplomacy'
+import { useNation } from './nation'
 import { useToast } from 'vue-toastification'
 
 /** Border of a hex that has an owner, in the owner's colour. */
@@ -325,6 +326,12 @@ export const useMap = () => {
     options: HistoryMapHexagonCreateOptions
   ): HistoryContainer => {
     const texture: string | undefined = options.texture
+    // the human's nation may change what the terrain yields (Boreal: snow)
+    const own = useNation().getTerrainYield(
+      { nation: OPTIONS.game.player.nation } as HistoryPlayer,
+      options.type
+    )
+    const shown = own ? { ...options.resources, ...own } : options.resources
 
     const target = factory.hexagon({
       type: 'fog',
@@ -403,7 +410,7 @@ export const useMap = () => {
     productionIcon.x = -26
     production.addChild(productionIcon)
     const productionValue = new Text({
-      text: String(options.resources.production),
+      text: String(shown.production),
       style: {
         fontFamily: 'Arial',
         fontSize: 16,
@@ -420,7 +427,7 @@ export const useMap = () => {
     foodIcon.x = -26
     food.addChild(foodIcon)
     const foodValue = new Text({
-      text: String(options.resources.food),
+      text: String(shown.food),
       style: {
         fontFamily: 'Arial',
         fontSize: 18,
@@ -749,6 +756,47 @@ export const useMap = () => {
     })
   }
 
+  /**
+   * Turns a hex into another terrain type (a Boreal capital with no free
+   * snow left): new resources and texture, and its sprite drawn anew.
+   */
+  const setTerrainType = (id: number, type: HistoryTerrainType) => {
+    const terrain = APP.terrain[id]
+    const typeDefine = defines.getTerrainDefine(type)
+    const texture = pickTexture(type, terrain.x, terrain.y, new Map())
+
+    Object.assign(terrain, {
+      type,
+      texture,
+      isColonizable: typeDefine.isColonizable,
+      isAccessible: typeDefine.isAccessible,
+      isAttachable: typeDefine.isAttachable,
+      isSpecialHex: typeDefine.isSpecialHex,
+      resources: { ...utils.getRandomInArray(typeDefine.resources) },
+    })
+
+    const container = APP.terrainContainer
+
+    if (!container) return
+
+    const old = container.children[id] as HistoryContainer
+    const { x, y } = getTileOrigin(terrain.x, terrain.y, OPTIONS.map.radius)
+    const hex = hexTerrain({
+      type,
+      id,
+      radius: OPTIONS.map.radius,
+      x,
+      y,
+      typeDefine,
+      texture,
+      resources: terrain.resources,
+    })
+
+    container.removeChildAt(id)
+    container.addChildAt(hex, id)
+    old.destroy({ children: true })
+  }
+
   /** Moves the camera so `terrain` is in the middle of the screen. */
   const focusOn = (terrain: HistoryTerrain) => {
     const hex = APP.terrainContainer?.children[terrain.id]
@@ -827,6 +875,7 @@ export const useMap = () => {
     getVisibility,
     explore,
     focusOn,
+    setTerrainType,
     isRouteShown,
     redrawTradeRoutes,
     load,

@@ -1,6 +1,6 @@
 import { Texture } from 'pixi.js'
 import { useApplicationStore } from '../store/application'
-import { HistoryTerrain } from '../types/map'
+import { HistoryTerrain, HistoryTerrainType } from '../types/map'
 
 /** Steps kept between starting positions whenever the map has room. */
 export const MIN_SPAWN_DISTANCE = 3
@@ -79,8 +79,16 @@ export const useUtils = () => {
    * `SPAWN_SPREAD` of the farthest distance away, and never closer than
    * `MIN_SPAWN_DISTANCE` steps while the map has room for that.
    */
-  const getSpawnTerrainID = (): number => {
-    const free = APP.terrain.filter((t) => !t.owner && t.isColonizable)
+  const getSpawnTerrainID = (type?: HistoryTerrainType): number => {
+    // a nation that starts on a terrain (Boreal: snow) picks among its free
+    // hexes, colonizable or not; with none left, anywhere
+    const ofType = type
+      ? APP.terrain.filter((t) => !t.owner && !t.wonder && t.type === type)
+      : []
+    const free =
+      ofType.length > 0
+        ? ofType
+        : APP.terrain.filter((t) => !t.owner && t.isColonizable)
 
     if (free.length === 0) throw new Error('No free terrain to spawn a player')
 
