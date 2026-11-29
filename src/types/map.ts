@@ -10,6 +10,7 @@ export type HistoryTerrainStructure =
   | 'altar'
   | 'market'
   | 'military_center'
+  | 'military_academy'
 export type HistoryTerrainGenerate =
   'pangea' | 'continents' | 'archipelago' | 'continents'
 
@@ -72,6 +73,15 @@ export interface HistoryTerrain {
   texture?: string
   /** Id of the wonder on this hex (src/defines/wonders.json) */
   wonder?: string
+  /** A building under way on this hex (src/use/construction.ts) */
+  construction?: HistoryConstruction
+}
+
+/** A building being built: work done so far and work it needs. */
+export interface HistoryConstruction {
+  type: HistoryTerrainStructure
+  progress: number
+  required: number
 }
 export interface HistoryMapHexagonCreateOptions {
   type: HistoryTerrainType

@@ -19,6 +19,7 @@ export type HistoryTechnologyId =
   | 'unity'
   | 'coinage'
   | 'logistics'
+  | 'flank'
   | 'navigation'
   | 'education'
   | 'advanced_agriculture'

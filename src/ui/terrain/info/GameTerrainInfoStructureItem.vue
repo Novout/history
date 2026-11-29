@@ -13,13 +13,18 @@
         v-if="terrain.structure === 'military_center'"
         class="w-20 h-20"
       />
+      <IconMilitaryAcademy
+        v-if="terrain.structure === 'military_academy'"
+        class="w-20 h-20"
+      />
     </div>
     <div
       v-if="
         define.resources ||
         define.multipliers ||
         define.gold ||
-        define.militaryCapacity
+        define.militaryCapacity ||
+        define.militaryCapacityMultiplier
       "
       class="flex flex-col gap-2"
     >
@@ -60,6 +65,10 @@
       <Gold v-if="define.gold">+{{ define.gold[0] }} por rodada</Gold>
       <Militar v-if="define.militaryCapacity"
         >+{{ define.militaryCapacity[0] }} de capacidade militar</Militar
+      >
+      <Militar v-if="define.militaryCapacityMultiplier"
+        >+{{ Math.round(define.militaryCapacityMultiplier[0] * 100) }}% de
+        capacidade militar</Militar
       >
       <div class="flex items-center gap-2 text-sm" data-structure="upkeep">
         Manutenção:

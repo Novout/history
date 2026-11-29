@@ -17,6 +17,7 @@ import { useDiplomacy } from './diplomacy'
 import { useNation } from './nation'
 import { useTrade } from './trade'
 import { useRecruit } from './recruit'
+import { useConstruction } from './construction'
 import { useTechnology } from './technology'
 import { HistorySave, useSave } from './save'
 import { GOLD_DEFINE, useGold } from './gold'
@@ -187,6 +188,8 @@ export const useGame = () => {
     useTrade().validateRoutes()
     // cities put their production into the units they are training
     useRecruit().runRecruitment()
+    // and buildings under way get their work
+    useConstruction().runConstructions()
 
     APP.IA.forEach((p) => {
       ia.runTurn(p)

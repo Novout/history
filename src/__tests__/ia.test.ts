@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useIA } from '../use/ia'
 import { useRecruit } from '../use/recruit'
+import { useConstruction } from '../use/construction'
 import { usePlayer } from '../use/player'
 import { useBattleStore } from '../store/battle'
 import { useCycleState } from '../store/cycle'
@@ -16,6 +17,7 @@ import {
   makeResources,
   makeUnits,
   useTestScene,
+  finishConstructions,
 } from './helpers'
 
 // 6x6 map: IA 1 has its capital at (2,2), Player 1 at (5,5).
@@ -349,6 +351,7 @@ describe('useIA', () => {
       at(2, 1).type = 'snow'
 
       useIA().buildStructures(ia, personality())
+      finishConstructions()
 
       expect(at(3, 2).structure).toBe('farm')
       expect(at(1, 2).structure).toBe('lumber')
@@ -367,6 +370,7 @@ describe('useIA', () => {
 
       ia.technologies.push('unity')
       useIA().buildStructures(ia, personality())
+      finishConstructions()
       expect(at(2, 1).structure).toBe('altar')
     })
 
@@ -616,6 +620,7 @@ describe('useIA', () => {
       for (let round = 1; round <= 30; round++) {
         useCycleState().round = round
         useRecruit().runRecruitment()
+        useConstruction().runConstructions()
         runTurn(ia)
 
         // what game.next() does after the IA plays

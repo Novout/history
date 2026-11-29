@@ -61,6 +61,7 @@ const RESEARCH_ORDER: HistoryTechnologyId[] = [
   'masonry',
   'militarism',
   'logistics',
+  'flank',
   'blacksmith',
   'fishing',
   'advanced_agriculture',
@@ -399,6 +400,7 @@ export const useIA = () => {
           t.isColonizable &&
           !t.city &&
           !t.structure &&
+          !t.construction &&
           (!t.units || t.units.owner === p.name) &&
           !cities.some((c) => utils.isAdjacentHex(c, t))
       )
@@ -474,7 +476,15 @@ export const useIA = () => {
       player.getAllUnitsCount(p) >=
       player.getMilitaryCapacity(p) * personality.academyUpgradeAt
     )
-      needs.push('military_center')
+      // the Academia Militar holds more; the Centro Militar until Flanco
+      needs.push(
+        useTechnology().isUnlocked(p, {
+          kind: 'structure',
+          id: 'military_academy',
+        })
+          ? 'military_academy'
+          : 'military_center'
+      )
 
     const spot = getColonizeSpot(p)
 
@@ -488,6 +498,7 @@ export const useIA = () => {
           (t) =>
             !t.city &&
             !t.structure &&
+            !t.construction &&
             !t.wonder &&
             t.id !== spot?.id &&
             defines.getStructureDefine(type).isBuildable.includes(t.type)
@@ -513,7 +524,14 @@ export const useIA = () => {
 
     const free = player
       .getTerritories(p)
-      .filter((t) => !t.city && !t.structure && !t.wonder && t.id !== spot?.id)
+      .filter(
+        (t) =>
+          !t.city &&
+          !t.structure &&
+          !t.construction &&
+          !t.wonder &&
+          t.id !== spot?.id
+      )
       .sort(byBestValue)
 
     for (const terrain of free) {
@@ -551,7 +569,9 @@ export const useIA = () => {
 
     player
       .getTerritories(p)
-      .filter((t) => !t.city && !t.structure && t.id !== spot?.id)
+      .filter(
+        (t) => !t.city && !t.structure && !t.construction && t.id !== spot?.id
+      )
       .sort(byBestValue)
       .forEach((terrain) => {
         const type = STRUCTURE_BY_TERRAIN[terrain.type]

@@ -1,6 +1,11 @@
 import { vi } from 'vitest'
 import { Container } from 'pixi.js'
-import { HistoryResources, HistoryTerrain } from '../types/map'
+import {
+  HistoryResources,
+  HistoryTerrain,
+  HistoryTerrainStructure,
+} from '../types/map'
+import { useConstruction } from '../use/construction'
 import { HistoryPlayer } from '../types/player'
 import { useDefines } from '../use/defines'
 import { useTechnology } from '../use/technology'
@@ -140,3 +145,24 @@ export const makeGrid = (width: number, height: number): HistoryTerrain[] => {
 
   return grid
 }
+
+/**
+ * Places a building and finishes it at once: for tests about what a building
+ * does, not how long it takes (useConstruction).
+ */
+export const build = (
+  player: HistoryPlayer | null,
+  type: HistoryTerrainStructure,
+  terrain: HistoryTerrain
+) => {
+  const APP = useApplicationStore()
+
+  APP.setStructure(player, type, terrain)
+  useConstruction().finish(APP.terrain[terrain.id])
+}
+
+/** Finishes every building under way (after the IA placed some). */
+export const finishConstructions = () =>
+  useApplicationStore()
+    .terrain.filter((t) => t.construction)
+    .forEach((t) => useConstruction().finish(t))

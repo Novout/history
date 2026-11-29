@@ -12,6 +12,8 @@ import {
   makePlayer,
   makeUnits,
   useTestScene,
+  build,
+  finishConstructions,
 } from './helpers'
 
 // 6x6 map: the human (no technology) has a city at (2,2) and a plain at (3,2);
@@ -135,7 +137,7 @@ describe('research', () => {
 
 describe('locked actions', () => {
   it('does not build a structure before its technology', () => {
-    APP().setStructure(me, 'farm', at(3, 2))
+    build(me, 'farm', at(3, 2))
 
     expect(at(3, 2).structure).toBeUndefined()
     expect(me.resources.food).toBe(100)
@@ -145,7 +147,7 @@ describe('locked actions', () => {
 
     me.resources.science = 4
     useTechnology().research(me, 'agriculture')
-    APP().setStructure(me, 'farm', at(3, 2))
+    build(me, 'farm', at(3, 2))
 
     expect(at(3, 2).structure).toBe('farm')
   })
@@ -205,6 +207,7 @@ describe('IA', () => {
 
     ia.technologies = ['agriculture']
     useIA().buildStructures(ia, useIA().getPersonality(ia))
+    finishConstructions()
     expect(at(4, 5).structure).toBe('farm')
   })
 })
@@ -249,7 +252,8 @@ describe('tree layout', () => {
     expect(links).toContainEqual({ from: 'writing', to: 'unity' })
     expect(links).toContainEqual({ from: 'trade', to: 'coinage' })
     expect(links).toContainEqual({ from: 'militarism', to: 'logistics' })
-    expect(links).toHaveLength(16)
+    expect(links).toContainEqual({ from: 'militarism', to: 'flank' })
+    expect(links).toHaveLength(17)
   })
 
   it('never puts two technologies in the same place', () => {

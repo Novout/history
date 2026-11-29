@@ -27,6 +27,7 @@ import { useNation } from '../use/nation'
 import { useRecruit } from '../use/recruit'
 import { MAX_ACADEMY_LEVEL, useTechnology } from '../use/technology'
 import { useGold } from '../use/gold'
+import { useConstruction } from '../use/construction'
 
 /** Every building type, for the map badges (public/icons/structures). */
 export const STRUCTURE_TYPES: HistoryTerrainStructure[] = [
@@ -37,6 +38,7 @@ export const STRUCTURE_TYPES: HistoryTerrainStructure[] = [
   'altar',
   'market',
   'military_center',
+  'military_academy',
 ]
 
 export const useApplicationStore = defineStore('application', {
@@ -276,6 +278,12 @@ export const useApplicationStore = defineStore('application', {
           },
         }
 
+        // a city takes the hex: a building under way there is given up
+        if (this.terrain[index].construction) {
+          this.terrain[index].construction = undefined
+          this.setStructureSprite(index, this.terrain[index])
+        }
+
         const target = this.terrainContainer?.children[
           index
         ] as HistoryContainer
@@ -301,23 +309,30 @@ export const useApplicationStore = defineStore('application', {
         (c) => (c as HistoryContainer).type === 'structure'
       ) as (HistoryContainer & { structure?: string }) | undefined
 
-      if (current?.structure === terrain.structure) return
+      // a building under way shows its badge faded
+      const shown = terrain.construction?.type ?? terrain.structure
+      const key = shown
+        ? `${shown}${terrain.construction ? ':building' : ''}`
+        : undefined
+
+      if (current?.structure === key) return
 
       if (current) {
         target.removeChild(current)
         current.destroy({ children: true })
       }
 
-      if (!terrain.structure) return
+      if (!shown) return
 
       const badge = new Container() as HistoryContainer & {
         structure?: string
       }
       badge.type = 'structure'
-      badge.structure = terrain.structure
+      badge.structure = key
       badge.eventMode = 'none'
+      badge.alpha = terrain.construction ? 0.45 : 1
 
-      const icon = Sprite.from(`structure_${terrain.structure}`)
+      const icon = Sprite.from(`structure_${shown}`)
       icon.anchor.set(0.5)
       icon.width = 58
       icon.height = 58
@@ -516,8 +531,14 @@ export const useApplicationStore = defineStore('application', {
         return false
       }
 
-      // only on the player's own annexed land, outside cities and wonders
-      if (terrain.owner !== player.name || terrain.city || terrain.wonder)
+      // only on the player's own annexed land, outside cities and wonders,
+      // and one construction at a time on a hex
+      if (
+        terrain.owner !== player.name ||
+        terrain.city ||
+        terrain.wonder ||
+        terrain.construction
+      )
         return false
 
       return useDefines()
@@ -537,7 +558,9 @@ export const useApplicationStore = defineStore('application', {
         player.resources.food >= food &&
         player.resources.production >= production
       ) {
-        this.terrain[terrain.id].structure = type
+        // paid now, built over the next rounds (useConstruction)
+        useConstruction().start(this.terrain[terrain.id], type, player)
+        this.setStructureSprite(terrain.id, this.terrain[terrain.id])
 
         player.resources.food -= food
         player.resources.production -= production
@@ -564,7 +587,9 @@ export const useApplicationStore = defineStore('application', {
         return false
       }
 
+      // gold buys the building finished
       this.terrain[terrain.id].structure = type
+      this.setStructureSprite(terrain.id, this.terrain[terrain.id])
       player.gold = gold.getGold(player) - cost
 
       return true
@@ -760,6 +785,7 @@ export const useApplicationStore = defineStore('application', {
 
         if (to.city) to.city = undefined
         if (to.structure) to.structure = undefined
+        to.construction = undefined
 
         this.setTerrainOwner(attacker, this.terrain[to.id].id, false)
         useDiplomacy().onLandTaken(attacker, owner ? owner.name : undefined)

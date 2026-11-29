@@ -1,6 +1,6 @@
 import GOLD_DEFINE from '../defines/gold.json'
 import { useApplicationStore } from '../store/application'
-import { HistoryTerrainStructure } from '../types/map'
+import { HistoryTerrain, HistoryTerrainStructure } from '../types/map'
 import { HistoryPlayer } from '../types/player'
 import { HistoryRecruitOrder } from '../types/recruit'
 import { usePlayer } from './player'
@@ -9,6 +9,7 @@ import { useTrade } from './trade'
 import { useWonders } from './wonders'
 import { useDefines } from './defines'
 import { useHandicap } from './handicap'
+import { useConstruction } from './construction'
 
 export { GOLD_DEFINE }
 
@@ -107,6 +108,40 @@ export const useGold = () => {
     return true
   }
 
+  /** Gold that finishes a construction now: the work it still needs, priced. */
+  const getConstructionRushCost = (terrain: HistoryTerrain): number => {
+    const c = terrain.construction
+
+    return c
+      ? Math.max(
+          1,
+          Math.ceil(
+            Math.max(0, c.required - c.progress) * GOLD_DEFINE.rushPerProduction
+          )
+        )
+      : 0
+  }
+
+  /**
+   * Pays gold to finish a construction of the player's at once. Returns
+   * whether it was finished.
+   */
+  const rushConstruction = (
+    p: HistoryPlayer | null,
+    terrain: HistoryTerrain
+  ): boolean => {
+    if (!p || !terrain.construction || terrain.owner !== p.name) return false
+
+    const cost = getConstructionRushCost(terrain)
+
+    if (getGold(p) < cost) return false
+
+    p.gold = getGold(p) - cost
+    useConstruction().finish(terrain)
+
+    return true
+  }
+
   /** Gold that buys a building outright: its food and production, priced. */
   const getStructureGoldCost = (
     type: HistoryTerrainStructure,
@@ -125,6 +160,8 @@ export const useGold = () => {
     collectGold,
     getRushCost,
     rushOrder,
+    getConstructionRushCost,
+    rushConstruction,
     getStructureGoldCost,
   }
 }

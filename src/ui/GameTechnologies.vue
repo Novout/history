@@ -121,6 +121,7 @@
     altar: 'Altar',
     market: 'Mercado',
     military_center: 'Centro Militar',
+    military_academy: 'Academia Militar',
   }
   const UNIT_NAMES: Record<string, string> = {
     archer: 'Arqueiro',

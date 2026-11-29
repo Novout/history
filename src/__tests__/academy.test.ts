@@ -11,6 +11,8 @@ import {
   makePlayer,
   makeResources,
   useTestScene,
+  build,
+  finishConstructions,
 } from './helpers'
 
 // 6x6 map. Player 1 has a city at (2,2) and annexed (3,2).
@@ -62,7 +64,7 @@ describe('Escrita', () => {
 
 describe('Academia', () => {
   it('cannot be built before Escrita', () => {
-    APP().setStructure(me, 'academy', at(3, 2))
+    build(me, 'academy', at(3, 2))
 
     expect(at(3, 2).structure).toBeUndefined()
   })
@@ -71,7 +73,7 @@ describe('Academia', () => {
     learnWriting()
     const science = me.resources.science
 
-    APP().setStructure(me, 'academy', at(3, 2))
+    build(me, 'academy', at(3, 2))
 
     expect(at(3, 2).structure).toBe('academy')
     expect(me.resources.food).toBe(100 - 10)
@@ -85,7 +87,7 @@ describe('Academia', () => {
       learnWriting()
       setType(3, 2, type)
 
-      APP().setStructure(me, 'academy', at(3, 2))
+      build(me, 'academy', at(3, 2))
 
       expect(at(3, 2).structure).toBe('academy')
     }
@@ -95,7 +97,7 @@ describe('Academia', () => {
     learnWriting()
     setType(3, 2, 'water')
 
-    APP().setStructure(me, 'academy', at(3, 2))
+    build(me, 'academy', at(3, 2))
 
     expect(at(3, 2).structure).toBeUndefined()
     expect(me.resources.production).toBe(100)
@@ -104,9 +106,9 @@ describe('Academia', () => {
   it('is not built on land that is not annexed', () => {
     learnWriting()
 
-    APP().setStructure(me, 'academy', at(4, 2))
+    build(me, 'academy', at(4, 2))
     at(4, 2).owner = 'IA 1'
-    APP().setStructure(me, 'academy', at(4, 2))
+    build(me, 'academy', at(4, 2))
 
     expect(at(4, 2).structure).toBeUndefined()
     expect(me.resources.production).toBe(100)
@@ -115,7 +117,7 @@ describe('Academia', () => {
   it('is not built on a city', () => {
     learnWriting()
 
-    APP().setStructure(me, 'academy', at(2, 2))
+    build(me, 'academy', at(2, 2))
 
     expect(at(2, 2).structure).toBeUndefined()
   })
@@ -130,7 +132,7 @@ describe('Academia', () => {
     it('adds 3 science on its hex and 10% to the whole empire', () => {
       expect(usePlayer().getScience(me)).toBeCloseTo(5)
 
-      APP().setStructure(me, 'academy', at(3, 2))
+      build(me, 'academy', at(3, 2))
 
       expect(usePlayer().getStructureValue(at(3, 2), 'academy').science).toBe(3)
       expect(usePlayer().getMultiplier(me, 'science')).toBeCloseTo(1.1)
@@ -141,8 +143,8 @@ describe('Academia', () => {
     it('stacks: every academy adds its 3 and its 10%', () => {
       at(4, 2).owner = me.name
 
-      APP().setStructure(me, 'academy', at(3, 2))
-      APP().setStructure(me, 'academy', at(4, 2))
+      build(me, 'academy', at(3, 2))
+      build(me, 'academy', at(4, 2))
 
       // (5 + 3 + 3) x (1 + 0.1 + 0.1)
       expect(usePlayer().getScience(me)).toBeCloseTo(11 * 1.2)
@@ -151,7 +153,7 @@ describe('Academia', () => {
     it('leaves the other resources alone', () => {
       const food = usePlayer().getFood(me)
 
-      APP().setStructure(me, 'academy', at(3, 2))
+      build(me, 'academy', at(3, 2))
 
       expect(usePlayer().getMultiplier(me, 'food')).toBe(1)
       expect(usePlayer().getFood(me)).toBe(food)
@@ -176,7 +178,7 @@ describe('Educação', () => {
 
   it('adds 1 science to every hex already making science', () => {
     learnWriting()
-    APP().setStructure(me, 'academy', at(3, 2))
+    build(me, 'academy', at(3, 2))
     const before = usePlayer().getScience(me)
 
     useTechnology().research(me, 'education')

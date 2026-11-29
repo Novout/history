@@ -12,6 +12,8 @@ import {
   makePlayer,
   makeResources,
   useTestScene,
+  build,
+  finishConstructions,
 } from './helpers'
 
 // 6x6 map. Player 1 has a city at (2,2) and annexed (3,2).
@@ -67,7 +69,7 @@ describe('Unidade', () => {
 
 describe('Altar', () => {
   it('cannot be built before Unidade', () => {
-    APP().setStructure(me, 'altar', at(3, 2))
+    build(me, 'altar', at(3, 2))
 
     expect(at(3, 2).structure).toBeUndefined()
   })
@@ -76,7 +78,7 @@ describe('Altar', () => {
     learnUnity()
     const before = usePlayer().getInfluence(me)
 
-    APP().setStructure(me, 'altar', at(3, 2))
+    build(me, 'altar', at(3, 2))
 
     expect(at(3, 2).structure).toBe('altar')
     expect(usePlayer().getInfluence(me)).toBe(before + 5)
@@ -87,7 +89,7 @@ describe('Altar', () => {
     me.resources.multipliers.influence = 2
     const before = usePlayer().getInfluence(me)
 
-    APP().setStructure(me, 'altar', at(3, 2))
+    build(me, 'altar', at(3, 2))
 
     expect(usePlayer().getInfluence(me)).toBe(before + 10)
   })
@@ -98,7 +100,7 @@ describe('Altar', () => {
       learnUnity()
       setType(3, 2, type)
 
-      APP().setStructure(me, 'altar', at(3, 2))
+      build(me, 'altar', at(3, 2))
 
       expect(at(3, 2).structure).toBe('altar')
     }
@@ -108,7 +110,7 @@ describe('Altar', () => {
     learnUnity()
     setType(3, 2, 'water')
 
-    APP().setStructure(me, 'altar', at(3, 2))
+    build(me, 'altar', at(3, 2))
     me.gold = 999
     APP().buyStructure(me, 'altar', at(3, 2))
 

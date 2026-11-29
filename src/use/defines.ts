@@ -19,6 +19,7 @@ import ACADEMY_DEFINE from '../defines/buildings/academy.json'
 import ALTAR_DEFINE from '../defines/buildings/altar.json'
 import MARKET_DEFINE from '../defines/buildings/market.json'
 import MILITARY_CENTER_DEFINE from '../defines/buildings/military_center.json'
+import MILITARY_ACADEMY_DEFINE from '../defines/buildings/military_academy.json'
 import DEFAULT_FACTOR_DEFINE from '../defines/factors/default.json'
 import RANDOM_CITY_NAMES_DEFINE from '../defines/random/city_names.json'
 import RANDOM_SQUAD_NAMES_DEFINE from '../defines/random/unit_squad_names.json'
@@ -103,6 +104,8 @@ export const useDefines = () => {
         return MARKET_DEFINE
       case 'military_center':
         return MILITARY_CENTER_DEFINE
+      case 'military_academy':
+        return MILITARY_ACADEMY_DEFINE
     }
   }
 

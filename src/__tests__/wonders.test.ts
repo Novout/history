@@ -14,6 +14,8 @@ import {
   makePlayer,
   makeResources,
   useTestScene,
+  build,
+  finishConstructions,
 } from './helpers'
 
 // 12x8 map of plains. Player 1 has a city at (2,2); IA 1 at (9,5).
@@ -181,7 +183,7 @@ describe('wonder hexes', () => {
     at(3, 2).resources = makeResources({ food: 1 })
 
     APP().createCity(me, at(3, 2).id)
-    APP().setStructure(me, 'farm', at(3, 2))
+    build(me, 'farm', at(3, 2))
 
     expect(at(3, 2).city).toBeUndefined()
     expect(at(3, 2).structure).toBeUndefined()

@@ -14,6 +14,8 @@ import {
   makeResources,
   makeUnits,
   useTestScene,
+  build,
+  finishConstructions,
 } from './helpers'
 
 // 6x6 map. Player 1 has a city at (2,2) and annexed (3,2); IA 1 a city at
@@ -96,7 +98,7 @@ describe('technologies', () => {
 
 describe('Mercado', () => {
   it('cannot be built before Cunhagem', () => {
-    APP().setStructure(me, 'market', at(3, 2))
+    build(me, 'market', at(3, 2))
 
     expect(at(3, 2).structure).toBeUndefined()
   })
@@ -105,7 +107,7 @@ describe('Mercado', () => {
     me.technologies = ['coinage']
     const before = useGold().getGoldIncome(me)
 
-    APP().setStructure(me, 'market', at(3, 2))
+    build(me, 'market', at(3, 2))
 
     expect(at(3, 2).structure).toBe('market')
     expect(useGold().getStructureGold(me)).toBe(5)
@@ -118,7 +120,7 @@ describe('Mercado', () => {
     me.technologies = ['coinage']
     setType(3, 2, 'water')
 
-    APP().setStructure(me, 'market', at(3, 2))
+    build(me, 'market', at(3, 2))
 
     expect(at(3, 2).structure).toBeUndefined()
   })
@@ -126,7 +128,7 @@ describe('Mercado', () => {
 
 describe('Centro Militar', () => {
   it('cannot be built before Logística', () => {
-    APP().setStructure(me, 'military_center', at(3, 2))
+    build(me, 'military_center', at(3, 2))
 
     expect(at(3, 2).structure).toBeUndefined()
   })
@@ -135,7 +137,7 @@ describe('Centro Militar', () => {
     me.technologies = ['logistics']
     const before = usePlayer().getMilitaryCapacity(me)
 
-    APP().setStructure(me, 'military_center', at(3, 2))
+    build(me, 'military_center', at(3, 2))
 
     expect(at(3, 2).structure).toBe('military_center')
     expect(usePlayer().getStructureMilitaryCapacity(at(3, 2))).toBe(8)
@@ -159,7 +161,7 @@ describe('Centro Militar', () => {
 
     expect(APP().recruitUnits(me, at(2, 2), order)).toBe(false)
 
-    APP().setStructure(me, 'military_center', at(3, 2))
+    build(me, 'military_center', at(3, 2))
     expect(APP().recruitUnits(me, at(2, 2), order)).toBe(true)
   })
 
@@ -167,7 +169,7 @@ describe('Centro Militar', () => {
     me.technologies = ['logistics']
     setType(3, 2, 'water')
 
-    APP().setStructure(me, 'military_center', at(3, 2))
+    build(me, 'military_center', at(3, 2))
 
     expect(at(3, 2).structure).toBeUndefined()
   })
@@ -190,15 +192,19 @@ describe('the IA', () => {
     })
 
     useIA().buildNeededStructures(ia, useIA().getPersonality(ia))
+    finishConstructions()
 
     expect(built('market')).toHaveLength(1)
   })
 
   it('builds a Centro Militar when its army nears the capacity', () => {
     rich()
+    // before Flanco, which brings the Academia Militar
+    ia.technologies = ia.technologies.filter((t) => t !== 'flank')
     at(4, 4).units = makeUnits(ia.name, { spearman: 30 })
 
     useIA().buildNeededStructures(ia, useIA().getPersonality(ia))
+    finishConstructions()
 
     expect(built('military_center')).toHaveLength(1)
   })
@@ -207,6 +213,7 @@ describe('the IA', () => {
     rich()
 
     useIA().buildNeededStructures(ia, useIA().getPersonality(ia))
+    finishConstructions()
 
     expect(APP().terrain.filter((t) => t.structure)).toHaveLength(0)
   })

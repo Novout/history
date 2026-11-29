@@ -21,6 +21,11 @@ const STRUCTURES = {
     fill: '#3a3f47',
     rim: '#c9ced6',
   },
+  military_academy: {
+    icon: 'IconMilitaryAcademy',
+    fill: '#5c1f1f',
+    rim: '#e0a040',
+  },
 }
 
 fs.mkdirSync(out, { recursive: true })

@@ -13,6 +13,8 @@ import {
   makePlayer,
   makeUnits,
   useTestScene,
+  build,
+  finishConstructions,
 } from './helpers'
 
 let me: HistoryPlayer
@@ -178,7 +180,7 @@ describe('bonuses on the rules', () => {
     me.resources.food = 100
     me.resources.production = 100
     at(2, 2).city = undefined
-    APP().setStructure(me, 'farm', at(2, 2))
+    build(me, 'farm', at(2, 2))
 
     expect(me.resources.food).toBe(93)
     expect(me.resources.production).toBe(86)

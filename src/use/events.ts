@@ -32,6 +32,7 @@ export const useEvents = () => {
           if (t.owner === p.name) {
             t.owner = undefined
             t.structure = undefined
+            t.construction = undefined
             t.city = undefined
             t.units = t.units?.owner !== p.name ? t.units : undefined
 

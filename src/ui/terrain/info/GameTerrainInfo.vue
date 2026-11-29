@@ -258,10 +258,12 @@
               !terrain.city &&
               !terrain.wonder &&
               terrain.owner === APP.player?.name &&
-              !terrain.structure
+              !terrain.structure &&
+              !terrain.construction
             "
           >
             <p class="text-xs opacity-70" data-structure="upkeep">
+              A obra leva algumas rodadas: quanto mais produção, mais rápido.
               Cada construção custa
               <Gold class="!inline-flex">{{
                 GOLD_DEFINE.structureUpkeep
@@ -291,6 +293,9 @@
                 ><Gold>{{
                   gold.getStructureGoldCost('farm', APP.player)
                 }}</Gold></Button
+              >
+              <span class="text-xs opacity-80" data-build-rounds="farm"
+                >⏳ {{ buildRounds('farm') }}</span
               >
               <p v-if="lockedBy('farm')" class="w-full text-xs">
                 Requer a tecnologia {{ lockedBy('farm') }}
@@ -322,6 +327,9 @@
                   gold.getStructureGoldCost('lumber', APP.player)
                 }}</Gold></Button
               >
+              <span class="text-xs opacity-80" data-build-rounds="lumber"
+                >⏳ {{ buildRounds('lumber') }}</span
+              >
               <p v-if="lockedBy('lumber')" class="w-full text-xs">
                 Requer a tecnologia {{ lockedBy('lumber') }}
               </p>
@@ -351,6 +359,9 @@
                 ><Gold>{{
                   gold.getStructureGoldCost('fishery', APP.player)
                 }}</Gold></Button
+              >
+              <span class="text-xs opacity-80" data-build-rounds="fishery"
+                >⏳ {{ buildRounds('fishery') }}</span
               >
               <p v-if="lockedBy('fishery')" class="w-full text-xs">
                 Requer a tecnologia {{ lockedBy('fishery') }}
@@ -387,6 +398,9 @@
               <Science title="Ciência de todo o império"
                 >+{{ ACADEMY_DEFINE.multipliers.science[0] * 100 }}%</Science
               >
+              <span class="text-xs opacity-80" data-build-rounds="academy"
+                >⏳ {{ buildRounds('academy') }}</span
+              >
               <p v-if="lockedBy('academy')" class="w-full text-xs">
                 Requer a tecnologia {{ lockedBy('academy') }}
               </p>
@@ -417,6 +431,9 @@
                 }}</Gold></Button
               >
               <Influence>+{{ ALTAR_DEFINE.resources.influence[0] }}</Influence>
+              <span class="text-xs opacity-80" data-build-rounds="altar"
+                >⏳ {{ buildRounds('altar') }}</span
+              >
               <p v-if="lockedBy('altar')" class="w-full text-xs">
                 Requer a tecnologia {{ lockedBy('altar') }}
               </p>
@@ -449,6 +466,9 @@
                 }}</Gold></Button
               >
               <Gold title="Ouro por rodada">+{{ MARKET_DEFINE.gold[0] }}</Gold>
+              <span class="text-xs opacity-80" data-build-rounds="market"
+                >⏳ {{ buildRounds('market') }}</span
+              >
               <p v-if="lockedBy('market')" class="w-full text-xs">
                 Requer a tecnologia {{ lockedBy('market') }}
               </p>
@@ -491,9 +511,111 @@
               <Militar title="Capacidade militar"
                 >+{{ MILITARY_CENTER_DEFINE.militaryCapacity[0] }}</Militar
               >
+              <span
+                class="text-xs opacity-80"
+                data-build-rounds="military_center"
+                >⏳ {{ buildRounds('military_center') }}</span
+              >
               <p v-if="lockedBy('military_center')" class="w-full text-xs">
                 Requer a tecnologia {{ lockedBy('military_center') }}
               </p>
+            </div>
+            <div
+              v-if="MILITARY_ACADEMY_DEFINE.isBuildable.includes(terrain.type)"
+              data-structure="military_academy"
+              class="flex flex-wrap items-center gap-2 mt-5"
+              :class="
+                lockedBy('military_academy')
+                  ? 'opacity-50 pointer-events-none'
+                  : ''
+              "
+            >
+              <IconMilitaryAcademy class="w-8 h-8" />
+              <Button
+                @click="
+                  APP.setStructure(APP.player, 'military_academy', terrain)
+                "
+                >Academia Militar</Button
+              >
+              <Food
+                >{{
+                  player.getStructureCost('military_academy', APP.player).food
+                }}
+              </Food>
+              <Production>{{
+                player.getStructureCost('military_academy', APP.player)
+                  .production
+              }}</Production>
+              <Button
+                class="!py-1 !px-2"
+                :data-buy="'military_academy'"
+                title="Comprar com ouro"
+                @click="buy('military_academy')"
+                ><Gold>{{
+                  gold.getStructureGoldCost('military_academy', APP.player)
+                }}</Gold></Button
+              >
+              <Militar title="Capacidade militar"
+                >+{{
+                  Math.round(
+                    MILITARY_ACADEMY_DEFINE.militaryCapacityMultiplier[0] * 100
+                  )
+                }}%</Militar
+              >
+              <span
+                class="text-xs opacity-80"
+                data-build-rounds="military_academy"
+                >⏳ {{ buildRounds('military_academy') }}</span
+              >
+              <p v-if="lockedBy('military_academy')" class="w-full text-xs">
+                Requer a tecnologia {{ lockedBy('military_academy') }}
+              </p>
+            </div>
+          </div>
+          <div
+            v-else-if="
+              terrain.construction && terrain.owner === APP.player?.name
+            "
+            class="flex flex-col gap-2 w-full mt-5 border-2 border-light-50 rounded-lg p-5"
+            data-construction
+          >
+            <H2
+              >Em construção:
+              {{ STRUCTURE_NAMES[terrain.construction.type] }}</H2
+            >
+            <div class="w-full h-3 rounded-full bg-dark-800 overflow-hidden">
+              <div
+                class="h-full rounded-full bg-amber-400 transition-all"
+                :style="{
+                  width: `${Math.round(construction.getProgress(terrain) * 100)}%`,
+                }"
+              />
+            </div>
+            <p class="text-sm">
+              {{
+                construction.getRoundsLeft(terrain) === 1
+                  ? 'Pronto na próxima rodada'
+                  : `Faltam ${construction.getRoundsLeft(terrain)} rodadas`
+              }}
+              <span class="opacity-70">
+                ({{ Math.round(terrain.construction.progress) }}/{{
+                  terrain.construction.required
+                }}
+                de produção, +{{ construction.getRate(APP.player).toFixed(1) }}
+                por rodada)
+              </span>
+            </p>
+            <div class="flex items-center gap-2">
+              <Button
+                data-rush-construction
+                :disabled="
+                  gold.getGold(APP.player) <
+                  gold.getConstructionRushCost(terrain)
+                "
+                @click="rushConstruction"
+                >Adiantar</Button
+              >
+              <Gold>{{ gold.getConstructionRushCost(terrain) }}</Gold>
             </div>
           </div>
           <div
@@ -539,6 +661,11 @@
               :terrain="terrain"
               :define="MILITARY_CENTER_DEFINE"
             />
+            <GameTerrainInfoStructureItem
+              v-if="terrain.structure === 'military_academy'"
+              :terrain="terrain"
+              :define="MILITARY_ACADEMY_DEFINE"
+            />
           </div>
           <GameTerrainInfoUnits
             v-if="
@@ -567,11 +694,13 @@
   import ALTAR_DEFINE from '../../../defines/buildings/altar.json'
   import MARKET_DEFINE from '../../../defines/buildings/market.json'
   import MILITARY_CENTER_DEFINE from '../../../defines/buildings/military_center.json'
+  import MILITARY_ACADEMY_DEFINE from '../../../defines/buildings/military_academy.json'
   import { useDefines } from '../../../use/defines'
   import { useTechnology } from '../../../use/technology'
   import { GOLD_DEFINE, useGold } from '../../../use/gold'
   import { useToast } from 'vue-toastification'
   import { HistoryTerrainStructure } from '../../../types/map'
+  import { STRUCTURE_NAMES, useConstruction } from '../../../use/construction'
 
   const APP = useApplicationStore()
   const OPTIONS = useOptionsState()
@@ -587,6 +716,19 @@
   const buy = (type: HistoryTerrainStructure) => {
     if (APP.buyStructure(APP.player, type, terrain.value))
       useToast().success('Construção comprada com ouro!')
+  }
+
+  // buildings take rounds; production speeds them up
+  const construction = useConstruction()
+  const buildRounds = (type: HistoryTerrainStructure) => {
+    const rounds = construction.getBuildRounds(type, APP.player)
+
+    return rounds === 1 ? '1 rodada' : `${rounds} rodadas`
+  }
+  /** Finishes the construction on this hex now, for gold. */
+  const rushConstruction = () => {
+    if (!gold.rushConstruction(APP.player, terrain.value))
+      useToast().error('Ouro insuficiente!')
   }
   // the city's owner, for its yields (technology bonuses)
   const owner = computed(() =>

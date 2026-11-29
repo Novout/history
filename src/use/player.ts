@@ -242,14 +242,33 @@ export const usePlayer = () => {
         0)
       : 0
 
+  /**
+   * Share added to the whole military capacity by the player's buildings
+   * (Academia Militar +20% each; they add up).
+   */
+  const getMilitaryCapacityMultiplier = (player: HistoryPlayer | null) =>
+    player
+      ? getTerritories(player).reduce(
+          (sum, t) =>
+            sum +
+            (t.structure
+              ? (defines.getStructureDefine(t.structure)
+                  ?.militaryCapacityMultiplier?.[0] ?? 0)
+              : 0),
+          0
+        )
+      : 0
+
   const getMilitaryCapacity = (player: HistoryPlayer | null) => {
     if (player === null) return 0
 
-    return getTerritories(player).reduce(
+    const base = getTerritories(player).reduce(
       (sum, t) =>
         sum + getCityMilitaryCapacity(t) + getStructureMilitaryCapacity(t),
       player.militaryCapability
     )
+
+    return Math.floor(base * (1 + getMilitaryCapacityMultiplier(player)))
   }
 
   const getBaseStructureCost = (type: HistoryTerrainStructure) => {
@@ -279,6 +298,12 @@ export const usePlayer = () => {
           food: COST_DEFINE.CONSTRUCTION_MILITARY_CENTER_UPGRADE_FOOD[0],
           production:
             COST_DEFINE.CONSTRUCTION_MILITARY_CENTER_UPGRADE_PRODUCTION[0],
+        }
+      case 'military_academy':
+        return {
+          food: COST_DEFINE.CONSTRUCTION_MILITARY_ACADEMY_UPGRADE_FOOD[0],
+          production:
+            COST_DEFINE.CONSTRUCTION_MILITARY_ACADEMY_UPGRADE_PRODUCTION[0],
         }
       case 'altar':
         return {
@@ -676,6 +701,7 @@ export const usePlayer = () => {
     getProduction,
     getScience,
     getMilitaryCapacity,
+    getMilitaryCapacityMultiplier,
     getStructureCost,
     getStructureValue,
     getBestCaseTerritory,

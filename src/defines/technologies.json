@@ -164,6 +164,18 @@
     }
   },
   {
+    "id": "flank",
+    "name": "Flanco",
+    "description": "Táticas de cerco pelos lados, ensinadas em academias de guerra.",
+    "cost": 16,
+    "requires": ["militarism"],
+    "unlocks": {
+      "structures": ["military_academy"],
+      "units": [],
+      "features": []
+    }
+  },
+  {
     "id": "unity",
     "name": "Unidade",
     "description": "Ritos e altares que unem o povo em torno do império.",

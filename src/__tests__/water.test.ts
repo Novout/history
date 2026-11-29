@@ -12,6 +12,8 @@ import {
   makeResources,
   makeUnits,
   useTestScene,
+  build,
+  finishConstructions,
 } from './helpers'
 
 // 6x6 map. Player 1 has a city and a squad at (2,2); (3,2) is a lake.
@@ -196,7 +198,7 @@ describe('fishery', () => {
   })
 
   it('is built on water', () => {
-    APP().setStructure(me, 'fishery', at(3, 2))
+    build(me, 'fishery', at(3, 2))
 
     expect(at(3, 2).structure).toBe('fishery')
     expect(me.resources.food).toBe(100 - 10)
@@ -206,7 +208,7 @@ describe('fishery', () => {
   it('is not built on land', () => {
     at(2, 1).owner = me.name
 
-    APP().setStructure(me, 'fishery', at(2, 1))
+    build(me, 'fishery', at(2, 1))
 
     expect(at(2, 1).structure).toBeUndefined()
     expect(me.resources.food).toBe(100)
@@ -215,7 +217,7 @@ describe('fishery', () => {
   it('adds food like a farm', () => {
     const before = usePlayer().getFood(me)
 
-    APP().setStructure(me, 'fishery', at(3, 2))
+    build(me, 'fishery', at(3, 2))
 
     // water has no food of its own: the fishery gives its 2
     expect(usePlayer().getStructureValue(at(3, 2), 'fishery').food).toBe(2)
@@ -228,6 +230,7 @@ describe('fishery', () => {
     ia.resources.production = 500
 
     useIA().buildStructures(ia, useIA().getPersonality(ia))
+    finishConstructions()
 
     expect(at(3, 2).structure).toBe('fishery')
   })
