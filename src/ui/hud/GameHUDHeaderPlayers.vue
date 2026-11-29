@@ -3,7 +3,7 @@
     class="gap-5 cursor-pointer fixed text-white top-0 left-15 flex z-max items-start text-xl select-none"
   >
     <div
-      :style="{ borderColor: APP.player?.color }"
+      :style="cardStyle(APP.player?.color)"
       class="p-2 border-b-10 rounded-b-md shadow-lg bg-blur mr-10 w-18"
     >
       <p class="text-base font-bold select-none truncate">
@@ -31,7 +31,7 @@
     >
       <div
         class="shadow-lg bg-blur border-b-5 rounded-b-md w-18"
-        :style="{ borderColor: ia.color }"
+        :style="cardStyle(ia.color)"
         v-if="ia.isAlive"
         @click="openDiplomacy(ia.name)"
       >
@@ -79,6 +79,7 @@
 </template>
 
 <script setup lang="ts">
+  import { Color } from 'pixi.js'
   import { useApplicationStore } from '../../store/application'
   import { usePlayer } from '../../use/player'
   import { useDiplomacy } from '../../use/diplomacy'
@@ -103,6 +104,26 @@
       .getNation(id)
       ?.bonuses.map((b) => b.label)
       .join('\n')
+
+  /** Share of the player's colour in its card's background. */
+  const TINT_ALPHA = 0.3
+
+  /**
+   * A player's card: its colour on the bottom border and, see-through, over
+   * the dark blurred background, so the text stays readable.
+   */
+  const cardStyle = (color?: string) => {
+    if (!color) return {}
+
+    const { r, g, b } = new Color(color).toRgba()
+    const [red, green, blue] = [r, g, b].map((v) => Math.round(v * 255))
+    const tint = `rgba(${red}, ${green}, ${blue}, ${TINT_ALPHA})`
+
+    return {
+      borderColor: color,
+      backgroundImage: `linear-gradient(${tint}, ${tint})`,
+    }
+  }
 
   const signed = (value: number) => {
     const rounded = Math.round(value)
