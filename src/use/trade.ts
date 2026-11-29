@@ -9,6 +9,7 @@ import { useDiplomacy } from './diplomacy'
 import { usePlayer } from './player'
 import { useNation } from './nation'
 import { useTechnology } from './technology'
+import { getRate } from './rates'
 
 export interface HistoryTradeBonus {
   food: number
@@ -81,9 +82,16 @@ export const useTrade = () => {
    * (Mercantil) and its technologies' (Comércio).
    */
   const getRouteLimit = (p: HistoryPlayer | null): number =>
-    TRADE_DEFINE.routesPerPlayer +
-    useNation().getBonus(p, 'tradeRoutes') +
-    useTechnology().getTradeRouteBonus(p)
+    // the game's trade route rate scales the limit, never below 1
+    Math.max(
+      1,
+      Math.floor(
+        (TRADE_DEFINE.routesPerPlayer +
+          useNation().getBonus(p, 'tradeRoutes') +
+          useTechnology().getTradeRouteBonus(p)) *
+          getRate('tradeRoutes')
+      )
+    )
 
   const canCreateRoute = (
     p: HistoryPlayer | null,

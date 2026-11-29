@@ -16,6 +16,7 @@ import { useNation } from './nation'
 import { useTrade } from './trade'
 import { useTechnology } from './technology'
 import { useWonders } from './wonders'
+import { getRate } from './rates'
 
 export const usePlayer = () => {
   const APP = useApplicationStore()
@@ -173,10 +174,12 @@ export const usePlayer = () => {
 
     const sub = getUnitsMaintenance(player, 'food')
 
+    // the game's food rate scales what comes in, not the upkeep
     return (
-      add +
-      useTrade().getTradeBonus(player).food +
-      useWonders().getWonderBonus(player, 'food') -
+      (add +
+        useTrade().getTradeBonus(player).food +
+        useWonders().getWonderBonus(player, 'food')) *
+        getRate('food') -
       sub
     )
   }
@@ -193,9 +196,10 @@ export const usePlayer = () => {
     const sub = getUnitsMaintenance(player, 'production')
 
     return (
-      add +
-      useTrade().getTradeBonus(player).production +
-      useWonders().getWonderBonus(player, 'production') -
+      (add +
+        useTrade().getTradeBonus(player).production +
+        useWonders().getWonderBonus(player, 'production')) *
+        getRate('production') -
       sub
     )
   }
@@ -214,7 +218,11 @@ export const usePlayer = () => {
 
     const sub = getUnitsMaintenance(player, 'influence')
 
-    return add + useWonders().getWonderBonus(player, 'influence') - sub
+    return (
+      (add + useWonders().getWonderBonus(player, 'influence')) *
+        getRate('influence') -
+      sub
+    )
   }
 
   const getScience = (player: HistoryPlayer | null) => {
@@ -229,7 +237,11 @@ export const usePlayer = () => {
 
     const sub = getUnitsMaintenance(player, 'science')
 
-    return add + useWonders().getWonderBonus(player, 'science') - sub
+    return (
+      (add + useWonders().getWonderBonus(player, 'science')) *
+        getRate('science') -
+      sub
+    )
   }
 
   /**
@@ -275,7 +287,12 @@ export const usePlayer = () => {
       player.militaryCapability
     )
 
-    return Math.floor(base * (1 + getMilitaryCapacityMultiplier(player)))
+    // the game's military capacity rate scales it all
+    return Math.floor(
+      base *
+        (1 + getMilitaryCapacityMultiplier(player)) *
+        getRate('militaryCapacity')
+    )
   }
 
   const getBaseStructureCost = (type: HistoryTerrainStructure) => {

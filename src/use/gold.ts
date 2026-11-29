@@ -10,6 +10,7 @@ import { useWonders } from './wonders'
 import { useDefines } from './defines'
 import { useHandicap } from './handicap'
 import { useConstruction } from './construction'
+import { getRate } from './rates'
 
 export { GOLD_DEFINE }
 
@@ -35,11 +36,13 @@ export const useGold = () => {
   const getGoldIncome = (p: HistoryPlayer | null): number => {
     if (!p || p.isBarbarian || !p.isAlive) return 0
 
+    // the game's gold rate scales what comes in, not the upkeep
     return (
-      GOLD_DEFINE.basePerRound +
-      trade.getTradeBonus(p).gold +
-      useWonders().getWonderBonus(p, 'gold') +
-      getStructureGold(p) -
+      (GOLD_DEFINE.basePerRound +
+        trade.getTradeBonus(p).gold +
+        useWonders().getWonderBonus(p, 'gold') +
+        getStructureGold(p)) *
+        getRate('gold') -
       getStructureUpkeep(p)
     )
   }

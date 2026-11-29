@@ -132,7 +132,7 @@
             </div>
           </div>
         </div>
-        <div class="flex justify-between gap-8 flex-col w-64 text-white">
+        <div class="flex gap-3 flex-col w-64 text-white overflow-y-auto pr-1">
           <H1>Mapa</H1>
           <div class="flex flex-col w-full gap-2">
             <H2>Tamanho do Mapa</H2>
@@ -200,6 +200,7 @@
               v-model="OPTIONS.game.barbarians"
             />
           </div>
+          <GameNewRates />
           <Button @click.prevent.stop="onClick">Iniciar Jogo</Button>
         </div>
       </div>

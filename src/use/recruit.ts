@@ -7,6 +7,7 @@ import { HistoryRecruitOrder } from '../types/recruit'
 import { HistoryUnitType } from '../types/units'
 import { useDefines } from './defines'
 import { usePlayer } from './player'
+import { getRate } from './rates'
 
 const SQUAD_UNIT_TYPES = ['spearman', 'archer', 'catapult', 'dragon'] as const
 
@@ -39,7 +40,8 @@ export const useRecruit = () => {
 
     const production =
       player.getTerritoryYield(owner || null, terrain, 'production') *
-      multiplier
+      multiplier *
+      getRate('production')
 
     return Math.max(1, production)
   }

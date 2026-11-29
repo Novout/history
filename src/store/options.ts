@@ -44,6 +44,16 @@ export const useOptionsState = defineStore('options', {
       difficulty: 'medium',
       // the IAs earn as much as the human
       resourceLevel: 2,
+      // every quantity at 100% (src/use/rates.ts)
+      rates: {
+        food: 1,
+        production: 1,
+        influence: 1,
+        science: 1,
+        gold: 1,
+        militaryCapacity: 1,
+        tradeRoutes: 1,
+      },
     },
     debug: import.meta.env.DEV,
   }),
