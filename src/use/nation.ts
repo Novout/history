@@ -135,7 +135,7 @@ export const useNation = () => {
           p.cityLimit += bonus.value
           break
         case 'startTechnology':
-          useTechnology().grant(p, bonus.technology)
+          bonus.technologies.forEach((id) => useTechnology().grant(p, id))
           break
       }
     })

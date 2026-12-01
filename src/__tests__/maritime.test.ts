@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useApplicationStore } from '../store/application'
 import { useNation } from '../use/nation'
+import { useTechnology } from '../use/technology'
 import { usePlayer } from '../use/player'
 import { useProfile } from '../use/profile'
 import { useDefines } from '../use/defines'
@@ -57,11 +58,27 @@ describe('Marítima', () => {
       expect(useNation().getRandomNationId()).not.toBe('maritime')
   })
 
-  it('starts with Navegação, so its squads can leave the capital', () => {
+  it('starts with Pesca and Navegação, so its squads can leave the capital', () => {
     useNation().applyNation(me, 'maritime')
 
-    expect(me.technologies).toEqual(['navigation'])
+    expect(me.technologies).toEqual(['fishing', 'navigation'])
     expect(usePlayer().canEnter(me, at(0, 0))).toBe(true)
+  })
+
+  it('can build the Pesqueiro from the start', () => {
+    useNation().applyNation(me, 'maritime')
+
+    expect(
+      useTechnology().isUnlocked(me, { kind: 'structure', id: 'fishery' })
+    ).toBe(true)
+  })
+
+  it('still gives the Erudita its single starting technology', () => {
+    const scholar = makePlayer({ name: 'Scholar', technologies: [] })
+
+    useNation().applyNation(scholar, 'scholar')
+
+    expect(scholar.technologies).toEqual(['writing'])
   })
 
   it('is the only nation that colonizes water', () => {

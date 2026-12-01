@@ -67,7 +67,7 @@
     "bonuses": [
       { "type": "multiplier", "resource": "science", "value": 0.25, "label": "+25% de ciência" },
       { "type": "researchCost", "value": 0.8, "label": "Tecnologias custam 20% menos ciência" },
-      { "type": "startTechnology", "technology": "writing", "label": "Começa com Escrita (Academia liberada)" }
+      { "type": "startTechnology", "technologies": ["writing"], "label": "Começa com Escrita (Academia liberada)" }
     ]
   },
   {
@@ -87,7 +87,7 @@
     "bonuses": [
       { "type": "startTerrain", "terrain": "water", "label": "A capital começa na água" },
       { "type": "colonizeWater", "label": "Pode fundar cidades em hexágonos de água" },
-      { "type": "startTechnology", "technology": "navigation", "label": "Começa com Navegação (tropas sobre a água)" }
+      { "type": "startTechnology", "technologies": ["fishing", "navigation"], "label": "Começa com Pesca e Navegação (Pesqueiros e tropas sobre a água)" }
     ]
   }
 ]

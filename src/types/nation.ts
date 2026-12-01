@@ -39,8 +39,8 @@ export type HistoryNationBonus = { label: string } & (
   | { type: 'routeGold'; value: number }
   /** Multiplies the science cost of technologies */
   | { type: 'researchCost'; value: number }
-  /** A technology the player starts the game with */
-  | { type: 'startTechnology'; technology: HistoryTechnologyId }
+  /** Technologies the player starts the game with, in this order */
+  | { type: 'startTechnology'; technologies: HistoryTechnologyId[] }
   /** The player may found cities on water hexes */
   | { type: 'colonizeWater' }
   /** The terrain the capital starts on */
