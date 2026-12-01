@@ -1,9 +1,21 @@
 <template>
   <div
-    class="flex items-start md:items-center justify-center absolute top-0 left-0 z-max bg-dark w-full h-screen bg-main"
+    class="flex items-start md:items-center justify-center absolute top-0 left-0 z-max bg-dark w-full h-screen bg-main overflow-hidden md:overflow-visible"
   >
+    <!-- the project on GitHub -->
+    <a
+      href="https://github.com/Novout/history"
+      target="_blank"
+      rel="noopener noreferrer"
+      title="Código no GitHub"
+      aria-label="GitHub"
+      data-link="github"
+      class="fixed bottom-4 right-4 z-50 flex items-center justify-center w-11 h-11 rounded-full text-white text-3xl bg-black bg-opacity-50 hover:bg-opacity-80 transition"
+    >
+      <IconGithub />
+    </a>
     <div
-      class="flex flex-col gap-4 w-full md:w-auto max-h-screen md:max-h-3/4 overflow-y-auto md:overflow-visible p-4 md:p-6 md:rounded-xl shadow-xl bg-blur"
+      class="flex flex-col gap-4 w-full lg:w-auto box-border max-h-screen md:max-h-11/12 overflow-y-auto md:overflow-visible p-4 md:p-6 md:rounded-xl shadow-xl bg-blur"
     >
       <!-- the player's level, kept between games -->
       <GameProfileLevel />
@@ -28,7 +40,7 @@
       </div>
       <div class="flex flex-col md:flex-row gap-6 md:min-h-0">
         <div
-          class="flex gap-3 flex-col w-full md:w-64 text-white md:overflow-y-auto md:pr-1"
+          class="flex gap-3 md:gap-1.5 flex-col w-full md:w-64 text-white md:overflow-y-auto md:pr-1"
         >
           <H1>Jogador</H1>
           <div class="flex flex-col w-full gap-1">
@@ -135,10 +147,11 @@
           </div>
         </div>
         <div
-          class="flex gap-3 flex-col w-full md:w-64 text-white md:overflow-y-auto md:pr-1"
+          class="flex justify-between gap-3 md:gap-1.5 flex-col w-full md:w-64 text-white md:overflow-y-auto md:pr-1"
         >
           <H1>Mapa</H1>
-          <div class="flex flex-col w-full gap-2">
+          <div class="flex flex-col justify-between w-full gap-10">
+            <div class="flex flex-col w-full gap-2">
             <H2>Tamanho do Mapa</H2>
             <select
               class="text-xl bg-blur border border-none rounded p-0.5 text-white"
@@ -197,28 +210,34 @@
               </span>
             </span>
           </label>
-          <div class="flex flex-col w-full gap-2">
-            <H2>Impérios</H2>
-            <input
-              class="bg-blur border-transparent w-10 p-1 text-lg text-white"
-              type="number"
-              :min="2"
-              :max="15"
-              v-model="OPTIONS.game.playersCount"
-            />
-          </div>
-          <div class="flex flex-col w-full gap-2">
-            <H2>Bárbaros</H2>
-            <input
-              class="bg-blur border-transparent w-10 p-1 text-lg text-white"
-              type="number"
-              :min="0"
-              :max="10"
-              v-model="OPTIONS.game.barbarians"
-            />
+          <!-- the two counts side by side, so the column fits without a scroll -->
+          <div class="grid grid-cols-2 gap-3 w-full">
+            <div class="flex flex-col gap-1">
+              <H2>Impérios</H2>
+              <input
+                class="bg-blur border-transparent w-14 p-1 text-lg text-white"
+                type="number"
+                :min="2"
+                :max="15"
+                v-model="OPTIONS.game.playersCount"
+              />
+            </div>
+            <div class="flex flex-col gap-1">
+              <H2>Bárbaros</H2>
+              <input
+                class="bg-blur border-transparent w-14 p-1 text-lg text-white"
+                type="number"
+                :min="0"
+                :max="10"
+                v-model="OPTIONS.game.barbarians"
+              />
+            </div>
           </div>
           <GameNewRates />
-          <Button @click.prevent.stop="onClick">Iniciar Jogo</Button>
+          </div>
+          <Button class="!flex-none md:!text-base" @click.prevent.stop="onClick"
+            >Iniciar Jogo</Button
+          >
         </div>
       </div>
     </div>

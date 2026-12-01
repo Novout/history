@@ -1,13 +1,12 @@
 <template>
-  <div class="flex flex-col w-full gap-2" data-rates>
-    <H2>Recursos</H2>
+  <div class="flex flex-col w-full" data-rates>
     <button
       type="button"
       class="flex items-center justify-between gap-2 py-1 px-2 rounded-md text-sm text-white cursor-pointer bg-blur border-2 border-solid border-transparent hover:border-gray-500"
       data-rates-open
       @click="open = true"
     >
-      <span>Opções</span>
+      <span class="font-bold">Recursos</span>
       <span class="opacity-70">{{ summary }}</span>
     </button>
 

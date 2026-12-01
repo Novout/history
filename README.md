@@ -1,6 +1,6 @@
 # History
 
-A 4X Strategy Game in Web Browser with Pixi.js v6, Vite 3.x and Vue 3.x. Only for study.
+A 4X Strategy Game in Web Browser with Pixi.js v8, Vite 8.x and Vue 3.x. Only for study.
 
 ![Example of History Gameplay](./.github/rd.jpg)
 ![UI](./.github/ui.png)
