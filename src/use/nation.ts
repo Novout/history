@@ -72,6 +72,10 @@ export const useNation = () => {
       : bonuses.reduce((sum, b) => sum + value(b), 0)
   }
 
+  /** Whether the player may found cities on water (Marítima). */
+  const canColonizeWater = (p: HistoryPlayer | null | undefined): boolean =>
+    getBonuses(p, 'colonizeWater').length > 0
+
   /** The terrain the player's capital starts on (Boreal: snow), if any. */
   const getStartTerrain = (
     p: HistoryPlayer | null | undefined
@@ -143,6 +147,7 @@ export const useNation = () => {
     getRandomNationId,
     getBonus,
     getStartTerrain,
+    canColonizeWater,
     getTerrainYield,
     getTerrainResources,
     applyNation,

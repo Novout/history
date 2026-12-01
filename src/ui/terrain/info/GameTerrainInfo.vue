@@ -90,7 +90,9 @@
               v-else-if="
                 !terrain.city &&
                 terrain.owner === APP.player?.name &&
-                terrain.isColonizable
+                (terrain.isColonizable ||
+                  (terrain.type === 'water' &&
+                    useNation().canColonizeWater(APP.player)))
               "
             >
               <H3>Nova Cidade</H3>

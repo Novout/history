@@ -247,12 +247,15 @@ export const useApplicationStore = defineStore('application', {
       const startsHere =
         newPlayer && useNation().getStartTerrain(player) === terrain?.type
 
+      // a nation of the sea (Marítima) founds cities on water; nobody else
+      const onWater = terrain?.type === 'water'
+      const waterCity = onWater && useNation().canColonizeWater(player)
+
       if (
         !player ||
         !terrain ||
-        // never a city on water, even a capital
-        terrain.type === 'water' ||
-        (!terrain.isColonizable && !startsHere) ||
+        (onWater && !waterCity) ||
+        (!terrain.isColonizable && !startsHere && !waterCity) ||
         usePlayer().getCityTerritories(player).length >= player.cityLimit
       )
         return

@@ -211,13 +211,18 @@ describe('spawn positions', () => {
         expect(grid[useUtils().getSpawnTerrainID()].type).not.toBe('water')
     })
 
-    it('does not start a nation on water when asked for it', () => {
+    it('starts a nation of the sea on water, and only that nation', () => {
       const grid = makeGrid(6, 6)
-      grid.forEach((t) => (t.type = t.x < 3 ? 'water' : 'plain'))
+      grid.forEach((t) => {
+        t.type = t.x < 3 ? 'water' : 'plain'
+        t.isColonizable = t.type === 'plain'
+      })
       useApplicationStore().terrain = grid
 
-      for (let i = 0; i < 100; i++)
-        expect(grid[useUtils().getSpawnTerrainID('water')].type).toBe('plain')
+      for (let i = 0; i < 100; i++) {
+        expect(grid[useUtils().getSpawnTerrainID('water')].type).toBe('water')
+        expect(grid[useUtils().getSpawnTerrainID()].type).toBe('plain')
+      }
     })
 
     it('can start a player in the centre of a medium map', () => {

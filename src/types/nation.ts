@@ -10,6 +10,7 @@ export type HistoryNationId =
   | 'caravan'
   | 'scholar'
   | 'boreal'
+  | 'maritime'
 
 /**
  * One bonus of a nation. Bonuses on the player's stats are applied when the
@@ -40,6 +41,8 @@ export type HistoryNationBonus = { label: string } & (
   | { type: 'researchCost'; value: number }
   /** A technology the player starts the game with */
   | { type: 'startTechnology'; technology: HistoryTechnologyId }
+  /** The player may found cities on water hexes */
+  | { type: 'colonizeWater' }
   /** The terrain the capital starts on */
   | { type: 'startTerrain'; terrain: HistoryTerrainType }
   /** Food and production each of the player's hexes of a terrain yields */

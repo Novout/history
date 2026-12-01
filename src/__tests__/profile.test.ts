@@ -227,6 +227,7 @@ describe('rewards', () => {
       expect.objectContaining({ level: 5, kind: 'nation', id: 'caravan' }),
       expect.objectContaining({ level: 10, kind: 'nation', id: 'scholar' }),
       expect.objectContaining({ level: 15, kind: 'nation', id: 'boreal' }),
+      expect.objectContaining({ level: 20, kind: 'nation', id: 'maritime' }),
     ])
 
     // the XP to reach level 5

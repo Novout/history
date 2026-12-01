@@ -82,11 +82,11 @@ export const useUtils = () => {
   const getSpawnTerrainID = (type?: HistoryTerrainType): number => {
     // a nation that starts on a terrain (Boreal: snow) picks among its free
     // hexes, colonizable or not; with none left, anywhere
-    // nobody spawns on water, whatever the terrain data says
-    const ofType =
-      type && type !== 'water'
-        ? APP.terrain.filter((t) => !t.owner && !t.wonder && t.type === type)
-        : []
+    // water only for a nation that starts on it (Marítima); everyone else
+    // never spawns on water, whatever the terrain data says
+    const ofType = type
+      ? APP.terrain.filter((t) => !t.owner && !t.wonder && t.type === type)
+      : []
     const free =
       ofType.length > 0
         ? ofType
