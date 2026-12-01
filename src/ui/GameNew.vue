@@ -40,7 +40,7 @@
       </div>
       <div class="flex flex-col md:flex-row gap-6 md:min-h-0">
         <div
-          class="flex gap-3 md:gap-1.5 flex-col w-full md:w-64 text-white md:overflow-y-auto md:pr-1"
+          class="flex justify-between gap-3 md:gap-1.5 flex-col w-full md:w-64 text-white md:overflow-y-auto md:pr-1"
         >
           <H1>Jogador</H1>
           <div class="flex flex-col w-full gap-1">
