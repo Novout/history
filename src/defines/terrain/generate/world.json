@@ -1,0 +1,29 @@
+{
+  "width": 40,
+  "height": 16,
+  "legend": {
+    "~": "water",
+    "p": "plain",
+    "f": "forest",
+    "t": "tundra",
+    "S": "snow"
+  },
+  "rows": [
+    "~~~~~~~~~~SSSSSSSS~~~S~~~S~~~~t~~~~~~~~~",
+    "tttttttttttttSSSSS~~~ttttttttttttttttttt",
+    "~tfffffff~~tt~SSSS~~~fffffffffffffffffft",
+    "~~~~fffppfffff~~~~~pppfpppffffffff~~~f~~",
+    "~~~~~~ppppfff~~~~~~pppp~p~pppppppp~f~~~~",
+    "~~~~~~~pppff~~~~~~~ppppppppppSSfpp~f~~~~",
+    "~~p~~~~~pfff~~~~~~pppppppp~~ppff~f~~~~~~",
+    "~~~~~~~~~~fffff~~~fffffppp~~f~ffff~~~~~~",
+    "~~~~~~~~~~~ffffp~~~~~fffp~~~~~ffff~ff~~~",
+    "~~~~~~~~~~~pfppf~~~~~ppfff~~~~~~~~p~~~~~",
+    "~~~~~~~~~~~~ppf~~~~~~ppp~p~~~~~~ppppf~~~",
+    "~~~~~~~~~~~~pp~~~~~~~~p~~~~~~~~~~~~pp~ff",
+    "~~~~~~~~~~~tt~~~~~~~~~~~~~~~~~~~~~~~~~f~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~SSSSS~~~~~",
+    "~~SSSSSSSSSSSS~~~SSSSSSSSSSSSSSSSSSSSS~~",
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS"
+  ]
+}

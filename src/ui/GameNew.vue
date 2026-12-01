@@ -143,6 +143,12 @@
             <select
               class="text-xl bg-blur border border-none rounded p-0.5 text-white"
               :value="OPTIONS.map.size"
+              :disabled="OPTIONS.map.type === 'world'"
+              :title="
+                OPTIONS.map.type === 'world'
+                  ? 'O Mapa-Mundi tem um tamanho fixo'
+                  : ''
+              "
               @change="
                 OPTIONS.setMapSize(
                   ($event.target as HTMLSelectElement)
@@ -160,11 +166,18 @@
             <H2>Bioma</H2>
             <select
               class="text-xl bg-blur border border-none p-0.5 rounded text-white"
-              v-model="OPTIONS.map.type"
+              :value="OPTIONS.map.type"
+              @change="
+                OPTIONS.setMapType(
+                  ($event.target as HTMLSelectElement)
+                    .value as HistoryMapCreateOptions['type']
+                )
+              "
             >
               <option value="pangea">Pangeia</option>
               <option value="continents">Continentes</option>
               <option value="archipelago">Arquipélagos</option>
+              <option value="world">Mapa-Mundi (a Terra)</option>
             </select>
           </div>
           <label
@@ -235,6 +248,7 @@
     pangea: 'Pangeia',
     continents: 'Continentes',
     archipelago: 'Arquipélagos',
+    world: 'Mapa-Mundi',
   }
 
   const DIFFICULTIES: {

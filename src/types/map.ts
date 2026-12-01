@@ -12,7 +12,7 @@ export type HistoryTerrainStructure =
   | 'military_center'
   | 'military_academy'
 export type HistoryTerrainGenerate =
-  'pangea' | 'continents' | 'archipelago' | 'continents'
+  'pangea' | 'continents' | 'archipelago' | 'world'
 
 /** What the human sees of a hex: clear, faint (fog ring) or nothing. */
 export type HistoryVisibility = 'visible' | 'fog' | 'black'

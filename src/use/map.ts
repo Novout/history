@@ -21,6 +21,7 @@ import { useTrade } from './trade'
 import { HistoryTradeRoute } from '../types/trade'
 import CONTINENTS_DEFINE from '../defines/terrain/generate/continents.json'
 import ARCHIPELAGO_DEFINE from '../defines/terrain/generate/archipelago.json'
+import WORLD_DEFINE from '../defines/terrain/generate/world.json'
 import { MAP_SIZES } from '../store/options'
 import { useWonders } from './wonders'
 import { useWrap } from './wrap'
@@ -54,9 +55,27 @@ export const useMap = () => {
    * Widths stay even: neighbours rely on id parity matching column parity.
    */
   const getSize = (): { width: number; height: number } => {
+    // the world map is one fixed grid, whatever size was picked
+    if (OPTIONS.map.type === 'world')
+      return { width: WORLD_DEFINE.width, height: WORLD_DEFINE.height }
+
     const { width, height } = MAP_SIZES[OPTIONS.map.size]
 
     return { width, height }
+  }
+
+  /**
+   * The terrain of the Mapa-Mundi at (x, y): Earth drawn once in
+   * `terrain/generate/world.json` (40 columns of 9° of longitude from 180°W,
+   * 16 rows of 11.25° of latitude from the north pole), not generated.
+   */
+  const getWorldType = ({ x, y }: Coordinates): HistoryTerrainType => {
+    const letter = WORLD_DEFINE.rows[y]?.[x] ?? '~'
+
+    return (
+      (WORLD_DEFINE.legend as Record<string, HistoryTerrainType>)[letter] ??
+      'water'
+    )
   }
 
   /**
@@ -210,6 +229,8 @@ export const useMap = () => {
     { x, y }: Coordinates,
     sea?: Set<string>
   ): HistoryTerrainType => {
+    if (OPTIONS.map.type === 'world') return getWorldType({ x, y })
+
     const define = defines.getTerrainGenerateDefine(OPTIONS.map.type)
 
     const random = utils.getRandomPercentage()
@@ -551,7 +572,7 @@ export const useMap = () => {
     const terrain = markRaw(new Container())
 
     const sea =
-      saved || OPTIONS.map.type === 'pangea'
+      saved || OPTIONS.map.type === 'pangea' || OPTIONS.map.type === 'world'
         ? undefined
         : OPTIONS.map.type === 'continents'
           ? getContinentsSea(width, height)
@@ -881,6 +902,7 @@ export const useMap = () => {
     pickTexture,
     getContinentsSea,
     getArchipelagoSea,
+    getWorldType,
     getNeighbourCoords,
     generateType,
     hexTerrain,

@@ -59,6 +59,16 @@ export const useOptionsState = defineStore('options', {
   }),
   actions: {
     /**
+     * Picks the biome. The Mapa-Mundi is Earth drawn on one fixed grid (the
+     * Gigante one), so it also sets that size and its numbers of empires and
+     * barbarians.
+     */
+    setMapType(type: HistoryMapCreateOptions['type']) {
+      this.map.type = type
+
+      if (type === 'world') this.setMapSize('giant')
+    },
+    /**
      * Picks a map size and fills in its default numbers of empires and
      * barbarians; the player may still change them afterwards.
      */
