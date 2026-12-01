@@ -235,3 +235,15 @@ describe('fishery', () => {
     expect(at(3, 2).structure).toBe('fishery')
   })
 })
+
+describe('water hexes', () => {
+  it('give 1 food of their own on a new map', () => {
+    const { resources } = useDefines().getTerrainDefine('water')
+
+    expect(resources.length).toBeGreaterThan(0)
+    resources.forEach((r) => {
+      expect(r.food).toBe(1)
+      expect(r.production).toBe(0)
+    })
+  })
+})
