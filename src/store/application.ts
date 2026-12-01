@@ -250,6 +250,8 @@ export const useApplicationStore = defineStore('application', {
       if (
         !player ||
         !terrain ||
+        // never a city on water, even a capital
+        terrain.type === 'water' ||
         (!terrain.isColonizable && !startsHere) ||
         usePlayer().getCityTerritories(player).length >= player.cityLimit
       )

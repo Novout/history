@@ -196,6 +196,30 @@ describe('spawn positions', () => {
         expect([0, 34, 35]).not.toContain(useUtils().getSpawnTerrainID())
     })
 
+    it('never starts a player on water, even if water were colonizable', () => {
+      const grid = makeGrid(6, 6)
+      // half the map is sea that wrongly counts as colonizable land
+      grid.forEach((t) => {
+        if (t.x < 3) {
+          t.type = 'water'
+          t.isColonizable = true
+        }
+      })
+      useApplicationStore().terrain = grid
+
+      for (let i = 0; i < 300; i++)
+        expect(grid[useUtils().getSpawnTerrainID()].type).not.toBe('water')
+    })
+
+    it('does not start a nation on water when asked for it', () => {
+      const grid = makeGrid(6, 6)
+      grid.forEach((t) => (t.type = t.x < 3 ? 'water' : 'plain'))
+      useApplicationStore().terrain = grid
+
+      for (let i = 0; i < 100; i++)
+        expect(grid[useUtils().getSpawnTerrainID('water')].type).toBe('plain')
+    })
+
     it('can start a player in the centre of a medium map', () => {
       let centre = 0
 

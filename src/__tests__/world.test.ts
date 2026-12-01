@@ -5,7 +5,7 @@ import { useMap } from '../use/map'
 import { useUtils } from '../use/utils'
 import { HistoryTerrain } from '../types/map'
 import WORLD from '../defines/terrain/generate/world.json'
-import { makeGrid, useTestScene } from './helpers'
+import { makeGrid, makePlayer, useTestScene } from './helpers'
 
 const W = WORLD.width
 const H = WORLD.height
@@ -164,5 +164,52 @@ describe('picking the Mapa-Mundi', () => {
     OPTIONS.setMapSize('small')
 
     expect(useMap().getSize()).toEqual({ width: 6, height: 6 })
+  })
+})
+
+describe('spawning', () => {
+  const spawnAll = (count: number) => {
+    const APP = useApplicationStore()
+    const spots: HistoryTerrain[] = []
+
+    for (let i = 0; i < count; i++) {
+      const id = useUtils().getSpawnTerrainID()
+
+      spots.push(APP.terrain[id])
+      APP.terrain[id].owner = `Player ${i}`
+    }
+
+    return spots
+  }
+
+  it('never puts a player or a tribe on water on the Mapa-Mundi', () => {
+    for (let run = 0; run < 20; run++) {
+      const grid = world()
+      // as the data defines them: only plain and forest are colonizable
+      grid.forEach(
+        (t) => (t.isColonizable = ['plain', 'forest'].includes(t.type))
+      )
+      useTestScene(grid)
+
+      // 8 empires and 4 tribes
+      spawnAll(12).forEach((t) => {
+        expect(t.type).not.toBe('water')
+        expect(['plain', 'forest']).toContain(t.type)
+      })
+    }
+  })
+
+  it('refuses a city on water', () => {
+    const APP = useApplicationStore()
+    const grid = world()
+    useTestScene(grid)
+    const sea = grid.find((t) => t.type === 'water')!
+    sea.isColonizable = true
+    sea.owner = 'Player 1'
+    const player = makePlayer({ name: 'Player 1' })
+
+    APP.createCity(player, sea.id, true)
+
+    expect(APP.terrain[sea.id].city).toBeUndefined()
   })
 })
