@@ -365,13 +365,15 @@ describe('the IA', () => {
 })
 
 describe('badges', () => {
-  it('has an icon file for every marvel', async () => {
-    const { existsSync } = await import('node:fs')
+  it('has an icon file for every marvel', () => {
+    const files = Object.keys(
+      import.meta.glob('../../public/icons/marvels/*.svg', { query: '?url' })
+    )
 
     useMarvels()
       .getMarvels()
       .forEach((m) =>
-        expect(existsSync(`public/icons/marvels/${m.id}.svg`)).toBe(true)
+        expect(files.some((f) => f.endsWith(`/${m.id}.svg`))).toBe(true)
       )
   })
 })

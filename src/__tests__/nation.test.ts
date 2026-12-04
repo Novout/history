@@ -63,6 +63,7 @@ describe('nations', () => {
       'expansionist',
       'industrial',
       'caravan',
+      'forger',
       'scholar',
       'boreal',
       'maritime',

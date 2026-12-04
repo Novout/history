@@ -5,6 +5,7 @@ import { HistoryPlayer } from '../types/player'
 import { usePlayer } from './player'
 import CONSTRUCTION_DEFINE from '../defines/construction.json'
 import { useMarvels } from './marvels'
+import { useNation } from './nation'
 import { HistoryMarvelId } from '../types/marvel'
 
 export { CONSTRUCTION_DEFINE }
@@ -62,9 +63,13 @@ export const useConstruction = () => {
     const count = getPlayerConstructions(owner).length + (planning ? 1 : 0)
     const empire = Math.max(0, player.getProduction(owner))
 
+    // the Forjadora nation builds faster
+    const speed = 1 + useNation().getBonus(owner, 'constructionSpeed')
+
     return (
-      CONSTRUCTION_DEFINE.basePerRound +
-      (empire * CONSTRUCTION_DEFINE.empireShare) / Math.max(1, count)
+      (CONSTRUCTION_DEFINE.basePerRound +
+        (empire * CONSTRUCTION_DEFINE.empireShare) / Math.max(1, count)) *
+      speed
     )
   }
 

@@ -224,6 +224,7 @@ describe('rewards', () => {
   it('holds the Caravaneira back until level 5', () => {
     expect(useProfile().isRewardUnlocked('nation', 'caravan')).toBe(false)
     expect(useProfile().getNextRewards()).toEqual([
+      expect.objectContaining({ level: 3, kind: 'nation', id: 'forger' }),
       expect.objectContaining({ level: 5, kind: 'nation', id: 'caravan' }),
       expect.objectContaining({ level: 10, kind: 'nation', id: 'scholar' }),
       expect.objectContaining({ level: 15, kind: 'nation', id: 'boreal' }),
@@ -235,6 +236,7 @@ describe('rewards', () => {
 
     expect(useProfile().getProgress().level).toBe(5)
     expect(useProfile().isRewardUnlocked('nation', 'caravan')).toBe(true)
-    expect(useProfile().getUnlockedRewards('nation')).toHaveLength(1)
+    // the Forjadora (level 3) and the Caravaneira
+    expect(useProfile().getUnlockedRewards('nation')).toHaveLength(2)
   })
 })

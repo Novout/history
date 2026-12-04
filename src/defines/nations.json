@@ -61,6 +61,16 @@
     ]
   },
   {
+    "id": "forger",
+    "name": "Forjadora",
+    "description": "Fornalhas acesas dia e noite: um povo que constrói tudo mais depressa.",
+    "bonuses": [
+      { "type": "multiplier", "resource": "production", "value": 0.15, "label": "+15% de produção" },
+      { "type": "terrainYield", "terrain": "forest", "food": 2, "production": 4, "label": "Cada floresta sua rende 2 de comida e 4 de produção" },
+      { "type": "constructionSpeed", "value": 0.5, "label": "Construções e maravilhas avançam 50% mais rápido" }
+    ]
+  },
+  {
     "id": "scholar",
     "name": "Erudita",
     "description": "Bibliotecas, sábios e descobertas antes de todos.",

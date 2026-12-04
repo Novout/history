@@ -15,6 +15,12 @@
   "levelXpStep": 100,
   "rewards": [
     {
+      "level": 3,
+      "kind": "nation",
+      "id": "forger",
+      "name": "Nação Forjadora"
+    },
+    {
       "level": 5,
       "kind": "nation",
       "id": "caravan",

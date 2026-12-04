@@ -11,6 +11,7 @@ export type HistoryNationId =
   | 'scholar'
   | 'boreal'
   | 'maritime'
+  | 'forger'
 
 /**
  * One bonus of a nation. Bonuses on the player's stats are applied when the
@@ -41,6 +42,8 @@ export type HistoryNationBonus = { label: string } & (
   | { type: 'researchCost'; value: number }
   /** Technologies the player starts the game with, in this order */
   | { type: 'startTechnology'; technologies: HistoryTechnologyId[] }
+  /** Buildings and marvels get this share more work each round (Forjadora) */
+  | { type: 'constructionSpeed'; value: number }
   /** The player may found cities on water hexes */
   | { type: 'colonizeWater' }
   /** The terrain the capital starts on */
