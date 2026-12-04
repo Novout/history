@@ -1,0 +1,108 @@
+{
+  "refundShare": 0.5,
+  "marvels": [
+    {
+      "id": "colossus",
+      "name": "Colosso dos Mares",
+      "description": "Uma estátua gigante que guia os navios e atrai o comércio de todas as costas.",
+      "terrain": ["water"],
+      "nations": ["maritime", "mercantile"],
+      "cost": { "food": 20, "production": 40 },
+      "bonuses": [
+        { "resource": "food", "value": 4 },
+        { "resource": "gold", "value": 4 }
+      ]
+    },
+    {
+      "id": "great_wall",
+      "name": "Grande Muralha",
+      "description": "Uma muralha sem fim que faz o império inteiro se sentir seguro.",
+      "terrain": ["plain", "forest", "tundra"],
+      "nations": ["militarist", "expansionist", "boreal"],
+      "cost": { "food": 15, "production": 55 },
+      "bonuses": [
+        { "resource": "militaryCapacity", "value": 8 },
+        { "resource": "influence", "value": 2 }
+      ]
+    },
+    {
+      "id": "athens_academy",
+      "name": "Academia de Atenas",
+      "description": "A escola onde os maiores sábios debatem e ensinam.",
+      "terrain": ["plain", "forest"],
+      "nations": ["scholar", "mercantile"],
+      "cost": { "food": 20, "production": 45 },
+      "bonuses": [
+        { "resource": "science", "value": 6 },
+        { "resource": "influence", "value": 2 }
+      ]
+    },
+    {
+      "id": "grand_bazaar",
+      "name": "Grande Bazar",
+      "description": "O mercado onde todas as caravanas do mundo se encontram.",
+      "terrain": ["plain"],
+      "nations": ["caravan", "mercantile"],
+      "cost": { "food": 15, "production": 45 },
+      "bonuses": [
+        { "resource": "gold", "value": 8 },
+        { "resource": "influence", "value": 2 }
+      ]
+    },
+    {
+      "id": "imperial_granary",
+      "name": "Celeiro Imperial",
+      "description": "Silos que guardam colheitas para anos de fartura.",
+      "terrain": ["plain"],
+      "nations": ["agrarian", "expansionist"],
+      "cost": { "food": 25, "production": 35 },
+      "bonuses": [
+        { "resource": "food", "value": 8 },
+        { "resource": "production", "value": 2 }
+      ]
+    },
+    {
+      "id": "titan_forge",
+      "name": "Forja dos Titãs",
+      "description": "Uma fornalha colossal que arma e equipa exércitos inteiros.",
+      "terrain": ["forest", "tundra"],
+      "nations": ["industrial", "militarist"],
+      "cost": { "food": 15, "production": 60 },
+      "bonuses": [
+        { "resource": "production", "value": 7 },
+        { "resource": "militaryCapacity", "value": 4 }
+      ]
+    },
+    {
+      "id": "ice_citadel",
+      "name": "Cidadela de Gelo",
+      "description": "Uma fortaleza esculpida na neve eterna, sustento e abrigo de um povo.",
+      "terrain": ["snow"],
+      "nations": ["boreal"],
+      "cost": { "food": 20, "production": 40 },
+      "bonuses": [
+        { "resource": "production", "value": 4 },
+        { "resource": "food", "value": 3 },
+        { "resource": "militaryCapacity", "value": 4 }
+      ]
+    },
+    {
+      "id": "grand_temple",
+      "name": "Grande Templo",
+      "description": "Um templo onde reis e povos vêm buscar bênçãos.",
+      "terrain": ["plain", "forest", "tundra"],
+      "nations": [],
+      "cost": { "food": 20, "production": 40 },
+      "bonuses": [{ "resource": "influence", "value": 6 }]
+    },
+    {
+      "id": "dragon_roost",
+      "name": "Ninho dos Dragões",
+      "description": "Um covil onde os dragões domesticados se reúnem e se multiplicam.",
+      "terrain": ["tundra", "snow"],
+      "nations": [],
+      "cost": { "food": 20, "production": 55 },
+      "bonuses": [{ "resource": "militaryCapacity", "value": 10 }]
+    }
+  ]
+}

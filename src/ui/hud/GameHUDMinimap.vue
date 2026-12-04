@@ -186,6 +186,21 @@
         ctx.stroke()
       }
 
+      if (hex.marvel) {
+        // a violet triangle with a gold outline
+        const s = Math.max(3.5, r * 0.6)
+        ctx.beginPath()
+        ctx.moveTo(x, y - s)
+        ctx.lineTo(x + s, y + s * 0.8)
+        ctx.lineTo(x - s, y + s * 0.8)
+        ctx.closePath()
+        ctx.fillStyle = '#8b5cf6'
+        ctx.fill()
+        ctx.strokeStyle = '#ffd23f'
+        ctx.lineWidth = 1.2
+        ctx.stroke()
+      }
+
       if (hex.city && hex.barbarian) {
         // a barbarian camp: a red cross, never the white square of a city
         const s = Math.max(2.5, r * 0.4)

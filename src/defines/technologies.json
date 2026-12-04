@@ -68,7 +68,12 @@
     "description": "Máquinas de cerco que derrubam muralhas.",
     "cost": 12,
     "requires": ["woodworking"],
-    "unlocks": { "structures": [], "units": ["catapult"], "features": [] }
+    "unlocks": {
+      "structures": [],
+      "units": ["catapult"],
+      "features": [],
+      "marvels": ["ice_citadel"]
+    }
   },
   {
     "id": "dragons",
@@ -76,7 +81,12 @@
     "description": "As feras mais temidas do mundo, agora ao seu lado.",
     "cost": 25,
     "requires": ["engineering", "archery"],
-    "unlocks": { "structures": [], "units": ["dragon"], "features": [] }
+    "unlocks": {
+      "structures": [],
+      "units": ["dragon"],
+      "features": [],
+      "marvels": ["dragon_roost"]
+    }
   },
   {
     "id": "blacksmith",
@@ -157,7 +167,12 @@
     "description": "Moedas de valor certo que fazem os mercados prosperar.",
     "cost": 12,
     "requires": ["trade"],
-    "unlocks": { "structures": ["market"], "units": [], "features": [] }
+    "unlocks": {
+      "structures": ["market"],
+      "units": [],
+      "features": [],
+      "marvels": ["grand_bazaar"]
+    }
   },
   {
     "id": "logistics",
@@ -189,7 +204,12 @@
     "description": "Ritos e altares que unem o povo em torno do império.",
     "cost": 10,
     "requires": ["writing"],
-    "unlocks": { "structures": ["altar"], "units": [], "features": [] }
+    "unlocks": {
+      "structures": ["altar"],
+      "units": [],
+      "features": [],
+      "marvels": ["grand_temple"]
+    }
   },
   {
     "id": "masonry",
@@ -197,7 +217,12 @@
     "description": "Pedra talhada para erguer muralhas nas cidades.",
     "cost": 8,
     "requires": [],
-    "unlocks": { "structures": [], "units": [], "features": ["advancedWalls"] }
+    "unlocks": {
+      "structures": [],
+      "units": [],
+      "features": ["advancedWalls"],
+      "marvels": ["great_wall"]
+    }
   },
   {
     "id": "navigation",
@@ -205,7 +230,12 @@
     "description": "Barcos que levam as tropas pelos mares.",
     "cost": 10,
     "requires": ["fishing"],
-    "unlocks": { "structures": [], "units": [], "features": ["navigation"] }
+    "unlocks": {
+      "structures": [],
+      "units": [],
+      "features": ["navigation"],
+      "marvels": ["colossus"]
+    }
   },
   {
     "id": "education",
@@ -213,7 +243,12 @@
     "description": "Escolas que formam estudiosos em todo o império.",
     "cost": 12,
     "requires": ["writing"],
-    "unlocks": { "structures": [], "units": [], "features": [] },
+    "unlocks": {
+      "structures": [],
+      "units": [],
+      "features": [],
+      "marvels": ["athens_academy"]
+    },
     "effects": [
       {
         "type": "tileYield",
@@ -229,7 +264,12 @@
     "description": "Rotação de culturas e irrigação nos campos.",
     "cost": 15,
     "requires": ["agriculture"],
-    "unlocks": { "structures": [], "units": [], "features": [] },
+    "unlocks": {
+      "structures": [],
+      "units": [],
+      "features": [],
+      "marvels": ["imperial_granary"]
+    },
     "effects": [
       {
         "type": "tileYield",
@@ -245,7 +285,12 @@
     "description": "Minas profundas e fundições de ferro e cobre.",
     "cost": 20,
     "requires": ["blacksmith", "engineering"],
-    "unlocks": { "structures": [], "units": [], "features": [] },
+    "unlocks": {
+      "structures": [],
+      "units": [],
+      "features": [],
+      "marvels": ["titan_forge"]
+    },
     "effects": [
       {
         "type": "tileYield",

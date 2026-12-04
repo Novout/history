@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <circle cx="32" cy="32" r="30" fill="#1b1033" fill-opacity="0.88" stroke="#f5c542" stroke-width="3"/>
+  <!-- an ice fortress with a snowflake -->
+  <path d="M10 52 V30 h6 v-6 h4 v6 h6 v-10 h4 l2 -4 l2 4 h4 v10 h6 v-6 h4 v6 h6 V52Z" fill="#bae6fd" stroke="#f0f9ff" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M26 52 v-9 a6 6 0 0 1 12 0 v9Z" fill="#0c4a6e"/>
+  <g stroke="#0284c7" stroke-width="1.6" stroke-linecap="round">
+    <path d="M32 22 v10 M27 25 l10 4 M37 25 l-10 4"/>
+  </g>
+  <path d="M10 52 H54" stroke="#f0f9ff" stroke-width="2"/>
+</svg>

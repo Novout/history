@@ -28,6 +28,7 @@ import { useRecruit } from '../use/recruit'
 import { MAX_ACADEMY_LEVEL, useTechnology } from '../use/technology'
 import { useGold } from '../use/gold'
 import { useConstruction } from '../use/construction'
+import { useMarvels } from '../use/marvels'
 import { BARBARIAN_MARK } from '../use/colors'
 import { useBarbarians } from '../use/barbarians'
 
@@ -328,10 +329,14 @@ export const useApplicationStore = defineStore('application', {
         (c) => (c as HistoryContainer).type === 'structure'
       ) as (HistoryContainer & { structure?: string }) | undefined
 
-      // a building under way shows its badge faded
-      const shown = terrain.construction?.type ?? terrain.structure
+      // a building under way shows its badge faded; a marvel (built or
+      // under way) has its own badge and name
+      const marvelId = terrain.construction?.marvel ?? terrain.marvel
+      const shown = marvelId
+        ? 'marvel'
+        : (terrain.construction?.type ?? terrain.structure)
       const key = shown
-        ? `${shown}${terrain.construction ? ':building' : ''}`
+        ? `${marvelId ?? shown}${terrain.construction ? ':building' : ''}`
         : undefined
 
       if (current?.structure === key) return
@@ -351,7 +356,9 @@ export const useApplicationStore = defineStore('application', {
       badge.eventMode = 'none'
       badge.alpha = terrain.construction ? 0.45 : 1
 
-      const icon = Sprite.from(`structure_${shown}`)
+      const icon = Sprite.from(
+        marvelId ? `marvel_${marvelId}` : `structure_${shown}`
+      )
       icon.anchor.set(0.5)
       icon.width = 58
       icon.height = 58
@@ -359,6 +366,27 @@ export const useApplicationStore = defineStore('application', {
       icon.y = -18
 
       badge.addChild(icon)
+
+      const marvelName = useMarvels().getMarvel(marvelId)?.name
+
+      if (marvelName) {
+        const label = new Text({
+          text: marvelName,
+          style: {
+            fontFamily: 'Arial',
+            fontSize: 14,
+            fontWeight: 'bold',
+            fill: 0xddd6fe,
+            align: 'center',
+            dropShadow: { color: 0x000000, alpha: 0.8, blur: 2, distance: 1 },
+          },
+        })
+        label.x = -32 - label.width / 2
+        label.y = 14
+
+        badge.addChild(label)
+      }
+
       target.addChild(badge)
     },
     setCitySprite(index: number, terrain: HistoryTerrain) {
@@ -581,6 +609,7 @@ export const useApplicationStore = defineStore('application', {
         terrain.owner !== player.name ||
         terrain.city ||
         terrain.wonder ||
+        terrain.marvel ||
         terrain.construction
       )
         return false

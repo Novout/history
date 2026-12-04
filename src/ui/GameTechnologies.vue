@@ -107,6 +107,7 @@
   import { useToast } from 'vue-toastification'
   import { useApplicationStore } from '../store/application'
   import { useTechnology } from '../use/technology'
+  import { useMarvels } from '../use/marvels'
   import { HistoryTechnologyId } from '../types/technology'
 
   const CARD_WIDTH = 220
@@ -205,6 +206,9 @@
       ...unlocks.structures.map((s) => STRUCTURE_NAMES[s] ?? s),
       ...unlocks.units.map((u) => UNIT_NAMES[u] ?? u),
       ...unlocks.features.map((f) => FEATURE_NAMES[f] ?? f),
+      ...(unlocks.marvels ?? []).map(
+        (m) => `Maravilha: ${useMarvels().getMarvel(m)?.name ?? m}`
+      ),
     ].join(', ')
   }
 

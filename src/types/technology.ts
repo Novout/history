@@ -1,5 +1,6 @@
 import { HistoryResourcesType, HistoryTerrainStructure } from './map'
 import { HistoryUnitType } from './units'
+import { HistoryMarvelId } from './marvel'
 
 export type HistoryTechnologyId =
   | 'agriculture'
@@ -41,6 +42,8 @@ export interface HistoryTechnology {
     structures: HistoryTerrainStructure[]
     units: HistoryUnitType[]
     features: HistoryTechnologyFeature[]
+    /** Marvels it lets the player build (src/defines/marvels.json) */
+    marvels?: HistoryMarvelId[]
   }
   /** Lasting bonuses given to the player when researched */
   effects?: HistoryTechnologyEffect[]
@@ -62,3 +65,4 @@ export type HistoryUnlockable =
   | { kind: 'structure'; id: HistoryTerrainStructure }
   | { kind: 'unit'; id: HistoryUnitType }
   | { kind: 'feature'; id: HistoryTechnologyFeature }
+  | { kind: 'marvel'; id: HistoryMarvelId }

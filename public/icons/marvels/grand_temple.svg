@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <circle cx="32" cy="32" r="30" fill="#1b1033" fill-opacity="0.88" stroke="#f5c542" stroke-width="3"/>
+  <!-- a tiered temple roof with a glowing star -->
+  <path d="M14 22 L32 12 L50 22 Z" fill="#c4b5fd" stroke="#f5f3ff" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M10 32 L32 20 L54 32 Z" fill="#a78bfa" stroke="#f5f3ff" stroke-width="1.5" stroke-linejoin="round"/>
+  <rect x="14" y="32" width="36" height="16" fill="#ede9fe" stroke="#f5f3ff" stroke-width="1.2"/>
+  <path d="M26 48 v-9 a6 6 0 0 1 12 0 v9Z" fill="#4c1d95"/>
+  <rect x="10" y="48" width="44" height="5" rx="1" fill="#c4b5fd" stroke="#f5f3ff" stroke-width="1"/>
+  <path d="M32 3 l1.6 3.3 3.6 .5 -2.6 2.5 .6 3.6 -3.2 -1.7 -3.2 1.7 .6 -3.6 -2.6 -2.5 3.6 -.5Z" fill="#ffd23f" stroke="#a87600" stroke-width="1"/>
+</svg>

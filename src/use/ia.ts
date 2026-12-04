@@ -28,6 +28,7 @@ import { useUtils } from './utils'
 import { useBattle } from './battle'
 import { GOLD_DEFINE, useGold } from './gold'
 import { useConstruction } from './construction'
+import { useMarvels } from './marvels'
 
 type SquadUnitType = 'spearman' | 'archer' | 'catapult' | 'dragon'
 
@@ -480,7 +481,12 @@ export const useIA = () => {
     useConstruction()
       .getPlayerConstructions(p)
       .reduce(
-        (income, t) => income + getStructureGoldDelta(t.construction!.type),
+        (income, t) =>
+          income +
+          // a marvel under way has no upkeep
+          (t.construction!.type === 'marvel'
+            ? 0
+            : getStructureGoldDelta(t.construction!.type)),
         useGold().getGoldIncome(p)
       )
 
@@ -539,6 +545,7 @@ export const useIA = () => {
             !t.structure &&
             !t.construction &&
             !t.wonder &&
+            !t.marvel &&
             t.id !== spot?.id &&
             defines.getStructureDefine(type).isBuildable.includes(t.type)
         )
@@ -570,6 +577,7 @@ export const useIA = () => {
           !t.structure &&
           !t.construction &&
           !t.wonder &&
+          !t.marvel &&
           t.id !== spot?.id
       )
       .sort(byBestValue)
@@ -589,6 +597,42 @@ export const useIA = () => {
       if (!canKeepUpStructure(p, type)) return
 
       APP.setStructure(p, type, terrain)
+    }
+  }
+
+  /**
+   * A marvel, one at a time: the cheapest one its nation and technologies
+   * allow that nobody has built yet, on its poorest free land that fits it,
+   * paid without touching its reserves. Others may be building the same
+   * marvel: the first to finish keeps it.
+   */
+  const buildMarvel = (p: HistoryPlayer, personality: HistoryIAPersonality) => {
+    const marvels = useMarvels()
+
+    if (APP.terrain.some((t) => t.construction?.marvel && t.owner === p.name))
+      return
+
+    // a new city comes first: keep the food for it
+    const spot = getColonizeSpot(p)
+
+    if (spot) return
+
+    const land = player.getTerritories(p)
+
+    const options = marvels
+      .getMarvels()
+      .filter((m) => !marvels.getBlocker(p, m.id))
+      .filter((m) =>
+        canAfford(p, personality, m.cost.food, m.cost.production, true)
+      )
+      .sort((a, b) => a.cost.production - b.cost.production)
+
+    for (const marvel of options) {
+      const [terrain] = land
+        .filter((t) => marvels.canBuild(p, marvel.id, t))
+        .sort((a, b) => getTerrainValue(a) - getTerrainValue(b))
+
+      if (terrain && marvels.build(p, marvel.id, terrain)) return
     }
   }
 
@@ -613,7 +657,12 @@ export const useIA = () => {
     player
       .getTerritories(p)
       .filter(
-        (t) => !t.city && !t.structure && !t.construction && t.id !== spot?.id
+        (t) =>
+          !t.city &&
+          !t.structure &&
+          !t.construction &&
+          !t.marvel &&
+          t.id !== spot?.id
       )
       .sort(byBestValue)
       .forEach((terrain) => {
@@ -958,6 +1007,7 @@ export const useIA = () => {
     colonize(p, personality)
     buildNeededStructures(p, personality)
     buildStructures(p, personality)
+    buildMarvel(p, personality)
     spendGold(p, threatened)
     upgradeTownHall(p, personality)
     upgradeAcademy(p, personality)
@@ -988,6 +1038,7 @@ export const useIA = () => {
     retreatLostBattles,
     spendGold,
     buildStructures,
+    buildMarvel,
     upgradeTownHall,
     upgradeAcademy,
     planRecruit,

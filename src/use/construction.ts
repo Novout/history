@@ -4,11 +4,17 @@ import { HistoryTerrain, HistoryTerrainStructure } from '../types/map'
 import { HistoryPlayer } from '../types/player'
 import { usePlayer } from './player'
 import CONSTRUCTION_DEFINE from '../defines/construction.json'
+import { useMarvels } from './marvels'
+import { HistoryMarvelId } from '../types/marvel'
 
 export { CONSTRUCTION_DEFINE }
 
 /** Names of the buildings, for messages. */
-export const STRUCTURE_NAMES: Record<HistoryTerrainStructure, string> = {
+export const STRUCTURE_NAMES: Record<
+  HistoryTerrainStructure | 'marvel',
+  string
+> = {
+  marvel: 'Maravilha',
   farm: 'Fazenda',
   lumber: 'Madeireira',
   fishery: 'Pesqueiro',
@@ -77,6 +83,29 @@ export const useConstruction = () => {
     )
   }
 
+  /** What a construction is called: the building's name or the marvel's. */
+  const getConstructionName = (terrain: HistoryTerrain): string => {
+    const c = terrain.construction
+
+    if (!c) return ''
+
+    return c.marvel
+      ? (useMarvels().getMarvel(c.marvel)?.name ?? STRUCTURE_NAMES.marvel)
+      : STRUCTURE_NAMES[c.type]
+  }
+
+  /** Rounds a new marvel would take for `owner`. */
+  const getMarvelRounds = (
+    id: HistoryMarvelId,
+    owner: HistoryPlayer | null | undefined
+  ) =>
+    Math.max(
+      1,
+      Math.ceil(
+        useMarvels().getRequired(id) / getRate(owner, { planning: true })
+      )
+    )
+
   /** Rounds a new building would take for `owner`. */
   const getBuildRounds = (
     type: HistoryTerrainStructure,
@@ -115,7 +144,14 @@ export const useConstruction = () => {
 
     if (!c) return
 
-    terrain.structure = c.type
+    // a marvel is unique: finishing it takes it from every other builder
+    if (c.marvel) {
+      useMarvels().complete(terrain)
+
+      return
+    }
+
+    terrain.structure = c.type as HistoryTerrainStructure
     terrain.construction = undefined
     APP.setStructureSprite(terrain.id, terrain)
 
@@ -143,8 +179,27 @@ export const useConstruction = () => {
         if (!rates.has(owner.name)) rates.set(owner.name, getRate(owner))
 
         t.construction!.progress += rates.get(owner.name)!
+      })
 
-        if (t.construction!.progress >= t.construction!.required) finish(t)
+    const done = APP.terrain.filter(
+      (t) =>
+        t.construction && t.construction.progress >= t.construction.required
+    )
+
+    // buildings first; then the marvels, the one furthest past its goal
+    // first (the race: the first to finish wins and the others are cancelled)
+    done.filter((t) => !t.construction?.marvel).forEach(finish)
+    done
+      .filter((t) => t.construction?.marvel)
+      .sort(
+        (a, b) =>
+          b.construction!.progress -
+          b.construction!.required -
+          (a.construction!.progress - a.construction!.required)
+      )
+      // a cancelled rival is no longer under construction when its turn comes
+      .forEach((t) => {
+        if (t.construction?.marvel) finish(t)
       })
   }
 
@@ -154,6 +209,8 @@ export const useConstruction = () => {
     getRate,
     getRoundsLeft,
     getBuildRounds,
+    getMarvelRounds,
+    getConstructionName,
     getProgress,
     start,
     finish,

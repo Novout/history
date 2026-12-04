@@ -29,12 +29,19 @@
         @click="onOpen(site.id)"
       >
         <div class="flex items-center gap-2">
+          <img
+            v-if="site.construction!.marvel"
+            :src="`/icons/marvels/${site.construction!.marvel}.svg`"
+            alt=""
+            class="w-4 h-4 flex-shrink-0"
+          />
           <component
-            :is="ICONS[site.construction!.type]"
+            v-else
+            :is="ICONS[site.construction!.type as HistoryTerrainStructure]"
             class="w-4 h-4 flex-shrink-0"
           />
           <p class="text-sm font-bold truncate">
-            {{ STRUCTURE_NAMES[site.construction!.type] }}
+            {{ construction.getConstructionName(site) }}
           </p>
         </div>
         <div class="w-full h-1.5 rounded-full bg-dark-800 overflow-hidden">
@@ -60,7 +67,7 @@
   import { computed, nextTick, ref } from 'vue'
   import { useApplicationStore } from '../../store/application'
   import { useCycleState } from '../../store/cycle'
-  import { STRUCTURE_NAMES, useConstruction } from '../../use/construction'
+  import { useConstruction } from '../../use/construction'
   import { usePlayer } from '../../use/player'
   import { useUtils } from '../../use/utils'
   import { HistoryTerrain, HistoryTerrainStructure } from '../../types/map'

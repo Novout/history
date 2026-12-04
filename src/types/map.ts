@@ -1,4 +1,5 @@
 import { HistoryUnit } from './units'
+import type { HistoryMarvelId } from './marvel'
 
 export type HistoryTerrainType =
   'forest' | 'plain' | 'water' | 'snow' | 'tundra'
@@ -75,11 +76,15 @@ export interface HistoryTerrain {
   wonder?: string
   /** A building under way on this hex (src/use/construction.ts) */
   construction?: HistoryConstruction
+  /** Id of the marvel built on this hex (src/defines/marvels.json) */
+  marvel?: HistoryMarvelId
 }
 
 /** A building being built: work done so far and work it needs. */
 export interface HistoryConstruction {
-  type: HistoryTerrainStructure
+  /** A building, or 'marvel' (then `marvel` says which one) */
+  type: HistoryTerrainStructure | 'marvel'
+  marvel?: HistoryMarvelId
   progress: number
   required: number
 }

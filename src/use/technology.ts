@@ -47,6 +47,8 @@ export const useTechnology = () => {
           return t.unlocks.units.includes(unlockable.id)
         case 'feature':
           return t.unlocks.features.includes(unlockable.id)
+        case 'marvel':
+          return !!t.unlocks.marvels?.includes(unlockable.id)
       }
     })
 

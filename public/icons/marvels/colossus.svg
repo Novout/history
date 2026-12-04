@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <circle cx="32" cy="32" r="30" fill="#1b1033" fill-opacity="0.88" stroke="#f5c542" stroke-width="3"/>
+  <!-- a giant statue over the sea -->
+  <path d="M6 50 q6 -4 12 0 t12 0 t12 0 t12 0 V56 H6Z" fill="#3b82f6" opacity="0.8"/>
+  <circle cx="32" cy="15" r="5" fill="#ffd23f" stroke="#a87600" stroke-width="1.2"/>
+  <path d="M27 11 l-3 -3 M32 9 v-4 M37 11 l3 -3" stroke="#ffd23f" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M26 22 h12 l3 16 h-18Z" fill="#ffd23f" stroke="#a87600" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M24 38 h16 v8 h-16Z" fill="#e0b14a" stroke="#a87600" stroke-width="1.2"/>
+  <path d="M22 46 h20 v4 h-20Z" fill="#ffd23f" stroke="#a87600" stroke-width="1.2"/>
+</svg>

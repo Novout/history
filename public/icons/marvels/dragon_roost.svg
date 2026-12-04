@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <circle cx="32" cy="32" r="30" fill="#1b1033" fill-opacity="0.88" stroke="#f5c542" stroke-width="3"/>
+  <!-- a dragon head over a rocky nest -->
+  <path d="M12 50 l6 -10 l6 6 l8 -12 l8 12 l6 -6 l6 10Z" fill="#78716c" stroke="#d6d3d1" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M20 34 c0 -10 8 -18 20 -18 l6 -4 l-2 8 c4 3 6 7 6 11 l-8 -2 c-2 4 -6 6 -10 6 c-5 0 -9 -2 -12 -1Z" fill="#dc2626" stroke="#fecaca" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M26 20 l-2 -8 l7 4 M34 17 l1 -8 l5 6" fill="#fecaca" stroke="#fecaca" stroke-width="1.5" stroke-linejoin="round"/>
+  <circle cx="38" cy="25" r="2.2" fill="#fde047"/><circle cx="38" cy="25" r="0.9" fill="#111"/>
+  <path d="M44 33 l4 3 M41 35 l3 4" stroke="#fef2f2" stroke-width="1.4" stroke-linecap="round"/>
+</svg>

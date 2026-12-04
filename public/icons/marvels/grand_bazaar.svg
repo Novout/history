@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <circle cx="32" cy="32" r="30" fill="#1b1033" fill-opacity="0.88" stroke="#f5c542" stroke-width="3"/>
+  <!-- a striped awning over a stall, with a coin -->
+  <path d="M10 26 L16 12 H48 L54 26Z" fill="#ef4444" stroke="#fecaca" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M22 12 L19 26 M32 12 V26 M42 12 L45 26" stroke="#fef2f2" stroke-width="3"/>
+  <path d="M10 26 q4 6 8 0 q4 6 8 0 q4 6 8 0 q4 6 8 0 q4 6 8 0 q4 6 4 0" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
+  <rect x="14" y="34" width="36" height="16" fill="#92400e" stroke="#fcd34d" stroke-width="1.2"/>
+  <circle cx="32" cy="42" r="5.5" fill="#ffd23f" stroke="#a87600" stroke-width="1.2"/>
+  <path d="M32 39 v6 M30 40.5 h4 M30 43.5 h4" stroke="#a87600" stroke-width="1"/>
+</svg>

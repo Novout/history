@@ -10,6 +10,7 @@ import { STRUCTURE_TYPES } from '../store/application'
 import { HistorySave, useSave } from './save'
 import { useGlobalStore } from '../store/global'
 import { useProfile } from './profile'
+import { useMarvels } from './marvels'
 import { useProfileStore } from '../store/profile'
 import { useToast } from 'vue-toastification'
 import { isMobileScreen } from './screen'
@@ -68,6 +69,13 @@ export const useStart = () => {
       // a barbarian camp, drawn instead of the castle
       { alias: 'icon_camp', src: '/icons/camp.svg' },
       { alias: 'icon_wonder', src: '/icons/wonder.svg' },
+      // one badge per marvel (public/icons/marvels)
+      ...useMarvels()
+        .getMarvels()
+        .map((m) => ({
+          alias: `marvel_${m.id}`,
+          src: `/icons/marvels/${m.id}.svg`,
+        })),
       // map badges of the buildings (scripts/generate-structure-icons.mjs)
       ...STRUCTURE_TYPES.map((type) => ({
         alias: `structure_${type}`,

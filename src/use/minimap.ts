@@ -37,6 +37,8 @@ export interface MinimapHex {
   squad?: string
   /** A wonder stands here (shown once the hex has been seen) */
   wonder: boolean
+  /** A marvel has been built here (shown once the hex has been seen) */
+  marvel: boolean
 }
 
 /**
@@ -74,6 +76,7 @@ export const useMinimap = () => {
       city: false,
       fog: false,
       wonder: false,
+      marvel: false,
       barbarian: false,
     }
 
@@ -85,6 +88,7 @@ export const useMinimap = () => {
         fill: MINIMAP_TERRAIN_COLORS[terrain.type],
         fog: true,
         wonder: !!terrain.wonder,
+        marvel: !!terrain.marvel,
       }
 
     return {
@@ -95,6 +99,7 @@ export const useMinimap = () => {
       barbarian: isBarbarianLand(terrain.owner),
       squad: terrain.units ? colorOf(terrain.units.owner) : undefined,
       wonder: !!terrain.wonder,
+      marvel: !!terrain.marvel,
     }
   }
 

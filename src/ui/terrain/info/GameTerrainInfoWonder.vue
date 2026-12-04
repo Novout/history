@@ -7,7 +7,9 @@
     <div class="flex items-center gap-2">
       <img src="/icons/wonder.svg" alt="" class="w-9 h-9" />
       <div class="flex flex-col">
-        <p class="text-xs uppercase tracking-wide text-amber-300">Maravilha</p>
+        <p class="text-xs uppercase tracking-wide text-amber-300">
+          Maravilha natural
+        </p>
         <p class="text-lg font-bold">{{ wonder.name }}</p>
       </div>
     </div>

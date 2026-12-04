@@ -34,6 +34,7 @@
             </p>
           </div>
           <GameTerrainInfoWonder :terrain="terrain" />
+          <GameTerrainInfoMarvels v-if="terrain.marvel" :terrain="terrain" />
           <div v-if="terrain.city" class="flex flex-col w-full gap-2">
             <input
               class="bg-transparent p-1 text-white border-none text-xl font-bold hover:bg-blur"
@@ -270,6 +271,7 @@
             v-else-if="
               !terrain.city &&
               !terrain.wonder &&
+              !terrain.marvel &&
               terrain.owner === APP.player?.name &&
               !terrain.structure &&
               !terrain.construction
@@ -594,7 +596,7 @@
           >
             <H2
               >Em construção:
-              {{ STRUCTURE_NAMES[terrain.construction.type] }}</H2
+              {{ construction.getConstructionName(terrain) }}</H2
             >
             <div class="w-full h-3 rounded-full bg-dark-800 overflow-hidden">
               <div
@@ -680,6 +682,7 @@
               :define="MILITARY_ACADEMY_DEFINE"
             />
           </div>
+          <GameTerrainInfoMarvels v-if="!terrain.marvel" :terrain="terrain" />
           <GameTerrainInfoUnits
             v-if="
               APP.player?.name === terrain.owner ||
@@ -713,7 +716,7 @@
   import { GOLD_DEFINE, useGold } from '../../../use/gold'
   import { useToast } from 'vue-toastification'
   import { HistoryTerrainStructure } from '../../../types/map'
-  import { STRUCTURE_NAMES, useConstruction } from '../../../use/construction'
+  import { useConstruction } from '../../../use/construction'
   import { useNation } from '../../../use/nation'
   import { useBattleStore } from '../../../store/battle'
 
