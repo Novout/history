@@ -89,9 +89,13 @@ export const usePlayer = () => {
   const getAllAdjacentTerritories = (player: HistoryPlayer | null) => {
     if (player === null) return []
 
-    return APP.terrain
-      .filter((f) => isAdjacentTerritory(player, f))
-      .filter((f) => f.owner !== player.name)
+    // the player's land is listed once, not again for every hex of the map
+    const owned = getTerritories(player)
+
+    return APP.terrain.filter(
+      (f) =>
+        f.owner !== player.name && owned.some((t) => utils.isAdjacentHex(t, f))
+    )
   }
 
   const getCityTerritories = (player: HistoryPlayer | null) => {

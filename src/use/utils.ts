@@ -11,6 +11,11 @@ export const MIN_SPAWN_DISTANCE = 3
  */
 export const SPAWN_SPREAD = 0.7
 
+/** Neighbours of every hex of a map, built once (see `getNeighbourHexes`). */
+type NeighbourLookup = { stamp: string; byId: Map<number, HistoryTerrain[]> }
+
+const neighbourCache = new WeakMap<object, NeighbourLookup>()
+
 export const useUtils = () => {
   const APP = useApplicationStore()
 
@@ -163,6 +168,56 @@ export const useUtils = () => {
     return hex1.id % 2 === 0 ? dy === 0 || dy === 1 : dy === 0 || dy === -1
   }
 
+  /**
+   * The hexes next to `terrain` (the same ones `isAdjacentHex` accepts,
+   * across the edge of a wrapping map too), found in one step from a lookup
+   * kept per map instead of testing the whole map. Searches walk the map hex
+   * by hex, and scanning everything for each one made a turn on a giant map
+   * take seconds.
+   */
+  const getNeighbourHexes = (terrain: HistoryTerrain): HistoryTerrain[] => {
+    const all = APP.terrain
+    // a map of another size, or the wrap turned on, starts the lookup anew
+    const stamp = `${all.length}:${APP.wrapWidth}`
+    let lookup = neighbourCache.get(all)
+
+    if (!lookup || lookup.stamp !== stamp) {
+      lookup = { stamp, byId: buildNeighbours(all) }
+      neighbourCache.set(all, lookup)
+    }
+
+    return lookup.byId.get(terrain.id) ?? []
+  }
+
+  const buildNeighbours = (all: HistoryTerrain[]) => {
+    const width = APP.wrapWidth
+    const byPlace = new Map<number, HistoryTerrain>()
+    const byId = new Map<number, HistoryTerrain[]>()
+
+    all.forEach((t) => byPlace.set(t.y * 100000 + t.x, t))
+
+    all.forEach((t) => {
+      const near = new Set<HistoryTerrain>()
+
+      for (let dx = -1; dx <= 1; dx++) {
+        for (let dy = -1; dy <= 1; dy++) {
+          const x = width ? (((t.x + dx) % width) + width) % width : t.x + dx
+          const other = byPlace.get((t.y + dy) * 100000 + x)
+
+          if (other && other !== t && isAdjacentHex(t, other)) near.add(other)
+        }
+      }
+
+      // in map order, as scanning the whole map gave them
+      byId.set(
+        t.id,
+        [...near].sort((p, q) => p.id - q.id)
+      )
+    })
+
+    return byId
+  }
+
   const getRandomPercentage = (): number => {
     return Math.round(Math.random() * 99) + 1
   }
@@ -176,6 +231,7 @@ export const useUtils = () => {
     getRandomInArray,
     getRandomColor,
     isAdjacentHex,
+    getNeighbourHexes,
     getRandomPercentage,
   }
 }

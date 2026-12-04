@@ -739,6 +739,7 @@ export const useMap = () => {
 
     if (!me) return []
 
+    const sighted = getSightedIds()
     const owners = new Set(
       APP.terrain
         .filter(
@@ -746,7 +747,7 @@ export const useMap = () => {
             t.owner &&
             t.owner !== me.name &&
             !player.isKnownPlayer(me, t.owner) &&
-            isSighted(t)
+            sighted.has(t.id)
         )
         .map((t) => t.owner!)
     )
@@ -773,16 +774,65 @@ export const useMap = () => {
    * `black` for the rest of the map.
    */
   const getVisibility = (): HistoryVisibility[] => {
-    const visible = APP.terrain.filter(isVisible)
+    const sighted = getSightedIds()
+    const visible = APP.terrain.filter(
+      (t) =>
+        sighted.has(t.id) ||
+        (!!APP.player &&
+          !!t.owner &&
+          (t.owner === APP.player.name ||
+            player.isKnownPlayer(APP.player, t.owner)))
+    )
     const visibleIds = new Set(visible.map((t) => t.id))
     const explored = new Set(APP.explored)
+    // the ring around the visible hexes, found from them (one pass) instead
+    // of testing every hex against every visible one
+    const ring = getAroundIds(visible)
 
     return APP.terrain.map((t) => {
       if (visibleIds.has(t.id)) return 'visible'
       if (explored.has(t.id)) return 'fog'
 
-      return visible.some((v) => utils.isAdjacentHex(v, t)) ? 'fog' : 'black'
+      return ring.has(t.id) ? 'fog' : 'black'
     })
+  }
+
+  /** Ids of the hexes next to any of these (wrapping like `isAdjacentHex`). */
+  const getAroundIds = (hexes: HistoryTerrain[]): Set<number> => {
+    const byPlace = new Map<number, number>()
+
+    APP.terrain.forEach((t) => byPlace.set(t.y * 100000 + t.x, t.id))
+
+    const around = new Set<number>()
+
+    hexes.forEach((h) =>
+      getNeighbourCoords(h.x, h.y).forEach(([x, y]) => {
+        const id = byPlace.get(y * 100000 + x)
+
+        if (id !== undefined) around.add(id)
+      })
+    )
+
+    return around
+  }
+
+  /**
+   * `isSighted` for the whole map at once: the ids of the human's land and
+   * of the hexes next to its land or squads.
+   */
+  const getSightedIds = (): Set<number> => {
+    const me = APP.player
+
+    if (!me) return new Set()
+
+    const sources = APP.terrain.filter(
+      (t) => t.owner === me.name || t.units?.owner === me.name
+    )
+    const sighted = getAroundIds(sources)
+
+    sources.forEach((t) => sighted.add(t.id))
+
+    return sighted
   }
 
   /** Remembers the hexes seen now, so they stay in fog instead of black. */

@@ -121,7 +121,7 @@ export const useIA = () => {
   // ---------------------------------------------------------------- map
 
   const getNeighbours = (terrain: HistoryTerrain) =>
-    APP.terrain.filter((t) => utils.isAdjacentHex(terrain, t))
+    utils.getNeighbourHexes(terrain)
 
   /**
    * Breadth-first search from `from` to the closest terrain where `isGoal` is
