@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- a glowing crystal shard on a dark badge -->
+  <circle cx="32" cy="32" r="30" fill="#06222b" fill-opacity="0.8" stroke="#67e8f9" stroke-width="3"/>
+  <path d="M32 8 L44 26 L38 54 L26 54 L20 26Z" fill="#22d3ee" stroke="#ecfeff" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M32 8 L44 26 L32 30Z" fill="#a5f3fc"/>
+  <path d="M32 30 L44 26 L38 54 L32 54Z" fill="#0891b2"/>
+  <path d="M20 26 L32 30 L26 54Z" fill="#06b6d4"/>
+  <path d="M14 20 l2 -5 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2Z" fill="#ffffff" opacity="0.9"/>
+</svg>

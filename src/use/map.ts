@@ -24,6 +24,7 @@ import ARCHIPELAGO_DEFINE from '../defines/terrain/generate/archipelago.json'
 import WORLD_DEFINE from '../defines/terrain/generate/world.json'
 import { MAP_SIZES } from '../store/options'
 import { useWonders } from './wonders'
+import { useFragments } from './fragments'
 import { useWrap } from './wrap'
 import { BARBARIAN_MARK } from './colors'
 import { useDiplomacy } from './diplomacy'
@@ -307,6 +308,21 @@ export const useMap = () => {
 
     badge.addChild(icon)
     badge.addChild(name)
+    target.addChild(badge)
+  }
+
+  /** A fragment: a glowing shard, drawn with the terrain (fog covers it). */
+  const drawFragment = (target: HistoryContainer) => {
+    const badge = new Container() as HistoryContainer
+    badge.type = 'fragment'
+    badge.eventMode = 'none'
+
+    const icon = Sprite.from('icon_fragment')
+    icon.anchor.set(0.5)
+    icon.width = 44
+    icon.height = 44
+
+    badge.addChild(icon)
     target.addChild(badge)
   }
 
@@ -639,6 +655,12 @@ export const useMap = () => {
       .filter((t) => t.wonder)
       .forEach((t) => drawWonder(terrain.children[t.id] as HistoryContainer, t))
 
+    // fragments: scattered on a new map, kept from a saved one
+    if (!saved) useFragments().placeFragments(APP.terrain)
+    APP.terrain
+      .filter((t) => t.fragment)
+      .forEach((t) => drawFragment(terrain.children[t.id] as HistoryContainer))
+
     APP.viewport?.addChild(terrain)
     APP.terrainContainer = terrain
 
@@ -947,6 +969,7 @@ export const useMap = () => {
   return {
     getSize,
     drawWonder,
+    drawFragment,
     setHover,
     getTileOrigin,
     pickTexture,

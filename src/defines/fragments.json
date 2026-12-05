@@ -1,0 +1,13 @@
+{
+  "share": 0.06,
+  "min": 2,
+  "rewards": [
+    { "id": "gold", "kind": "gold", "value": 30, "label": "+30 de ouro" },
+    { "id": "food", "kind": "resource", "resource": "food", "value": 30, "label": "+30 de comida" },
+    { "id": "production", "kind": "resource", "resource": "production", "value": 30, "label": "+30 de produção" },
+    { "id": "science", "kind": "resource", "resource": "science", "value": 12, "label": "+12 de ciência" },
+    { "id": "influence", "kind": "resource", "resource": "influence", "value": 25, "label": "+25 de influência" },
+    { "id": "spearmen", "kind": "units", "unit": "spearman", "value": 3, "label": "3 lanceiros se juntam à tropa" },
+    { "id": "archers", "kind": "units", "unit": "archer", "value": 3, "label": "3 arqueiros se juntam à tropa" }
+  ]
+}

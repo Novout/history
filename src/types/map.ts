@@ -78,6 +78,8 @@ export interface HistoryTerrain {
   construction?: HistoryConstruction
   /** Id of the marvel built on this hex (src/defines/marvels.json) */
   marvel?: HistoryMarvelId
+  /** A fragment lies here until a squad steps on it or the hex is annexed (src/use/fragments.ts) */
+  fragment?: boolean
 }
 
 /** A building being built: work done so far and work it needs. */

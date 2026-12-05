@@ -29,6 +29,7 @@ import { MAX_ACADEMY_LEVEL, useTechnology } from '../use/technology'
 import { useGold } from '../use/gold'
 import { useConstruction } from '../use/construction'
 import { useMarvels } from '../use/marvels'
+import { useFragments } from '../use/fragments'
 import { BARBARIAN_MARK } from '../use/colors'
 import { useBarbarians } from '../use/barbarians'
 
@@ -112,6 +113,9 @@ export const useApplicationStore = defineStore('application', {
       this.terrain[index].owner = player.name
 
       this.setTerrainColor(player, index, newPlayer)
+
+      // annexing or taking a hex with a fragment pays its prize
+      if (!newPlayer) useFragments().collect(player, this.terrain[index])
     },
     setTerrainColor(
       player: HistoryPlayer,
@@ -297,6 +301,9 @@ export const useApplicationStore = defineStore('application', {
             militaryAcademy: 1,
           },
         }
+
+        // a city takes the hex: a fragment under it is lost without a prize
+        useFragments().clear(this.terrain[index])
 
         // a city takes the hex: a building under way there is given up
         if (this.terrain[index].construction) {
@@ -811,6 +818,12 @@ export const useApplicationStore = defineStore('application', {
 
       this.removeSquadFromTerrain(from)
       this.setSquad(to, squad)
+
+      // a squad stepping on a fragment takes it
+      useFragments().collect(
+        usePlayer().getPlayer(squad.owner ?? '') || null,
+        this.terrain[to.id]
+      )
     },
     /**
      * A player's march: the squad raised in a city moves once per round to an

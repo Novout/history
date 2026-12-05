@@ -69,6 +69,7 @@ export const useStart = () => {
       // a barbarian camp, drawn instead of the castle
       { alias: 'icon_camp', src: '/icons/camp.svg' },
       { alias: 'icon_wonder', src: '/icons/wonder.svg' },
+      { alias: 'icon_fragment', src: '/icons/fragment.svg' },
       // one badge per marvel (public/icons/marvels)
       ...useMarvels()
         .getMarvels()
