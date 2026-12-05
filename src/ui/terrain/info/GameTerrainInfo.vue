@@ -291,15 +291,21 @@
               :class="lockedBy('farm') ? 'opacity-50 pointer-events-none' : ''"
             >
               <IconFarm class="w-8 h-8" />
-              <Button @click="APP.setStructure(APP.player, 'farm', terrain)"
+              <Button
+                :disabled="!!lacks('farm')"
+                @click="APP.setStructure(APP.player, 'farm', terrain)"
                 >Fazenda</Button
               >
-              <Food
-                >{{ player.getStructureCost('farm', APP.player).food }}
-              </Food>
-              <Production>{{
-                player.getStructureCost('farm', APP.player).production
-              }}</Production>
+              <Food data-cost-food="farm"
+                ><span :class="lackClass('farm', 'food')">{{
+                  player.getStructureCost('farm', APP.player).food
+                }}</span></Food
+              >
+              <Production data-cost-production="farm"
+                ><span :class="lackClass('farm', 'production')">{{
+                  player.getStructureCost('farm', APP.player).production
+                }}</span></Production
+              >
               <Button
                 class="!py-1 !px-2"
                 :data-buy="'farm'"
@@ -315,6 +321,13 @@
               <p v-if="lockedBy('farm')" class="w-full text-xs">
                 Requer a tecnologia {{ lockedBy('farm') }}
               </p>
+              <p
+                v-else-if="lacks('farm')"
+                class="w-full text-xs font-bold text-red-400"
+                data-lacks="farm"
+              >
+                Falta {{ lacksText('farm') }}
+              </p>
             </div>
             <div
               v-if="LUMBER_DEFINE.isBuildable.includes(terrain.type)"
@@ -324,15 +337,21 @@
               "
             >
               <IconLumber class="w-8 h-8" />
-              <Button @click="APP.setStructure(APP.player, 'lumber', terrain)"
+              <Button
+                :disabled="!!lacks('lumber')"
+                @click="APP.setStructure(APP.player, 'lumber', terrain)"
                 >Madeireira</Button
               >
-              <Food
-                >{{ player.getStructureCost('lumber', APP.player).food }}
-              </Food>
-              <Production>{{
-                player.getStructureCost('lumber', APP.player).production
-              }}</Production>
+              <Food data-cost-food="lumber"
+                ><span :class="lackClass('lumber', 'food')">{{
+                  player.getStructureCost('lumber', APP.player).food
+                }}</span></Food
+              >
+              <Production data-cost-production="lumber"
+                ><span :class="lackClass('lumber', 'production')">{{
+                  player.getStructureCost('lumber', APP.player).production
+                }}</span></Production
+              >
               <Button
                 class="!py-1 !px-2"
                 :data-buy="'lumber'"
@@ -348,6 +367,13 @@
               <p v-if="lockedBy('lumber')" class="w-full text-xs">
                 Requer a tecnologia {{ lockedBy('lumber') }}
               </p>
+              <p
+                v-else-if="lacks('lumber')"
+                class="w-full text-xs font-bold text-red-400"
+                data-lacks="lumber"
+              >
+                Falta {{ lacksText('lumber') }}
+              </p>
             </div>
             <div
               v-if="FISHERY_DEFINE.isBuildable.includes(terrain.type)"
@@ -357,15 +383,21 @@
               "
             >
               <IconFishery class="w-8 h-8" />
-              <Button @click="APP.setStructure(APP.player, 'fishery', terrain)"
+              <Button
+                :disabled="!!lacks('fishery')"
+                @click="APP.setStructure(APP.player, 'fishery', terrain)"
                 >Pesqueiro</Button
               >
-              <Food
-                >{{ player.getStructureCost('fishery', APP.player).food }}
-              </Food>
-              <Production>{{
-                player.getStructureCost('fishery', APP.player).production
-              }}</Production>
+              <Food data-cost-food="fishery"
+                ><span :class="lackClass('fishery', 'food')">{{
+                  player.getStructureCost('fishery', APP.player).food
+                }}</span></Food
+              >
+              <Production data-cost-production="fishery"
+                ><span :class="lackClass('fishery', 'production')">{{
+                  player.getStructureCost('fishery', APP.player).production
+                }}</span></Production
+              >
               <Button
                 class="!py-1 !px-2"
                 :data-buy="'fishery'"
@@ -381,6 +413,13 @@
               <p v-if="lockedBy('fishery')" class="w-full text-xs">
                 Requer a tecnologia {{ lockedBy('fishery') }}
               </p>
+              <p
+                v-else-if="lacks('fishery')"
+                class="w-full text-xs font-bold text-red-400"
+                data-lacks="fishery"
+              >
+                Falta {{ lacksText('fishery') }}
+              </p>
             </div>
             <div
               v-if="ACADEMY_DEFINE.isBuildable.includes(terrain.type)"
@@ -391,15 +430,21 @@
               "
             >
               <IconAcademy class="w-8 h-8" />
-              <Button @click="APP.setStructure(APP.player, 'academy', terrain)"
+              <Button
+                :disabled="!!lacks('academy')"
+                @click="APP.setStructure(APP.player, 'academy', terrain)"
                 >Academia</Button
               >
-              <Food
-                >{{ player.getStructureCost('academy', APP.player).food }}
-              </Food>
-              <Production>{{
-                player.getStructureCost('academy', APP.player).production
-              }}</Production>
+              <Food data-cost-food="academy"
+                ><span :class="lackClass('academy', 'food')">{{
+                  player.getStructureCost('academy', APP.player).food
+                }}</span></Food
+              >
+              <Production data-cost-production="academy"
+                ><span :class="lackClass('academy', 'production')">{{
+                  player.getStructureCost('academy', APP.player).production
+                }}</span></Production
+              >
               <Button
                 class="!py-1 !px-2"
                 :data-buy="'academy'"
@@ -419,6 +464,13 @@
               <p v-if="lockedBy('academy')" class="w-full text-xs">
                 Requer a tecnologia {{ lockedBy('academy') }}
               </p>
+              <p
+                v-else-if="lacks('academy')"
+                class="w-full text-xs font-bold text-red-400"
+                data-lacks="academy"
+              >
+                Falta {{ lacksText('academy') }}
+              </p>
             </div>
             <div
               v-if="ALTAR_DEFINE.isBuildable.includes(terrain.type)"
@@ -427,15 +479,21 @@
               :class="lockedBy('altar') ? 'opacity-50 pointer-events-none' : ''"
             >
               <IconAltar class="w-8 h-8" />
-              <Button @click="APP.setStructure(APP.player, 'altar', terrain)"
+              <Button
+                :disabled="!!lacks('altar')"
+                @click="APP.setStructure(APP.player, 'altar', terrain)"
                 >Altar</Button
               >
-              <Food
-                >{{ player.getStructureCost('altar', APP.player).food }}
-              </Food>
-              <Production>{{
-                player.getStructureCost('altar', APP.player).production
-              }}</Production>
+              <Food data-cost-food="altar"
+                ><span :class="lackClass('altar', 'food')">{{
+                  player.getStructureCost('altar', APP.player).food
+                }}</span></Food
+              >
+              <Production data-cost-production="altar"
+                ><span :class="lackClass('altar', 'production')">{{
+                  player.getStructureCost('altar', APP.player).production
+                }}</span></Production
+              >
               <Button
                 class="!py-1 !px-2"
                 :data-buy="'altar'"
@@ -452,6 +510,13 @@
               <p v-if="lockedBy('altar')" class="w-full text-xs">
                 Requer a tecnologia {{ lockedBy('altar') }}
               </p>
+              <p
+                v-else-if="lacks('altar')"
+                class="w-full text-xs font-bold text-red-400"
+                data-lacks="altar"
+              >
+                Falta {{ lacksText('altar') }}
+              </p>
             </div>
             <div
               v-if="MARKET_DEFINE.isBuildable.includes(terrain.type)"
@@ -462,15 +527,21 @@
               "
             >
               <IconMarket class="w-8 h-8" />
-              <Button @click="APP.setStructure(APP.player, 'market', terrain)"
+              <Button
+                :disabled="!!lacks('market')"
+                @click="APP.setStructure(APP.player, 'market', terrain)"
                 >Mercado</Button
               >
-              <Food
-                >{{ player.getStructureCost('market', APP.player).food }}
-              </Food>
-              <Production>{{
-                player.getStructureCost('market', APP.player).production
-              }}</Production>
+              <Food data-cost-food="market"
+                ><span :class="lackClass('market', 'food')">{{
+                  player.getStructureCost('market', APP.player).food
+                }}</span></Food
+              >
+              <Production data-cost-production="market"
+                ><span :class="lackClass('market', 'production')">{{
+                  player.getStructureCost('market', APP.player).production
+                }}</span></Production
+              >
               <Button
                 class="!py-1 !px-2"
                 :data-buy="'market'"
@@ -487,6 +558,13 @@
               <p v-if="lockedBy('market')" class="w-full text-xs">
                 Requer a tecnologia {{ lockedBy('market') }}
               </p>
+              <p
+                v-else-if="lacks('market')"
+                class="w-full text-xs font-bold text-red-400"
+                data-lacks="market"
+              >
+                Falta {{ lacksText('market') }}
+              </p>
             </div>
             <div
               v-if="MILITARY_CENTER_DEFINE.isBuildable.includes(terrain.type)"
@@ -500,20 +578,23 @@
             >
               <IconMilitaryCenter class="w-8 h-8" />
               <Button
+                :disabled="!!lacks('military_center')"
                 @click="
                   APP.setStructure(APP.player, 'military_center', terrain)
                 "
                 >Centro Militar</Button
               >
-              <Food
-                >{{
+              <Food data-cost-food="military_center"
+                ><span :class="lackClass('military_center', 'food')">{{
                   player.getStructureCost('military_center', APP.player).food
-                }}
-              </Food>
-              <Production>{{
-                player.getStructureCost('military_center', APP.player)
-                  .production
-              }}</Production>
+                }}</span></Food
+              >
+              <Production data-cost-production="military_center"
+                ><span :class="lackClass('military_center', 'production')">{{
+                  player.getStructureCost('military_center', APP.player)
+                    .production
+                }}</span></Production
+              >
               <Button
                 class="!py-1 !px-2"
                 :data-buy="'military_center'"
@@ -534,6 +615,13 @@
               <p v-if="lockedBy('military_center')" class="w-full text-xs">
                 Requer a tecnologia {{ lockedBy('military_center') }}
               </p>
+              <p
+                v-else-if="lacks('military_center')"
+                class="w-full text-xs font-bold text-red-400"
+                data-lacks="military_center"
+              >
+                Falta {{ lacksText('military_center') }}
+              </p>
             </div>
             <div
               v-if="MILITARY_ACADEMY_DEFINE.isBuildable.includes(terrain.type)"
@@ -547,20 +635,23 @@
             >
               <IconMilitaryAcademy class="w-8 h-8" />
               <Button
+                :disabled="!!lacks('military_academy')"
                 @click="
                   APP.setStructure(APP.player, 'military_academy', terrain)
                 "
                 >Academia Militar</Button
               >
-              <Food
-                >{{
+              <Food data-cost-food="military_academy"
+                ><span :class="lackClass('military_academy', 'food')">{{
                   player.getStructureCost('military_academy', APP.player).food
-                }}
-              </Food>
-              <Production>{{
-                player.getStructureCost('military_academy', APP.player)
-                  .production
-              }}</Production>
+                }}</span></Food
+              >
+              <Production data-cost-production="military_academy"
+                ><span :class="lackClass('military_academy', 'production')">{{
+                  player.getStructureCost('military_academy', APP.player)
+                    .production
+                }}</span></Production
+              >
               <Button
                 class="!py-1 !px-2"
                 :data-buy="'military_academy'"
@@ -584,6 +675,13 @@
               >
               <p v-if="lockedBy('military_academy')" class="w-full text-xs">
                 Requer a tecnologia {{ lockedBy('military_academy') }}
+              </p>
+              <p
+                v-else-if="lacks('military_academy')"
+                class="w-full text-xs font-bold text-red-400"
+                data-lacks="military_academy"
+              >
+                Falta {{ lacksText('military_academy') }}
               </p>
             </div>
           </div>
@@ -747,6 +845,39 @@
 
     return rounds === 1 ? '1 rodada' : `${rounds} rodadas`
   }
+  /** Food and production the human still lacks to build `type` (undefined when it has enough). */
+  const lacks = (type: HistoryTerrainStructure) => {
+    const cost = player.getStructureCost(type, APP.player)
+    const food = Math.max(0, cost.food - (APP.player?.resources.food ?? 0))
+    const production = Math.max(
+      0,
+      cost.production - (APP.player?.resources.production ?? 0)
+    )
+
+    return food > 0 || production > 0 ? { food, production } : undefined
+  }
+
+  /** The cost in red when the human cannot pay that resource. */
+  const lackClass = (
+    type: HistoryTerrainStructure,
+    resource: 'food' | 'production'
+  ) => (lacks(type)?.[resource] ? 'text-red-400 font-bold' : '')
+
+  const lacksText = (type: HistoryTerrainStructure) => {
+    const missing = lacks(type)
+
+    if (!missing) return ''
+
+    return [
+      missing.food > 0 ? `${Math.ceil(missing.food)} de comida` : '',
+      missing.production > 0
+        ? `${Math.ceil(missing.production)} de produção`
+        : '',
+    ]
+      .filter(Boolean)
+      .join(' e ')
+  }
+
   /** Finishes the construction on this hex now, for gold. */
   const rushConstruction = () => {
     if (!gold.rushConstruction(APP.player, terrain.value))

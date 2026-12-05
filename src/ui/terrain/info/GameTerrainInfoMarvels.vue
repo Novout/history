@@ -69,8 +69,16 @@
           @click="build(item.marvel.id)"
           >Construir</Button
         >
-        <Food>{{ item.marvel.cost.food }}</Food>
-        <Production>{{ item.marvel.cost.production }}</Production>
+        <Food
+          ><span :class="short(item.marvel.cost.food, 'food')">{{
+            item.marvel.cost.food
+          }}</span></Food
+        >
+        <Production
+          ><span :class="short(item.marvel.cost.production, 'production')">{{
+            item.marvel.cost.production
+          }}</span></Production
+        >
         <span class="text-xs opacity-80">⏳ {{ item.rounds }}</span>
       </div>
       <p v-if="item.blocker" class="text-xs" data-marvel-blocker>
@@ -81,7 +89,7 @@
         class="text-xs"
         data-marvel-blocker="resources"
       >
-        Comida ou produção insuficiente
+        Falta comida ou produção para começar
       </p>
       <p v-else-if="item.rivals > 0" class="text-xs text-amber-300">
         {{ item.rivals === 1 ? 'Outro império' : `${item.rivals} impérios` }}
@@ -160,6 +168,12 @@
 
     return rounds === 1 ? '1 rodada' : `${rounds} rodadas`
   }
+
+  /** The cost in red when the human cannot pay that resource. */
+  const short = (cost: number, resource: 'food' | 'production') =>
+    (APP.player?.resources[resource] ?? 0) < cost
+      ? 'text-red-400 font-bold'
+      : ''
 
   const build = (id: HistoryMarvelId) => {
     marvels.build(APP.player, id, props.terrain)
