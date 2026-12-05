@@ -68,12 +68,12 @@ afterEach(() => {
 })
 
 describe('technologies', () => {
-  it('Cunhagem needs Comércio and unlocks the Mercado', () => {
+  it('Cunhagem needs only Lavoura and unlocks the Mercado', () => {
     const technology = useTechnology()
 
     expect(technology.getTechnology('coinage')).toMatchObject({
       name: 'Cunhagem',
-      requires: ['trade'],
+      requires: ['agriculture'],
     })
     expect(
       technology.getRequiredTechnology({ kind: 'structure', id: 'market' })?.id

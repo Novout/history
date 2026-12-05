@@ -119,10 +119,13 @@ describe('research', () => {
     const technology = useTechnology()
     me.resources.science = 100
 
-    expect(technology.isAvailable(me, 'trade')).toBe(false)
-    expect(technology.research(me, 'trade')).toBe(false)
+    expect(technology.isAvailable(me, 'coinage')).toBe(false)
+    expect(technology.research(me, 'coinage')).toBe(false)
 
     technology.research(me, 'agriculture')
+    expect(technology.research(me, 'coinage')).toBe(true)
+
+    // Comércio comes after Cunhagem
     expect(technology.research(me, 'trade')).toBe(true)
   })
 
@@ -218,7 +221,8 @@ describe('tree layout', () => {
     const technology = useTechnology()
 
     expect(technology.getTier('agriculture')).toBe(0)
-    expect(technology.getTier('trade')).toBe(1)
+    expect(technology.getTier('coinage')).toBe(1)
+    expect(technology.getTier('trade')).toBe(2)
     expect(technology.getTier('engineering')).toBe(1)
     expect(technology.getTier('dragons')).toBe(2)
 
@@ -234,7 +238,7 @@ describe('tree layout', () => {
   it('links every requirement to its technology', () => {
     const links = useTechnology().getTreeLayout().links
 
-    expect(links).toContainEqual({ from: 'agriculture', to: 'trade' })
+    expect(links).toContainEqual({ from: 'agriculture', to: 'coinage' })
     expect(links).toContainEqual({ from: 'woodworking', to: 'engineering' })
     expect(links).toContainEqual({ from: 'engineering', to: 'dragons' })
     expect(links).toContainEqual({ from: 'archery', to: 'dragons' })
@@ -251,7 +255,7 @@ describe('tree layout', () => {
     expect(links).toContainEqual({ from: 'engineering', to: 'heavy_metals' })
     expect(links).toContainEqual({ from: 'archery', to: 'militarism' })
     expect(links).toContainEqual({ from: 'writing', to: 'unity' })
-    expect(links).toContainEqual({ from: 'trade', to: 'coinage' })
+    expect(links).toContainEqual({ from: 'coinage', to: 'trade' })
     expect(links).toContainEqual({ from: 'militarism', to: 'logistics' })
     expect(links).toContainEqual({ from: 'militarism', to: 'flank' })
     expect(links).toHaveLength(17)
@@ -268,7 +272,7 @@ describe('tree layout', () => {
     const nodes = useTechnology().getTreeLayout().nodes
     const row = (id: string) => nodes.find((n) => n.id === id)!.row
 
-    expect(row('trade')).toBe(row('agriculture'))
+    expect(row('coinage')).toBe(row('agriculture'))
     expect(row('center_3')).toBe(row('center_2'))
     // a requirement's row may be taken by a sibling pushed down: never above it
     expect(row('center_2')).toBeGreaterThanOrEqual(row('center_1'))

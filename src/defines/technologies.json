@@ -35,8 +35,8 @@
     "id": "trade",
     "name": "Comércio",
     "description": "Caravanas entre as cidades de impérios diferentes.",
-    "cost": 8,
-    "requires": ["agriculture"],
+    "cost": 6,
+    "requires": ["coinage"],
     "unlocks": { "structures": [], "units": [], "features": [] },
     "effects": [
       { "type": "tradeRouteLimit", "value": 2, "label": "+2 rotas comerciais" }
@@ -165,8 +165,8 @@
     "id": "coinage",
     "name": "Cunhagem",
     "description": "Moedas de valor certo que fazem os mercados prosperar.",
-    "cost": 12,
-    "requires": ["trade"],
+    "cost": 6,
+    "requires": ["agriculture"],
     "unlocks": {
       "structures": ["market"],
       "units": [],
