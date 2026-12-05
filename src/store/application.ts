@@ -95,6 +95,57 @@ export const useApplicationStore = defineStore('application', {
       else this.player = player
 
       this.createCity(player, id, true)
+
+      this.setStartTerritories(player, id)
+    },
+    /**
+     * A nation that starts with extra land (`startTerritories`, Imperial)
+     * owns the closest free hexes around its capital from the first round:
+     * ring by ring, land only, never a hex with a city, a squad or an owner.
+     */
+    setStartTerritories(player: HistoryPlayer, capitalId: number) {
+      let left = useNation().getBonus(player, 'startTerritories')
+
+      if (left <= 0) return
+
+      const utils = useUtils()
+      const seen = new Set([capitalId])
+      let ring = [this.terrain[capitalId]]
+
+      while (left > 0 && ring.length > 0) {
+        const next: HistoryTerrain[] = []
+
+        for (const hex of ring)
+          for (const near of utils.getNeighbourHexes(hex)) {
+            if (seen.has(near.id)) continue
+
+            seen.add(near.id)
+            next.push(near)
+          }
+
+        // a random order inside a ring, so the land is not always a line
+        next.sort(() => Math.random() - 0.5)
+
+        for (const t of next) {
+          if (left <= 0) break
+
+          if (
+            t.owner ||
+            t.city ||
+            t.units ||
+            t.type === 'water' ||
+            !t.isAttachable
+          )
+            continue
+
+          // a fragment on it is part of the start, not a prize
+          useFragments().clear(t)
+          this.setTerrainOwner(player, t.id, true)
+          left--
+        }
+
+        ring = next
+      }
     },
     setBarbarianPlayer(player: HistoryPlayer, id: number) {
       this.barbarians.push(player)

@@ -99,5 +99,15 @@
       { "type": "colonizeWater", "label": "Pode fundar cidades em hexágonos de água" },
       { "type": "startTechnology", "technologies": ["fishing", "navigation"], "label": "Começa com Pesca e Navegação (Pesqueiros e tropas sobre a água)" }
     ]
+  },
+  {
+    "id": "imperial",
+    "name": "Imperial",
+    "description": "Um império que já nasce grande: terras, súditos e uma máquina de anexar.",
+    "bonuses": [
+      { "type": "startTerritories", "value": 6, "label": "Começa com 6 territórios extras ao redor da capital" },
+      { "type": "annexCost", "value": 0.8, "label": "Anexar custa 20% menos" },
+      { "type": "multiplier", "resource": "food", "value": 0.1, "label": "+10% de comida" }
+    ]
   }
 ]

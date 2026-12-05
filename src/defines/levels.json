@@ -43,6 +43,12 @@
       "kind": "nation",
       "id": "maritime",
       "name": "Nação Marítima"
+    },
+    {
+      "level": 25,
+      "kind": "nation",
+      "id": "imperial",
+      "name": "Nação Imperial"
     }
   ]
 }
