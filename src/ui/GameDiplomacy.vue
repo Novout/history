@@ -75,7 +75,7 @@
           >
           <p class="text-sm opacity-70">
             Aceita com opinião de pelo menos {{ OPINION.ALLIANCE }}. Atacar
-            declara guerra.
+            declara guerra. Aliados entram juntos nas guerras um do outro.
           </p>
         </template>
         <template v-else>
@@ -83,7 +83,8 @@
           <p class="text-sm opacity-70">
             {{ other.name }} rompe sozinho se a opinião cair abaixo de
             {{ OPINION.BREAK_ALLIANCE }}. Romper custa {{ OPINION.BETRAYED }} de
-            opinião.
+            opinião. Se um de vocês entrar em guerra, o outro entra junto contra
+            o inimigo.
           </p>
         </template>
       </div>

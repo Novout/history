@@ -175,12 +175,14 @@ export const useDiplomacy = () => {
   }
 
   /**
-   * `attacker` attacks `defender`: both become enemies, an alliance between
-   * them ends, and the defender and its allies think worse of the attacker.
+   * Makes two players enemies (the war itself, without calling allies): an
+   * alliance between them ends, trade stops and they think worse of each
+   * other, and so do the defender's allies of the attacker. Returns false
+   * when there was nothing to do.
    */
-  const declareWar = (attacker: HistoryPlayer, defender: HistoryPlayer) => {
-    if (attacker.isBarbarian || defender.isBarbarian) return
-    if (attacker.players.enemies.includes(defender.name)) return
+  const startWar = (attacker: HistoryPlayer, defender: HistoryPlayer) => {
+    if (attacker.isBarbarian || defender.isBarbarian) return false
+    if (attacker.players.enemies.includes(defender.name)) return false
 
     meet(attacker, defender)
 
@@ -201,6 +203,65 @@ export const useDiplomacy = () => {
       const ally = player.getPlayer(name)
 
       if (ally) changeOpinion(ally, attacker.name, OPINION.ALLY_ATTACKED)
+    })
+
+    return true
+  }
+
+  /**
+   * An ally joins its friend's war against `enemy`: it becomes the enemy's
+   * enemy too (the human gets a toast either way). An ally that is also
+   * allied with the enemy stays out, and so does a dead or barbarian one.
+   */
+  const joinWar = (
+    ally: HistoryPlayer,
+    friend: HistoryPlayer,
+    enemy: HistoryPlayer
+  ) => {
+    if (ally.isBarbarian || !ally.isAlive || ally === enemy) return
+    if (ally.players.allies.includes(enemy.name)) return
+
+    if (!startWar(ally, enemy)) return
+
+    const toast = useToast()
+
+    if (ally === APP.player)
+      toast.warning(
+        `Seu aliado ${friend.name} está em guerra: você entrou em guerra com ${enemy.name}!`
+      )
+    else if (friend === APP.player)
+      toast.info(
+        `Seu aliado ${ally.name} entrou na guerra ao seu lado contra ${enemy.name}.`
+      )
+    else if (enemy === APP.player)
+      toast.warning(
+        `${ally.name} entrou na guerra contra você, ao lado de ${friend.name}.`
+      )
+  }
+
+  /**
+   * `attacker` attacks `defender`: both become enemies, an alliance between
+   * them ends, and the defender and its allies think worse of the attacker.
+   * Then each side's allies join it: the attacker's allies go to war with the
+   * defender, and the defender's allies with the attacker. Only direct
+   * allies are called, so a war does not spread down a chain of alliances.
+   */
+  const declareWar = (attacker: HistoryPlayer, defender: HistoryPlayer) => {
+    // the allies as they stood before the war broke any alliance
+    const attackerAllies = [...attacker.players.allies]
+    const defenderAllies = [...defender.players.allies]
+
+    if (!startWar(attacker, defender)) return
+
+    attackerAllies.forEach((name) => {
+      const ally = player.getPlayer(name)
+
+      if (ally && ally !== defender) joinWar(ally, attacker, defender)
+    })
+    defenderAllies.forEach((name) => {
+      const ally = player.getPlayer(name)
+
+      if (ally && ally !== attacker) joinWar(ally, defender, attacker)
     })
   }
 

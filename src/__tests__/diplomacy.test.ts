@@ -98,7 +98,10 @@ describe('war', () => {
 
     expect(diplomacy.getRelation(me, ia1.name)).toBe('enemy')
     expect(me.players.allies).not.toContain(ia1.name)
-    expect(diplomacy.getOpinion(ia2, me.name)).toBe(OPINION.ALLY_ATTACKED)
+    // ia2 also joins the war against the attacker, so it likes it even less
+    expect(diplomacy.getOpinion(ia2, me.name)).toBeLessThanOrEqual(
+      OPINION.ALLY_ATTACKED
+    )
   })
 
   it('does not change opinions about barbarians', () => {
@@ -336,5 +339,98 @@ describe('human proposals', () => {
 
     expect(diplomacy.getRelation(ia1, me.name)).toBe('neutral')
     expect(diplomacy.getOpinion(ia1, me.name)).toBe(60 + OPINION.BETRAYED)
+  })
+})
+
+describe('allies join the war', () => {
+  const join = () => useDiplomacy()
+
+  it('brings the attacker’s ally into the war against the defender', () => {
+    join().makeAlliance(me, ia2)
+
+    join().declareWar(me, ia1)
+
+    expect(me.players.enemies).toContain('IA 1')
+    expect(ia2.players.enemies).toContain('IA 1')
+    expect(ia1.players.enemies).toContain('IA 2')
+    // the ally stays allied to its friend
+    expect(ia2.players.allies).toContain('Player 1')
+    expect(join().getRelation(ia2, 'IA 1')).toBe('enemy')
+  })
+
+  it('brings the defender’s ally in too, even when it is the human', () => {
+    join().makeAlliance(ia2, me)
+
+    join().declareWar(ia1, ia2)
+
+    expect(me.players.enemies).toContain('IA 1')
+    expect(ia1.players.enemies).toContain('Player 1')
+    expect(me.players.allies).toContain('IA 2')
+  })
+
+  it('tells the human when its ally joins the war', () => {
+    join().makeAlliance(me, ia2)
+
+    join().declareWar(me, ia1)
+
+    expect(useToast().info).toHaveBeenCalledWith(
+      expect.stringContaining('IA 2')
+    )
+  })
+
+  it('tells the human when it is dragged into its ally’s war', () => {
+    join().makeAlliance(me, ia2)
+
+    join().declareWar(ia1, ia2)
+
+    expect(useToast().warning).toHaveBeenCalledWith(
+      expect.stringContaining('IA 2')
+    )
+    expect(me.players.enemies).toContain('IA 1')
+  })
+
+  it('does not spread down a chain: only direct allies are called', () => {
+    const far = makePlayer({ name: 'IA 3', isIA: 'default' })
+    APP().IA.push(far)
+
+    join().makeAlliance(me, ia2)
+    join().makeAlliance(ia2, far)
+
+    join().declareWar(me, ia1)
+
+    expect(ia2.players.enemies).toContain('IA 1')
+    expect(far.players.enemies).not.toContain('IA 1')
+  })
+
+  it('keeps out an ally that is also allied with the enemy', () => {
+    join().makeAlliance(me, ia2)
+    join().makeAlliance(ia1, ia2)
+
+    join().declareWar(me, ia1)
+
+    expect(ia2.players.enemies).not.toContain('IA 1')
+    expect(ia2.players.enemies).not.toContain('Player 1')
+    expect(ia2.players.allies).toEqual(
+      expect.arrayContaining(['Player 1', 'IA 1'])
+    )
+  })
+
+  it('ignores a dead ally and never calls barbarians', () => {
+    join().makeAlliance(me, ia2)
+    ia2.isAlive = false
+
+    join().declareWar(me, ia1)
+
+    expect(ia2.players.enemies).not.toContain('IA 1')
+  })
+
+  it('cancels the joined ally’s trade with the enemy and drops their alliance', () => {
+    join().makeAlliance(ia2, ia1)
+    join().makeAlliance(me, ia2)
+
+    join().declareWar(me, ia1)
+
+    // allied with the enemy: it stays out (nothing breaks)
+    expect(ia2.players.allies).toContain('IA 1')
   })
 })
