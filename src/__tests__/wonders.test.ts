@@ -199,3 +199,41 @@ describe('wonder hexes', () => {
     expect(at(8, 5).owner).toBe(ia.name)
   })
 })
+
+describe('wonder level option', () => {
+  const countFor = (
+    size: 'small' | 'medium' | 'large' | 'giant',
+    wonders?: 'few' | 'normal' | 'many'
+  ) => {
+    useOptionsState().map.size = size
+    useOptionsState().map.wonders = wonders
+
+    return useWonders().getWonderCount()
+  }
+
+  it('gives half as many with Menos and twice with Mais, per size', () => {
+    ;(['small', 'medium', 'large', 'giant'] as const).forEach((size) => {
+      const normal = countFor(size, 'normal')
+
+      expect(countFor(size, 'few')).toBe(Math.floor(normal / 2))
+      expect(countFor(size, 'many')).toBe(
+        Math.min(useWonders().getWonders().length, normal * 2)
+      )
+      expect(countFor(size, 'many')).toBeGreaterThanOrEqual(normal)
+    })
+  })
+
+  it('counts as normal for an older save, and never passes the wonders there are', () => {
+    expect(countFor('medium', undefined)).toBe(countFor('medium', 'normal'))
+    expect(countFor('giant', 'many')).toBe(useWonders().getWonders().length)
+  })
+
+  it('places that many on a new map', () => {
+    const grid = makeGrid(40, 16)
+
+    useOptionsState().map.size = 'large'
+    useOptionsState().map.wonders = 'many'
+
+    expect(useWonders().placeWonders(grid)).toHaveLength(8)
+  })
+})

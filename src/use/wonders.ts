@@ -5,6 +5,7 @@ import { HistoryTerrain } from '../types/map'
 import { HistoryPlayer } from '../types/player'
 import { HistoryWonder, HistoryWonderResource } from '../types/wonder'
 import { useUtils } from './utils'
+import WONDER_LEVELS from '../defines/terrain/generate/wonderLevels.json'
 import { useMarvels } from './marvels'
 import { useReligion } from './religion'
 
@@ -29,9 +30,19 @@ export const useWonders = () => {
   const getWonder = (id?: string): HistoryWonder | undefined =>
     id ? WONDERS.find((w) => w.id === id) : undefined
 
-  /** How many wonders a new map of the chosen size gets. */
+  /**
+   * How many wonders a new map of the chosen size gets: the size's number
+   * times the "Maravilhas" option (half, as is or twice, rounded down), never
+   * more than there are different wonders.
+   */
   const getWonderCount = (): number =>
-    Math.min(WONDERS.length, MAP_SIZES[OPTIONS.map.size].wonders)
+    Math.min(
+      WONDERS.length,
+      Math.floor(
+        MAP_SIZES[OPTIONS.map.size].wonders *
+          (WONDER_LEVELS[OPTIONS.map.wonders ?? 'normal'] ?? 1)
+      )
+    )
 
   /** Land a wonder may stand on: walkable, not water, nothing on it yet. */
   const canHoldWonder = (t: HistoryTerrain) =>

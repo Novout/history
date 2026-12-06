@@ -114,6 +114,9 @@ export interface HistoryMapHexagonCreateOptions {
 /** How the land of a random map is mixed: the usual, or more of one kind. */
 export type HistoryTerrainMix = 'normal' | 'desert' | 'plain' | 'forest'
 
+/** How many natural wonders a new map gets: fewer, the usual or more. */
+export type HistoryWonderLevel = 'few' | 'normal' | 'many'
+
 export interface HistoryMapCreateOptions {
   radius: number
   size: 'small' | 'medium' | 'large' | 'giant'
@@ -122,4 +125,6 @@ export interface HistoryMapCreateOptions {
   wrap?: boolean
   /** More desert, plains or forests on a random map (older saves: normal) */
   terrain?: HistoryTerrainMix
+  /** Fewer or more natural wonders than the size gives (older saves: normal) */
+  wonders?: HistoryWonderLevel
 }

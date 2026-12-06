@@ -152,107 +152,122 @@
           <H1>Mapa</H1>
           <div class="flex flex-col justify-between w-full gap-5">
             <div class="flex flex-col w-full gap-2">
-            <H2>Tamanho do Mapa</H2>
-            <select
-              class="text-xl bg-blur border border-none rounded p-0.5 text-white"
-              :value="OPTIONS.map.size"
-              :disabled="OPTIONS.map.type === 'world'"
-              :title="
-                OPTIONS.map.type === 'world'
-                  ? 'O Mapa-Mundi tem um tamanho fixo'
-                  : ''
-              "
-              @change="
-                OPTIONS.setMapSize(
-                  ($event.target as HTMLSelectElement)
-                    .value as HistoryMapCreateOptions['size']
-                )
-              "
+              <H2>Tamanho do Mapa</H2>
+              <select
+                class="text-xl bg-blur border border-none rounded p-0.5 text-white"
+                :value="OPTIONS.map.size"
+                :disabled="OPTIONS.map.type === 'world'"
+                :title="
+                  OPTIONS.map.type === 'world'
+                    ? 'O Mapa-Mundi tem um tamanho fixo'
+                    : ''
+                "
+                @change="
+                  OPTIONS.setMapSize(
+                    ($event.target as HTMLSelectElement)
+                      .value as HistoryMapCreateOptions['size']
+                  )
+                "
+              >
+                <option value="small">Pequeno</option>
+                <option value="medium">Médio</option>
+                <option value="large">Grande</option>
+                <option value="giant">Gigante</option>
+              </select>
+            </div>
+            <div class="flex flex-col w-full gap-2">
+              <H2>Bioma</H2>
+              <select
+                class="text-xl bg-blur border border-none p-0.5 rounded text-white"
+                :value="OPTIONS.map.type"
+                @change="
+                  OPTIONS.setMapType(
+                    ($event.target as HTMLSelectElement)
+                      .value as HistoryMapCreateOptions['type']
+                  )
+                "
+              >
+                <option value="pangea">Pangeia</option>
+                <option value="continents">Continentes</option>
+                <option value="archipelago">Arquipélagos</option>
+                <option value="world">Mapa-Mundi (a Terra)</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-3 w-full">
+              <div class="flex flex-col w-full gap-2 min-w-0">
+                <H2>Terreno</H2>
+                <select
+                  class="text-base bg-blur border border-none p-0.5 rounded text-white w-full"
+                  data-map-terrain
+                  v-model="OPTIONS.map.terrain"
+                  :disabled="OPTIONS.map.type === 'world'"
+                  :title="
+                    OPTIONS.map.type === 'world'
+                      ? 'O Mapa-Mundi tem terreno fixo'
+                      : ''
+                  "
+                >
+                  <option value="normal">Normal</option>
+                  <option value="desert">Mais deserto</option>
+                  <option value="plain">Mais planícies</option>
+                  <option value="forest">Mais florestas</option>
+                </select>
+              </div>
+              <div class="flex flex-col w-full gap-2 min-w-0">
+                <H2>Maravilhas</H2>
+                <select
+                  class="text-base bg-blur border border-none p-0.5 rounded text-white w-full"
+                  data-map-wonders
+                  v-model="OPTIONS.map.wonders"
+                  title="Quantas maravilhas naturais o mapa tem"
+                >
+                  <option value="few">Menos</option>
+                  <option value="normal">Normal</option>
+                  <option value="many">Mais</option>
+                </select>
+              </div>
+            </div>
+            <label
+              class="flex items-start gap-2 cursor-pointer"
+              data-map-wrap
+              title="Os hexágonos da borda direita ficam ao lado dos da esquerda"
             >
-              <option value="small">Pequeno</option>
-              <option value="medium">Médio</option>
-              <option value="large">Grande</option>
-              <option value="giant">Gigante</option>
-            </select>
-          </div>
-          <div class="flex flex-col w-full gap-2">
-            <H2>Bioma</H2>
-            <select
-              class="text-xl bg-blur border border-none p-0.5 rounded text-white"
-              :value="OPTIONS.map.type"
-              @change="
-                OPTIONS.setMapType(
-                  ($event.target as HTMLSelectElement)
-                    .value as HistoryMapCreateOptions['type']
-                )
-              "
-            >
-              <option value="pangea">Pangeia</option>
-              <option value="continents">Continentes</option>
-              <option value="archipelago">Arquipélagos</option>
-              <option value="world">Mapa-Mundi (a Terra)</option>
-            </select>
-          </div>
-          <div class="flex flex-col w-full gap-2">
-            <H2>Terreno</H2>
-            <select
-              class="text-xl bg-blur border border-none p-0.5 rounded text-white"
-              data-map-terrain
-              v-model="OPTIONS.map.terrain"
-              :disabled="OPTIONS.map.type === 'world'"
-              :title="
-                OPTIONS.map.type === 'world'
-                  ? 'O Mapa-Mundi tem terreno fixo'
-                  : ''
-              "
-            >
-              <option value="normal">Normal</option>
-              <option value="desert">Mais deserto</option>
-              <option value="plain">Mais planícies</option>
-              <option value="forest">Mais florestas</option>
-            </select>
-          </div>
-          <label
-            class="flex items-start gap-2 cursor-pointer"
-            data-map-wrap
-            title="Os hexágonos da borda direita ficam ao lado dos da esquerda"
-          >
-            <input
-              type="checkbox"
-              class="mt-1.5 cursor-pointer"
-              v-model="OPTIONS.map.wrap"
-            />
-            <span class="flex flex-col">
-              <span class="text-lg font-bold">Bordas interligadas</span>
-              <span class="text-xs opacity-70">
-                Atravesse a borda direita e chegue à esquerda.
+              <input
+                type="checkbox"
+                class="mt-1.5 cursor-pointer"
+                v-model="OPTIONS.map.wrap"
+              />
+              <span class="flex flex-col">
+                <span class="text-lg font-bold">Bordas interligadas</span>
+                <span class="text-xs opacity-70">
+                  Atravesse a borda direita e chegue à esquerda.
+                </span>
               </span>
-            </span>
-          </label>
-          <!-- the two counts side by side, so the column fits without a scroll -->
-          <div class="grid grid-cols-2 gap-3 w-full">
-            <div class="flex flex-col gap-1">
-              <H2>Impérios</H2>
-              <input
-                class="bg-blur border-transparent w-14 p-1 text-lg text-white"
-                type="number"
-                :min="2"
-                :max="15"
-                v-model="OPTIONS.game.playersCount"
-              />
+            </label>
+            <!-- the two counts side by side, so the column fits without a scroll -->
+            <div class="grid grid-cols-2 gap-3 w-full">
+              <div class="flex flex-col gap-1">
+                <H2>Impérios</H2>
+                <input
+                  class="bg-blur border-transparent w-14 p-1 text-lg text-white"
+                  type="number"
+                  :min="2"
+                  :max="15"
+                  v-model="OPTIONS.game.playersCount"
+                />
+              </div>
+              <div class="flex flex-col gap-1">
+                <H2>Bárbaros</H2>
+                <input
+                  class="bg-blur border-transparent w-14 p-1 text-lg text-white"
+                  type="number"
+                  :min="0"
+                  :max="10"
+                  v-model="OPTIONS.game.barbarians"
+                />
+              </div>
             </div>
-            <div class="flex flex-col gap-1">
-              <H2>Bárbaros</H2>
-              <input
-                class="bg-blur border-transparent w-14 p-1 text-lg text-white"
-                type="number"
-                :min="0"
-                :max="10"
-                v-model="OPTIONS.game.barbarians"
-              />
-            </div>
-          </div>
-          <GameNewRates />
+            <GameNewRates />
           </div>
           <Button class="!flex-none md:!text-base" @click.prevent.stop="onClick"
             >Iniciar Jogo</Button

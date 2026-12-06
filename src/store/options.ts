@@ -31,6 +31,7 @@ export const useOptionsState = defineStore('options', {
       radius: 100,
       wrap: true,
       terrain: 'normal',
+      wonders: 'normal',
     },
     game: {
       playersCount: MAP_SIZES.medium.empires,
