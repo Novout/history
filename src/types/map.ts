@@ -80,6 +80,8 @@ export interface HistoryTerrain {
   marvel?: HistoryMarvelId
   /** A fragment lies here until a squad steps on it or the hex is annexed (src/use/fragments.ts) */
   fragment?: boolean
+  /** Ids of the hexes the river that runs through this hex joins (src/use/rivers.ts) */
+  river?: number[]
 }
 
 /** A building being built: work done so far and work it needs. */
@@ -100,6 +102,8 @@ export interface HistoryMapHexagonCreateOptions {
   typeDefine: any
   /** Texture file of this hex (one of its terrain's variants) */
   texture?: string
+  /** Where the river that runs through the hex goes, as offsets to its neighbours' centres */
+  river?: { x: number; y: number }[]
   resources: {
     food: number
     production: number

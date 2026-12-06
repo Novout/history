@@ -1,3 +1,4 @@
+import { RIVER_FOOD_BONUS } from './rivers'
 import NATIONS_DEFINE from '../defines/nations.json'
 import LEVELS_DEFINE from '../defines/levels.json'
 import {
@@ -109,7 +110,14 @@ export const useNation = () => {
   ): HistoryResources => {
     const own = getTerrainYield(p, terrain.type)
 
-    return own ? { ...terrain.resources, ...own } : terrain.resources
+    // a river adds its food to the nation's own yield too
+    return own
+      ? {
+          ...terrain.resources,
+          ...own,
+          food: own.food + (terrain.river ? RIVER_FOOD_BONUS : 0),
+        }
+      : terrain.resources
   }
 
   /** Gives `p` the nation and the bonuses that change its stats. */

@@ -17,6 +17,7 @@ import { useTrade } from './trade'
 import { useTechnology } from './technology'
 import { useWonders } from './wonders'
 import { useMarvels } from './marvels'
+import { RIVER_FOOD_BONUS } from './rivers'
 import { getRate } from './rates'
 
 export const usePlayer = () => {
@@ -147,10 +148,16 @@ export const usePlayer = () => {
   ): number => {
     // a nation that lives off a terrain (Boreal: snow) gets its yield from
     // every hex of it, built on or not
-    const own =
+    const nationYield =
       resource === 'science'
         ? undefined
         : useNation().getTerrainYield(player, terrain.type)?.[resource]
+    // a river adds its food to the nation's own yield too
+    const own =
+      nationYield === undefined
+        ? undefined
+        : nationYield +
+          (resource === 'food' && terrain.river ? RIVER_FOOD_BONUS : 0)
 
     const base =
       (terrain.city

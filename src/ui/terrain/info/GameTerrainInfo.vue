@@ -29,6 +29,9 @@
             </p>
             <p>Produção: {{ shownResources.production }}</p>
             <p>Comida: {{ shownResources.food }}</p>
+            <p v-if="terrain.river" class="text-sky-300" data-terrain="river">
+              Rio: +{{ RIVER_FOOD_BONUS }} de comida
+            </p>
             <p v-if="OPTIONS.debug">
               Posição: {{ terrain.x }} - {{ terrain.y }}
             </p>
@@ -815,6 +818,7 @@
   import { useToast } from 'vue-toastification'
   import { HistoryTerrainStructure } from '../../../types/map'
   import { useConstruction } from '../../../use/construction'
+  import { RIVER_FOOD_BONUS } from '../../../use/rivers'
   import { useNation } from '../../../use/nation'
   import { useBattleStore } from '../../../store/battle'
 

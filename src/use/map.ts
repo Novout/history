@@ -25,6 +25,7 @@ import WORLD_DEFINE from '../defines/terrain/generate/world.json'
 import { MAP_SIZES } from '../store/options'
 import { useWonders } from './wonders'
 import { useFragments } from './fragments'
+import { RIVER_FOOD_BONUS, useRivers } from './rivers'
 import { useWrap } from './wrap'
 import { BARBARIAN_MARK } from './colors'
 import { useDiplomacy } from './diplomacy'
@@ -374,7 +375,14 @@ export const useMap = () => {
       { nation: OPTIONS.game.player.nation } as HistoryPlayer,
       options.type
     )
-    const shown = own ? { ...options.resources, ...own } : options.resources
+    const shown = own
+      ? {
+          ...options.resources,
+          ...own,
+          // a river adds to the nation's own yield too
+          food: own.food + (options.river ? RIVER_FOOD_BONUS : 0),
+        }
+      : options.resources
 
     const target = factory.hexagon({
       type: 'fog',
@@ -400,6 +408,33 @@ export const useMap = () => {
     target.on('tap', listeners.onTerrainInfo)
     target.on('pointerover', () => setHover(target, true))
     target.on('pointerout', () => setHover(target, false))
+
+    // the river runs from the middle of the hex to the middle of each edge
+    // it crosses; the next hex draws its half
+    if (options.river && options.river.length > 0) {
+      const river = new Graphics()
+
+      options.river.forEach(({ x, y }) =>
+        river.moveTo(0, 0).lineTo(x / 2, y / 2)
+      )
+      river.stroke({ width: 11, color: 0x2f7fd1, alpha: 0.95, cap: 'round' })
+
+      const flow = new Graphics()
+
+      options.river.forEach(({ x, y }) =>
+        flow.moveTo(0, 0).lineTo(x / 2, y / 2)
+      )
+      flow.stroke({ width: 4, color: 0x8cc8ff, alpha: 0.9, cap: 'round' })
+
+      river.circle(0, 0, 5.5).fill({ color: 0x2f7fd1 })
+
+      const water = new Container() as HistoryContainer
+      water.type = 'river'
+      water.eventMode = 'none'
+      water.addChild(river)
+      water.addChild(flow)
+      target.addChild(water)
+    }
 
     // the forest texture already draws its trees
     if (options.type === 'forest' && !texture) {
@@ -597,21 +632,43 @@ export const useMap = () => {
           ? getContinentsSea(width, height)
           : getArchipelagoSea(width, height)
 
+    // the terrain of every hex first: the rivers need to see the whole map
+    const types: HistoryTerrainType[] = []
+
+    for (let counterY = 0; counterY < height; counterY++)
+      for (let counterX = 0; counterX < width; counterX++)
+        types.push(
+          saved?.[types.length]?.type ??
+            generateType({ x: counterX, y: counterY }, sea)
+        )
+
+    // rivers: planned on a new map, kept from a saved one
+    const rivers = saved
+      ? new Map(
+          saved
+            .filter((t) => t.river)
+            .map((t) => [t.id, t.river as number[]] as [number, number[]])
+        )
+      : useRivers().placeRivers(types, width, getNeighbourCoords)
+
     for (let counterY = 0; counterY < height; counterY++) {
       for (let counterX = 0; counterX < width; counterX++) {
         const { x, y } = getTileOrigin(counterX, counterY, opts.radius)
         const old = saved?.[ID]
-        const type = old
-          ? old.type
-          : generateType({ x: counterX, y: counterY }, sea)
+        const type = types[ID]
+        const river = rivers.get(ID)
         const typeDefine = defines.getTerrainDefine(type)
         const texture =
           old?.texture ?? pickTexture(type, counterX, counterY, placed)
         if (texture) placed.set(`${counterX},${counterY}`, texture)
 
+        const base = utils.getRandomInArray(typeDefine.resources)
+        // a river brings more food (copied: the define's sets are shared)
         const resourcesSet = old
           ? old.resources
-          : utils.getRandomInArray(typeDefine.resources)
+          : river
+            ? { ...base, food: base.food + RIVER_FOOD_BONUS }
+            : base
         const hex = hexTerrain({
           type,
           id: ID,
@@ -620,6 +677,14 @@ export const useMap = () => {
           y,
           typeDefine,
           texture,
+          river: river?.map((id) =>
+            useRivers().getOffset(
+              { x: counterX, y: counterY },
+              { x: id % width, y: Math.floor(id / width) },
+              opts.radius,
+              APP.wrapWidth
+            )
+          ),
           resources: resourcesSet,
         })
 
@@ -646,6 +711,7 @@ export const useMap = () => {
           city: undefined,
           resources: resourcesSet,
           units: undefined,
+          river,
         })
 
         ID++

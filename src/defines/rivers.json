@@ -1,0 +1,6 @@
+{
+  "share": 0.03,
+  "minLength": 3,
+  "foodBonus": 1,
+  "terrain": ["forest", "plain"]
+}
