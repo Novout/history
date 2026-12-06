@@ -54,6 +54,9 @@
               {{ player.getTerritoryYield(owner, terrain, 'food') }}
             </p>
             <p>Ciência por Turno: {{ terrain.city.resources.science * 2 }}</p>
+            <p v-if="cityReligion" data-city="religion">
+              Religião: <b>{{ cityReligion }}</b>
+            </p>
             <p>
               Capacidade Militar:
               {{ player.getCityMilitaryCapacity(terrain) }}
@@ -819,6 +822,7 @@
   import { HistoryTerrainStructure } from '../../../types/map'
   import { useConstruction } from '../../../use/construction'
   import { RIVER_FOOD_BONUS } from '../../../use/rivers'
+  import { useReligion } from '../../../use/religion'
   import { useNation } from '../../../use/nation'
   import { useBattleStore } from '../../../store/battle'
 
@@ -881,6 +885,11 @@
       .filter(Boolean)
       .join(' e ')
   }
+
+  /** The religion the city on this hex follows, if any. */
+  const cityReligion = computed(
+    () => useReligion().getReligion(terrain.value.city?.religion)?.name
+  )
 
   /** Finishes the construction on this hex now, for gold. */
   const rushConstruction = () => {

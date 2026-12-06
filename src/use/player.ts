@@ -17,6 +17,7 @@ import { useTrade } from './trade'
 import { useTechnology } from './technology'
 import { useWonders } from './wonders'
 import { useMarvels } from './marvels'
+import { useReligion } from './religion'
 import { RIVER_FOOD_BONUS } from './rivers'
 import { getRate } from './rates'
 
@@ -300,7 +301,8 @@ export const usePlayer = () => {
         sum + getCityMilitaryCapacity(t) + getStructureMilitaryCapacity(t),
       // the marvels' military capacity is flat, like the nation's
       player.militaryCapability +
-        useMarvels().getMarvelBonus(player, 'militaryCapacity')
+        useMarvels().getMarvelBonus(player, 'militaryCapacity') +
+        useReligion().getReligionBonus(player, 'militaryCapacity')
     )
 
     // the game's military capacity rate scales it all

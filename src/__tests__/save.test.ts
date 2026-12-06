@@ -108,6 +108,36 @@ describe('auto-save', () => {
     expect(save.battles).toHaveLength(1)
   })
 
+  it('keeps the religions and the cities that follow them', () => {
+    APP().religions = [
+      {
+        id: 'r1',
+        name: 'Luz',
+        founder: 'Player 1',
+        beliefs: ['tithes', 'charity'],
+        round: 3,
+      },
+    ]
+    at(2, 2).city!.religion = 'r1'
+
+    autoSave().save()
+    const save = autoSave().read()!
+
+    expect(save.application.religions).toEqual(APP().religions)
+    expect(save.application.terrain[2 * 6 + 2].city?.religion).toBe('r1')
+
+    // a save from before religions restores with none
+    APP().religions = []
+    autoSave().apply({
+      ...save,
+      application: { ...save.application, religions: undefined },
+    })
+    expect(APP().religions).toEqual([])
+
+    autoSave().apply(save)
+    expect(APP().religions).toHaveLength(1)
+  })
+
   it('sums up a save for the new game screen', () => {
     autoSave().save()
 

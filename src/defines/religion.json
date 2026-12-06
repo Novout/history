@@ -1,0 +1,61 @@
+{
+  "beliefCount": 2,
+  "foundCost": { "influence": 40 },
+  "maxNameLength": 24,
+  "conversionsPerRound": 1,
+  "conversionCost": { "own": 10, "ally": 15, "foreign": 30, "otherFaith": 15 },
+  "foreignOpinion": -8,
+  "beliefs": [
+    {
+      "id": "tithes",
+      "name": "Dízimo",
+      "description": "Os fiéis sustentam o templo com moedas.",
+      "founder": [{ "resource": "gold", "value": 2 }],
+      "follower": [{ "resource": "gold", "value": 1 }]
+    },
+    {
+      "id": "charity",
+      "name": "Caridade",
+      "description": "Celeiros abertos aos pobres alimentam as cidades.",
+      "founder": [{ "resource": "influence", "value": 1 }],
+      "follower": [{ "resource": "food", "value": 2 }]
+    },
+    {
+      "id": "wisdom",
+      "name": "Sabedoria",
+      "description": "Monges copistas e mestres espalham o saber.",
+      "founder": [{ "resource": "science", "value": 1 }],
+      "follower": [{ "resource": "science", "value": 1 }]
+    },
+    {
+      "id": "labor",
+      "name": "Trabalho Sagrado",
+      "description": "Trabalhar é rezar: oficinas e minas rendem mais.",
+      "founder": [{ "resource": "production", "value": 1 }],
+      "follower": [{ "resource": "production", "value": 2 }]
+    },
+    {
+      "id": "crusade",
+      "name": "Cruzada",
+      "description": "Fiéis se alistam para defender a fé.",
+      "founder": [{ "resource": "militaryCapacity", "value": 1 }],
+      "follower": [{ "resource": "militaryCapacity", "value": 2 }]
+    },
+    {
+      "id": "pilgrimage",
+      "name": "Peregrinação",
+      "description": "Peregrinos levam o prestígio da fé a todo canto.",
+      "founder": [{ "resource": "influence", "value": 2 }],
+      "follower": []
+    },
+    {
+      "id": "evangelism",
+      "name": "Evangelização",
+      "description": "Missionários convertem mais rápido e mais barato.",
+      "founder": [],
+      "follower": [{ "resource": "influence", "value": 1 }],
+      "conversionCost": 0.7,
+      "extraConversions": 1
+    }
+  ]
+}

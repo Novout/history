@@ -9,6 +9,7 @@ import { HistoryMapCreateOptions, HistoryTerrain } from '../types/map'
 import { HistoryPlayer } from '../types/player'
 import { HistoryRecruitOrder } from '../types/recruit'
 import { HistoryTradeRoute } from '../types/trade'
+import { HistoryReligion } from '../types/religion'
 
 export const SAVE_KEY = 'history:autosave'
 /** Bump when the saved shape changes: older saves are then ignored. */
@@ -32,6 +33,8 @@ export interface HistorySave {
     IA: HistoryPlayer[]
     barbarians: HistoryPlayer[]
     tradeRoutes: HistoryTradeRoute[]
+    /** Absent in saves made before religions */
+    religions?: HistoryReligion[]
     explored: number[]
     recruitQueue: HistoryRecruitOrder[]
   }
@@ -83,6 +86,7 @@ export const useSave = (
       IA: APP.IA,
       barbarians: APP.barbarians,
       tradeRoutes: APP.tradeRoutes,
+      religions: APP.religions,
       explored: APP.explored,
       recruitQueue: APP.recruitQueue,
     }),
@@ -173,6 +177,7 @@ export const useSave = (
     APP.IA = data.application.IA
     APP.barbarians = data.application.barbarians
     APP.tradeRoutes = data.application.tradeRoutes
+    APP.religions = data.application.religions ?? []
     APP.explored = data.application.explored
     APP.recruitQueue = data.application.recruitQueue
 

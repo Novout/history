@@ -29,6 +29,7 @@ import { useBattle } from './battle'
 import { GOLD_DEFINE, useGold } from './gold'
 import { useConstruction } from './construction'
 import { useMarvels } from './marvels'
+import { RELIGION, useReligion } from './religion'
 
 type SquadUnitType = 'spearman' | 'archer' | 'catapult' | 'dragon'
 
@@ -75,6 +76,7 @@ const RESEARCH_ORDER: HistoryTechnologyId[] = [
   'writing',
   'education',
   'unity',
+  'theology',
   'center_3',
   'navigation',
   'dragons',
@@ -680,6 +682,49 @@ export const useIA = () => {
       })
   }
 
+  /** Influence an IA keeps for annexing before it spends any on its faith. */
+  const RELIGION_RESERVE = 30
+
+  /**
+   * Faith: it founds a religion as soon as it knows Teologia and can pay
+   * (two random beliefs), then converts the cheapest cities it may (its own
+   * first, then allies', then foreign ones) while its influence stays above
+   * a reserve for annexing.
+   */
+  const manageReligion = (p: HistoryPlayer) => {
+    const religion = useReligion()
+
+    if (!religion.getFounded(p)) {
+      if (!religion.hasTheology(p)) return
+
+      const beliefs = [...religion.getBeliefs()]
+        .sort(() => Math.random() - 0.5)
+        .slice(0, RELIGION.beliefCount)
+        .map((b) => b.id)
+
+      if (
+        p.resources.influence - RELIGION.foundCost.influence >=
+        RELIGION_RESERVE
+      )
+        religion.found(p, `Fé de ${p.name}`, beliefs)
+
+      return
+    }
+
+    while (religion.getConversionsLeft(p) > 0) {
+      const target = religion
+        .getTargets(p)
+        .find(
+          (t) =>
+            !religion.getConversionBlocker(p, t) &&
+            p.resources.influence - religion.getConversionCost(p, t) >=
+              RELIGION_RESERVE
+        )
+
+      if (!target || !religion.convert(p, target)) return
+    }
+  }
+
   const upgradeTownHall = (
     p: HistoryPlayer,
     personality: HistoryIAPersonality
@@ -1014,6 +1059,7 @@ export const useIA = () => {
     upgradeTownHall(p, personality)
     upgradeAcademy(p, personality)
     openTradeRoutes(p)
+    manageReligion(p)
     moveSquads(p, personality)
   }
 
@@ -1041,6 +1087,7 @@ export const useIA = () => {
     spendGold,
     buildStructures,
     buildMarvel,
+    manageReligion,
     upgradeTownHall,
     upgradeAcademy,
     planRecruit,

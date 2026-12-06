@@ -30,6 +30,7 @@ import { useGold } from '../use/gold'
 import { useConstruction } from '../use/construction'
 import { useMarvels } from '../use/marvels'
 import { useFragments } from '../use/fragments'
+import { useReligion } from '../use/religion'
 import { BARBARIAN_MARK } from '../use/colors'
 import { useBarbarians } from '../use/barbarians'
 
@@ -55,6 +56,7 @@ export const useApplicationStore = defineStore('application', {
     player: null,
     IA: [],
     tradeRoutes: [],
+    religions: [],
     recruitQueue: [],
     research: { affordable: [], notice: [] },
     explored: [],
@@ -71,6 +73,7 @@ export const useApplicationStore = defineStore('application', {
       battleInfo: false,
       terrainInfo: false,
       diplomacy: false,
+      religion: false,
       technologies: false,
     },
   }),
@@ -351,6 +354,8 @@ export const useApplicationStore = defineStore('application', {
             wall: 0,
             militaryAcademy: 1,
           },
+          // a new city follows its founder's religion
+          religion: useReligion().getFounded(player)?.id,
         }
 
         // a city takes the hex: a fragment under it is lost without a prize

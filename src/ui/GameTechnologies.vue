@@ -137,6 +137,7 @@
     advancedWalls: 'Muralhas nas cidades',
     advancedAcademy: 'Militar acima do nível 2',
     navigation: 'Tropas sobre a água',
+    religion: 'Fundar religião',
   }
 
   const APP = useApplicationStore()

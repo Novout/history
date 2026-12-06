@@ -29,6 +29,9 @@ export interface HistoryPlayer {
   /** Round of the last annexed hex and how many were annexed in it */
   lastAnnexRound?: number
   annexesThisRound?: number
+  /** Round of the last conversion and how many were made in it (src/use/religion.ts) */
+  lastConversionRound?: number
+  conversionsThisRound?: number
   /** Nation type, with its three bonuses (barbarians have none) */
   nation?: HistoryNationId
   /** Round the player lost its last city */

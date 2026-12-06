@@ -25,10 +25,11 @@ export type HistoryTechnologyId =
   | 'education'
   | 'advanced_agriculture'
   | 'heavy_metals'
+  | 'theology'
 
 /** Game features a technology can unlock, besides structures and units. */
 export type HistoryTechnologyFeature =
-  'advancedWalls' | 'advancedAcademy' | 'navigation'
+  'advancedWalls' | 'advancedAcademy' | 'navigation' | 'religion'
 
 export interface HistoryTechnology {
   id: HistoryTechnologyId

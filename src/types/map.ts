@@ -62,6 +62,8 @@ export interface HistoryTerrain {
   structure: HistoryTerrainStructure | undefined
   city?: {
     name: string
+    /** Id of the religion the city follows (src/use/religion.ts) */
+    religion?: string
     resources: HistoryResources
     structure: {
       townHall: number

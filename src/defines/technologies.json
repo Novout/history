@@ -212,6 +212,18 @@
     }
   },
   {
+    "id": "theology",
+    "name": "Teologia",
+    "description": "Doutrinas e escrituras: permite fundar uma religião e converter cidades.",
+    "cost": 14,
+    "requires": ["unity"],
+    "unlocks": {
+      "structures": [],
+      "units": [],
+      "features": ["religion"]
+    }
+  },
+  {
     "id": "masonry",
     "name": "Alvenaria",
     "description": "Pedra talhada para erguer muralhas nas cidades.",

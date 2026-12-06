@@ -6,6 +6,7 @@ import { HistoryPlayer } from '../types/player'
 import { HistoryWonder, HistoryWonderResource } from '../types/wonder'
 import { useUtils } from './utils'
 import { useMarvels } from './marvels'
+import { useReligion } from './religion'
 
 const WONDERS = WONDERS_DEFINE as HistoryWonder[]
 
@@ -87,8 +88,10 @@ export const useWonders = () => {
         (getWonder(t.wonder)?.bonuses ?? [])
           .filter((b) => b.resource === resource)
           .reduce((s, b) => s + b.value, 0),
-      // the marvels the player built (or took) pay the same way
-      useMarvels().getMarvelBonus(p, resource)
+      // the marvels the player built (or took) pay the same way, and so
+      // does its religion
+      useMarvels().getMarvelBonus(p, resource) +
+        useReligion().getReligionBonus(p, resource)
     )
 
   return {

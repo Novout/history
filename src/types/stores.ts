@@ -5,6 +5,7 @@ import { HistoryPlayer } from './player'
 import { HistoryGameOptions, HistoryGameResult } from './game'
 import { HistoryBattle } from './battle'
 import { HistoryTradeRoute } from './trade'
+import { HistoryReligion } from './religion'
 import { HistoryRecruitOrder } from './recruit'
 import { HistoryTechnologyId } from './technology'
 
@@ -19,6 +20,8 @@ export interface ApplicatonState {
   IA: HistoryPlayer[]
   barbarians: HistoryPlayer[]
   tradeRoutes: HistoryTradeRoute[]
+  /** Religions founded in this game (one per player at most) */
+  religions: HistoryReligion[]
   /** Terrain ids the human has seen at least once (shown in fog later) */
   explored: number[]
   /** Units being trained, one order per city */
@@ -43,6 +46,7 @@ export interface ApplicatonState {
     battleInfo: boolean
     terrainInfo: boolean
     diplomacy: boolean
+    religion: boolean
     technologies: boolean
   }
 }
