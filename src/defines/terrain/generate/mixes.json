@@ -1,0 +1,6 @@
+{
+  "normal": {},
+  "desert": { "desert": 55 },
+  "plain": { "plainAbove": 3, "desert": 2 },
+  "forest": { "plain": 70, "desert": 2 }
+}

@@ -111,10 +111,15 @@ export interface HistoryMapHexagonCreateOptions {
     production: number
   }
 }
+/** How the land of a random map is mixed: the usual, or more of one kind. */
+export type HistoryTerrainMix = 'normal' | 'desert' | 'plain' | 'forest'
+
 export interface HistoryMapCreateOptions {
   radius: number
   size: 'small' | 'medium' | 'large' | 'giant'
   type: HistoryTerrainGenerate
   /** The left and right edges meet: the map wraps around (older saves: off) */
   wrap?: boolean
+  /** More desert, plains or forests on a random map (older saves: normal) */
+  terrain?: HistoryTerrainMix
 }

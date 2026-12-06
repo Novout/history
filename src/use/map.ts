@@ -22,6 +22,7 @@ import { HistoryTradeRoute } from '../types/trade'
 import CONTINENTS_DEFINE from '../defines/terrain/generate/continents.json'
 import ARCHIPELAGO_DEFINE from '../defines/terrain/generate/archipelago.json'
 import WORLD_DEFINE from '../defines/terrain/generate/world.json'
+import MIXES_DEFINE from '../defines/terrain/generate/mixes.json'
 import { MAP_SIZES } from '../store/options'
 import { useWonders } from './wonders'
 import { useFragments } from './fragments'
@@ -227,6 +228,30 @@ export const useMap = () => {
     return sea
   }
 
+  /**
+   * Where the plains start and how much of them is desert on this map: the
+   * biome's own numbers, changed by the map's terrain mix (more desert, plains
+   * or forests, `terrain/generate/mixes.json`).
+   */
+  const getMix = (define: {
+    forest: number
+    plain: number
+    desert?: number
+  }): { plain: number; desert: number } => {
+    const mix = (MIXES_DEFINE as Record<string, Record<string, number>>)[
+      OPTIONS.map.terrain ?? 'normal'
+    ]
+
+    return {
+      plain:
+        mix?.plain ??
+        (mix?.plainAbove !== undefined
+          ? define.forest + mix.plainAbove
+          : define.plain),
+      desert: mix?.desert ?? define.desert ?? 0,
+    }
+  }
+
   const generateType = (
     { x, y }: Coordinates,
     sea?: Set<string>
@@ -260,11 +285,11 @@ export const useMap = () => {
         return 'tundra'
       }
 
-      if (random > define.plain) {
+      const mix = getMix(define)
+
+      if (random > mix.plain) {
         // a share of the open land is desert (`desert`, in percent)
-        return utils.getRandomPercentage() <= (define.desert ?? 0)
-          ? 'desert'
-          : 'plain'
+        return utils.getRandomPercentage() <= mix.desert ? 'desert' : 'plain'
       }
 
       if (random > define.forest) {

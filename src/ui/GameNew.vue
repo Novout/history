@@ -150,7 +150,7 @@
           class="flex justify-between gap-3 md:gap-1.5 flex-col w-full md:w-64 text-white md:overflow-y-auto md:pr-1"
         >
           <H1>Mapa</H1>
-          <div class="flex flex-col justify-between w-full gap-10">
+          <div class="flex flex-col justify-between w-full gap-5">
             <div class="flex flex-col w-full gap-2">
             <H2>Tamanho do Mapa</H2>
             <select
@@ -191,6 +191,25 @@
               <option value="continents">Continentes</option>
               <option value="archipelago">Arquipélagos</option>
               <option value="world">Mapa-Mundi (a Terra)</option>
+            </select>
+          </div>
+          <div class="flex flex-col w-full gap-2">
+            <H2>Terreno</H2>
+            <select
+              class="text-xl bg-blur border border-none p-0.5 rounded text-white"
+              data-map-terrain
+              v-model="OPTIONS.map.terrain"
+              :disabled="OPTIONS.map.type === 'world'"
+              :title="
+                OPTIONS.map.type === 'world'
+                  ? 'O Mapa-Mundi tem terreno fixo'
+                  : ''
+              "
+            >
+              <option value="normal">Normal</option>
+              <option value="desert">Mais deserto</option>
+              <option value="plain">Mais planícies</option>
+              <option value="forest">Mais florestas</option>
             </select>
           </div>
           <label
