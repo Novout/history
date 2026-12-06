@@ -11,6 +11,7 @@ import FOREST_DEFINE from '../defines/terrain/forest.json'
 import PLAIN_DEFINE from '../defines/terrain/plain.json'
 import WATER_DEFINE from '../defines/terrain/water.json'
 import TUNDRA_DEFINE from '../defines/terrain/tundra.json'
+import DESERT_DEFINE from '../defines/terrain/desert.json'
 import SNOW_DEFINE from '../defines/terrain/snow.json'
 import FARM_DEFINE from '../defines/buildings/farm.json'
 import LUMBER_DEFINE from '../defines/buildings/lumber.json'
@@ -60,6 +61,8 @@ export const useDefines = () => {
         return SNOW_DEFINE
       case 'tundra':
         return TUNDRA_DEFINE
+      case 'desert':
+        return DESERT_DEFINE
       default:
         return FOREST_DEFINE
     }
@@ -85,7 +88,14 @@ export const useDefines = () => {
   /** Every terrain texture file, to preload. */
   const getAllTerrainTextures = (): string[] =>
     (
-      ['plain', 'forest', 'snow', 'tundra', 'water'] as HistoryTerrainType[]
+      [
+        'plain',
+        'forest',
+        'snow',
+        'tundra',
+        'desert',
+        'water',
+      ] as HistoryTerrainType[]
     ).flatMap(getTerrainTextures)
 
   const getStructureDefine = (type: HistoryTerrainStructure): any => {

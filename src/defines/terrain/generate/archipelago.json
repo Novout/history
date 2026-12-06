@@ -1,5 +1,6 @@
 {
   "forest": 0,
+  "desert": 0,
   "plain": 30,
   "water": 0,
   "tundra": [0, 70],

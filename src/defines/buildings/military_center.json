@@ -1,4 +1,4 @@
 {
-  "isBuildable": ["plain", "forest", "snow", "tundra"],
+  "isBuildable": ["plain", "forest", "snow", "tundra", "desert"],
   "militaryCapacity": [8, 10, 12, 14, 16]
 }

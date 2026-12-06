@@ -123,6 +123,28 @@ const sparkles = (r, count) =>
     )} ${f(y)} L${f(x - 1)} ${f(y - 1)} Z" fill="#ffffff" opacity="0.9"/>`
   })
 
+/** Sand dunes: soft crests with a shaded side. */
+const dunes = (r, count) =>
+  spread(r, count, 44, 14).map(({ x, y }) => {
+    const s = 22 + r() * 22
+    return `<g>
+<path d="M${f(x - s)} ${f(y)} Q${f(x - s * 0.2)} ${f(y - s * 0.7)} ${f(x + s)} ${f(y)} Z" fill="#f0d98f" stroke="#c9a85a" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M${f(x - s * 0.1)} ${f(y - s * 0.4)} Q${f(x + s * 0.3)} ${f(y - s * 0.3)} ${f(x + s)} ${f(y)} L${f(x)} ${f(y)} Z" fill="#d9bd72" opacity="0.8"/>
+</g>`
+  })
+
+/** A few cartoon cacti. */
+const cacti = (r, count) =>
+  spread(r, count, 52, 20).map(({ x, y }) => {
+    const s = 9 + r() * 5
+    return `<g stroke="#2f6b2f" stroke-width="2" stroke-linejoin="round" fill="#5aa04a">
+<ellipse cx="${f(x)}" cy="${f(y + s * 1.6)}" rx="${f(s * 0.9)}" ry="${f(s * 0.3)}" fill="#8a7440" opacity="0.4" stroke="none"/>
+<rect x="${f(x - s * 0.3)}" y="${f(y - s)}" width="${f(s * 0.6)}" height="${f(s * 2.6)}" rx="${f(s * 0.3)}"/>
+<path d="M${f(x - s * 0.3)} ${f(y + s * 0.5)} h${f(-s * 0.5)} v${f(-s * 0.8)} h${f(s * 0.0)}" fill="none"/>
+<path d="M${f(x + s * 0.3)} ${f(y + s * 0.2)} h${f(s * 0.5)} v${f(-s * 0.8)}" fill="none"/>
+</g>`
+  })
+
 const TEXTURES = {
   plain: (r) =>
     svg(
@@ -158,6 +180,17 @@ const TEXTURES = {
         ...rocks(r, around(r, 10, 3)),
       ],
       '#b4b592'
+    ),
+  // last, so the seeds of the other terrains do not change
+  desert: (r) =>
+    svg(
+      [
+        ...patches(r, around(r, 12, 3), ['#e9d083', '#d8bd6b'], 20, 44),
+        ...dunes(r, around(r, 9, 2)),
+        ...cacti(r, around(r, 3, 1)),
+        ...rocks(r, around(r, 4, 2)),
+      ],
+      '#e6cc7e'
     ),
 }
 

@@ -50,6 +50,8 @@ const STRUCTURE_BY_TERRAIN: Partial<
   snow: 'academy',
   // influence for annexing more land
   tundra: 'altar',
+  // barren sand: the same, influence
+  desert: 'altar',
 }
 
 // Economy first, then the army, then trade and the late technologies.

@@ -11,6 +11,8 @@ export const useName = () => {
         return 'Neve'
       case 'tundra':
         return 'Tundra'
+      case 'desert':
+        return 'Deserto'
       case 'water':
         return 'Água'
     }

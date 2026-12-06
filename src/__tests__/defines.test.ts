@@ -14,6 +14,7 @@ const TERRAIN_TYPES: HistoryTerrainType[] = [
   'water',
   'snow',
   'tundra',
+  'desert',
 ]
 
 afterEach(() => {
@@ -54,17 +55,19 @@ describe('useDefines', () => {
   it('points textured terrain to its variants in public/textures', () => {
     const defines = useDefines()
 
-    ;(['forest', 'plain', 'snow', 'tundra'] as const).forEach((type) => {
-      const textures = defines.getTerrainTextures(type)
+    ;(['forest', 'plain', 'snow', 'tundra', 'desert'] as const).forEach(
+      (type) => {
+        const textures = defines.getTerrainTextures(type)
 
-      expect(textures).toHaveLength(8)
-      textures.forEach((texture, i) => {
-        expect(texture).toBe(`/textures/${type}-${i + 1}.svg`)
-        expect(TEXTURE_FILES).toContain(`/public${texture}`)
-      })
-    })
+        expect(textures).toHaveLength(8)
+        textures.forEach((texture, i) => {
+          expect(texture).toBe(`/textures/${type}-${i + 1}.svg`)
+          expect(TEXTURE_FILES).toContain(`/public${texture}`)
+        })
+      }
+    )
     expect(defines.getTerrainTextures('water')).toEqual([])
-    expect(defines.getAllTerrainTextures()).toHaveLength(32)
+    expect(defines.getAllTerrainTextures()).toHaveLength(40)
   })
 
   it('returns the structure and IA definitions', () => {
@@ -131,6 +134,32 @@ describe('useName', () => {
       'Água',
       'Neve',
       'Tundra',
+      'Deserto',
     ])
+  })
+})
+
+describe('Deserto', () => {
+  it('gives 1 production and no food, never a city', () => {
+    const define = useDefines().getTerrainDefine('desert')
+
+    expect(define.resources).toEqual([
+      { production: 1, food: 0, influence: 0, science: 0 },
+    ])
+    expect(define.isAccessible).toBe(true)
+    expect(define.isAttachable).toBe(true)
+    expect(define.isColonizable).toBe(false)
+  })
+
+  it('is named, and buildings that fit barren land go on it', () => {
+    expect(useName().getTerrainTypeName('desert')).toBe('Deserto')
+    ;(['academy', 'altar', 'market'] as const).forEach((type) =>
+      expect(useDefines().getStructureDefine(type).isBuildable).toContain(
+        'desert'
+      )
+    )
+    expect(useDefines().getStructureDefine('farm').isBuildable).not.toContain(
+      'desert'
+    )
   })
 })

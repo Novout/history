@@ -260,7 +260,10 @@ export const useMap = () => {
       }
 
       if (random > define.plain) {
-        return 'plain'
+        // a share of the open land is desert (`desert`, in percent)
+        return utils.getRandomPercentage() <= (define.desert ?? 0)
+          ? 'desert'
+          : 'plain'
       }
 
       if (random > define.forest) {

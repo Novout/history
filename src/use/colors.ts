@@ -16,7 +16,13 @@ export const BARBARIAN_MARK = '#D0342C'
  * Colours of the map itself (grass, forest, water, snow): a territory in one
  * of them would melt into the ground, so they count as taken.
  */
-export const TERRAIN_COLORS = ['#7cc157', '#467f3a', '#6f9fe8', '#eef5fd']
+export const TERRAIN_COLORS = [
+  '#7cc157',
+  '#467f3a',
+  '#6f9fe8',
+  '#eef5fd',
+  '#e6cc7e',
+]
 
 type Lab = [number, number, number]
 

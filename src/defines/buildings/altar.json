@@ -1,5 +1,5 @@
 {
-  "isBuildable": ["plain", "forest", "snow", "tundra"],
+  "isBuildable": ["plain", "forest", "snow", "tundra", "desert"],
   "resources": {
     "influence": [5, 6, 7, 8, 9]
   }

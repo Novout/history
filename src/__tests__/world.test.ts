@@ -106,7 +106,7 @@ describe('Earth on the grid', () => {
     expect(at(grid, 100, 58).type).toBe('forest') // the taiga
     expect(at(grid, -60, -3).type).toBe('forest') // the Amazon
     expect(at(grid, 22, 0).type).toBe('forest') // the Congo
-    expect(at(grid, 22, 25).type).toBe('plain') // the Sahara
+    expect(at(grid, 22, 25).type).toBe('desert') // the Sahara
     expect(at(grid, 87, 30).type).toBe('snow') // the Himalaya
   })
 
