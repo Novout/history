@@ -1,9 +1,12 @@
 <template>
   <div
-    class="flex items-center bg-blur text-white cursor-pointer rounded-r-2xl w-45"
+    class="flex items-center bg-blur text-white rounded-r-2xl w-45"
+    :class="disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'"
   >
     <button
-      class="flex-1 text-white text-xl bg-transparent cursor-pointer border-none"
+      :disabled="disabled"
+      class="flex-1 text-white text-xl bg-transparent border-none"
+      :class="disabled ? 'cursor-not-allowed' : 'cursor-pointer'"
     >
       <slot />
     </button>
@@ -18,5 +21,6 @@
 <script setup lang="ts">
   defineProps<{
     value: number
+    disabled?: boolean
   }>()
 </script>

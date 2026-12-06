@@ -187,19 +187,28 @@
               class="flex items-center gap-2 mt-5"
             >
               <ButtonValue
+                data-city-upgrade="townHall"
+                :disabled="
+                  terrain.city.structure.townHall === 5 ||
+                  !!cityLacks('townHall')
+                "
                 @click="APP.upgradeCity(APP.player)"
                 :value="terrain.city.structure.townHall"
               >
                 Prefeitura
               </ButtonValue>
-              <Food>{{
-                COST_DEFINE.CITY_UPGRADE_FOOD[terrain.city.structure.townHall]
-              }}</Food>
-              <Production>{{
-                COST_DEFINE.CITY_UPGRADE_PRODUCTION[
-                  terrain.city.structure.townHall
-                ]
-              }}</Production>
+              <Food
+                ><span :class="cityLackClass('townHall', 'food')">{{
+                  COST_DEFINE.CITY_UPGRADE_FOOD[terrain.city.structure.townHall]
+                }}</span></Food
+              >
+              <Production
+                ><span :class="cityLackClass('townHall', 'production')">{{
+                  COST_DEFINE.CITY_UPGRADE_PRODUCTION[
+                    terrain.city.structure.townHall
+                  ]
+                }}</span></Production
+              >
             </div>
             <div
               :class="[
@@ -214,19 +223,34 @@
               class="flex flex-wrap items-center gap-2 mt-5"
             >
               <ButtonValue
+                data-city-upgrade="wall"
+                :disabled="
+                  terrain.city.structure.townHall <=
+                    terrain.city.structure.wall ||
+                  terrain.city.structure.wall === 5 ||
+                  wallLocked ||
+                  underSiege ||
+                  !!cityLacks('wall')
+                "
                 @click="APP.upgradeWall(APP.player)"
                 :value="terrain.city.structure.wall"
               >
                 Muralha
               </ButtonValue>
-              <Food>{{
-                COST_DEFINE.CITY_WALL_UPGRADE_FOOD[terrain.city.structure.wall]
-              }}</Food>
-              <Production>{{
-                COST_DEFINE.CITY_WALL_UPGRADE_PRODUCTION[
-                  terrain.city.structure.wall
-                ]
-              }}</Production>
+              <Food
+                ><span :class="cityLackClass('wall', 'food')">{{
+                  COST_DEFINE.CITY_WALL_UPGRADE_FOOD[
+                    terrain.city.structure.wall
+                  ]
+                }}</span></Food
+              >
+              <Production
+                ><span :class="cityLackClass('wall', 'production')">{{
+                  COST_DEFINE.CITY_WALL_UPGRADE_PRODUCTION[
+                    terrain.city.structure.wall
+                  ]
+                }}</span></Production
+              >
               <p v-if="wallLocked" class="w-full text-xs">
                 Requer a tecnologia Alvenaria
               </p>
@@ -252,21 +276,33 @@
               class="flex flex-wrap items-center gap-2 mt-5"
             >
               <ButtonValue
+                data-city-upgrade="academy"
+                :disabled="
+                  terrain.city.structure.townHall <=
+                    terrain.city.structure.militaryAcademy ||
+                  terrain.city.structure.militaryAcademy === 5 ||
+                  academyLocked ||
+                  !!cityLacks('academy')
+                "
                 @click="APP.upgradeMilitarAcademy(APP.player)"
                 :value="terrain.city.structure.militaryAcademy"
               >
                 Militar
               </ButtonValue>
-              <Food>{{
-                COST_DEFINE.CITY_MILITAR_ACADEMY_UPGRADE_FOOD[
-                  terrain.city.structure.militaryAcademy
-                ]
-              }}</Food>
-              <Production>{{
-                COST_DEFINE.CITY_MILITAR_ACADEMY_UPGRADE_PRODUCTION[
-                  terrain.city.structure.militaryAcademy
-                ]
-              }}</Production>
+              <Food
+                ><span :class="cityLackClass('academy', 'food')">{{
+                  COST_DEFINE.CITY_MILITAR_ACADEMY_UPGRADE_FOOD[
+                    terrain.city.structure.militaryAcademy
+                  ]
+                }}</span></Food
+              >
+              <Production
+                ><span :class="cityLackClass('academy', 'production')">{{
+                  COST_DEFINE.CITY_MILITAR_ACADEMY_UPGRADE_PRODUCTION[
+                    terrain.city.structure.militaryAcademy
+                  ]
+                }}</span></Production
+              >
               <p v-if="academyLocked" class="w-full text-xs">
                 Requer a tecnologia Militarismo para passar do nível 2
               </p>
@@ -885,6 +921,49 @@
       .filter(Boolean)
       .join(' e ')
   }
+
+  /**
+   * Food and production the human still lacks for the next level of a city
+   * upgrade (Prefeitura, Muralha, Militar); undefined when it can pay.
+   */
+  const cityLacks = (kind: 'townHall' | 'wall' | 'academy') => {
+    const city = terrain.value.city
+    const me = APP.player
+
+    if (!city || !me) return undefined
+
+    const [foods, productions, level] =
+      kind === 'townHall'
+        ? [
+            COST_DEFINE.CITY_UPGRADE_FOOD,
+            COST_DEFINE.CITY_UPGRADE_PRODUCTION,
+            city.structure.townHall,
+          ]
+        : kind === 'wall'
+          ? [
+              COST_DEFINE.CITY_WALL_UPGRADE_FOOD,
+              COST_DEFINE.CITY_WALL_UPGRADE_PRODUCTION,
+              city.structure.wall,
+            ]
+          : [
+              COST_DEFINE.CITY_MILITAR_ACADEMY_UPGRADE_FOOD,
+              COST_DEFINE.CITY_MILITAR_ACADEMY_UPGRADE_PRODUCTION,
+              city.structure.militaryAcademy,
+            ]
+    const food = Math.max(0, (foods[level] ?? 0) - me.resources.food)
+    const production = Math.max(
+      0,
+      (productions[level] ?? 0) - me.resources.production
+    )
+
+    return food > 0 || production > 0 ? { food, production } : undefined
+  }
+
+  /** The cost in red when the human cannot pay that resource. */
+  const cityLackClass = (
+    kind: 'townHall' | 'wall' | 'academy',
+    resource: 'food' | 'production'
+  ) => (cityLacks(kind)?.[resource] ? 'text-red-400 font-bold' : '')
 
   /** The religion the city on this hex follows, if any. */
   const cityReligion = computed(

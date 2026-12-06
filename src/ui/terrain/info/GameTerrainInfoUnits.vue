@@ -180,7 +180,21 @@
             por rodada)</span
           >
         </p>
-        <Button v-if="terrain.units?.squad" @click="onRecruit">Recrutar</Button>
+        <template v-if="terrain.units?.squad">
+          <Button
+            data-recruit="button"
+            :disabled="!!recruitBlocker"
+            @click="onRecruit"
+            >Recrutar</Button
+          >
+          <p
+            v-if="recruitBlocker && totalRecruit > 0"
+            class="text-xs font-bold text-red-400"
+            data-recruit="blocker"
+          >
+            {{ recruitBlocker }}
+          </p>
+        </template>
       </template>
     </div>
   </div>
@@ -193,6 +207,7 @@
   import { useDefines } from '../../../use/defines'
   import { usePlayer } from '../../../use/player'
   import { useRecruit } from '../../../use/recruit'
+  import { useUnits } from '../../../use/units'
   import { useTechnology } from '../../../use/technology'
   import { HistoryUnitType } from '../../../types/units'
   import { useGold } from '../../../use/gold'
@@ -264,6 +279,51 @@
     else if (!canRush.value) toast.error('Ouro insuficiente!')
     else toast.error('As tropas não podem chegar à cidade agora.')
   }
+
+  /**
+   * Why the human cannot recruit what is typed in now (the same rules as
+   * `APP.recruitUnits`), or '' when it can: nothing chosen, a unit whose
+   * technology is missing, the military capacity, or too few resources.
+   */
+  const recruitBlocker = computed(() => {
+    const me = APP.player
+
+    if (!me || totalRecruit.value <= 0) return 'Escolha as unidades'
+
+    const types = ['spearman', 'archer', 'catapult', 'dragon'] as const
+    const locked = types.find(
+      (type) => recruit[type] > 0 && unitLockedBy(type) !== ''
+    )
+
+    if (locked) return `Requer ${unitLockedBy(locked)}`
+
+    const queued = recruitQueue.getQueuedUnits(me).weight
+
+    if (
+      player.getAllUnitsCount(me) +
+        queued +
+        player.getUnitsWeightInRecord(recruit) >
+      player.getMilitaryCapacity(me)
+    )
+      return 'Sem capacidade militar para tantas tropas'
+
+    const cost = useUnits().getRecruitCost(recruit)
+    const missing = (
+      [
+        ['food', 'comida'],
+        ['production', 'produção'],
+        ['science', 'ciência'],
+        ['influence', 'influência'],
+      ] as const
+    )
+      .filter(([key]) => me.resources[key] < cost[key])
+      .map(
+        ([key, label]) =>
+          `${Math.ceil(cost[key] - me.resources[key])} de ${label}`
+      )
+
+    return missing.length > 0 ? `Falta ${missing.join(', ')}` : ''
+  })
 
   const onRecruit = () => {
     if (!APP.recruitUnits(APP.player, props.terrain, recruit)) return
