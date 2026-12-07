@@ -78,6 +78,9 @@ export default defineConfig({
     environment: 'happy-dom',
     include: ['src/**/*.test.ts'],
     setupFiles: ['src/__tests__/setup.ts'],
+    // one happy-dom per worker instead of one per file; each test file keeps
+    // its own VM context, so nothing leaks between files
+    pool: 'vmThreads',
   },
   build: {
     emptyOutDir: true,
