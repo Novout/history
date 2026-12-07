@@ -71,6 +71,23 @@
       </div>
 
       <div class="flex flex-col gap-1">
+        <H3>Cultura</H3>
+        <p class="text-sm opacity-80">
+          Adote todas as culturas e depois junte {{ VICTORY.cultureGoal }} de
+          cultura.
+        </p>
+        <p data-victory="culture">
+          Culturas:
+          <b>{{ me.cultures?.length ?? 0 }}/{{ totalCultures }}</b> · Cultura
+          guardada:
+          <b>{{ Math.floor(me.culture ?? 0) }}/{{ VICTORY.cultureGoal }}</b>
+        </p>
+        <p v-if="missingCultures" class="text-xs opacity-70">
+          Faltam: {{ missingCultures }}.
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-1">
         <H3>Conquista</H3>
         <p class="text-sm opacity-80">Seja o último império de pé.</p>
         <p>
@@ -93,7 +110,8 @@
             Ascensão {{ victory.getLevel(rival) }}/{{
               VICTORY.science.levels
             }}
-            · {{ Math.floor(rival.gold ?? 0) }} de ouro
+            · {{ Math.floor(rival.gold ?? 0) }} de ouro ·
+            {{ rival.cultures?.length ?? 0 }}/{{ totalCultures }} culturas
           </span>
         </div>
       </div>
@@ -105,6 +123,7 @@
   import { computed } from 'vue'
   import { useApplicationStore } from '../store/application'
   import { useTechnology } from '../use/technology'
+  import { useCulture } from '../use/culture'
   import { useVictory, VICTORY } from '../use/victory'
 
   const APP = useApplicationStore()
@@ -131,6 +150,14 @@
         (e) =>
           e.name === me.value?.name || me.value?.players.known.includes(e.name)
       ) ?? []
+  )
+
+  const totalCultures = useCulture().getCultures().length
+  const missingCultures = computed(() =>
+    victory
+      .getMissingCultures(me.value)
+      .map((c) => c.name)
+      .join(', ')
   )
 
   const standing = computed(() => APP.IA.filter((p) => p.isAlive).length)

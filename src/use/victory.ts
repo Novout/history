@@ -7,6 +7,7 @@ import { HistoryPlayer } from '../types/player'
 import { HistoryTechnologyId } from '../types/technology'
 import { useEvents } from './events'
 import { useNation } from './nation'
+import { useCulture } from './culture'
 import { usePlayer } from './player'
 import { useReligion } from './religion'
 import { useTechnology } from './technology'
@@ -157,6 +158,33 @@ export const useVictory = () => {
     )
   }
 
+  /** The cultures the player still has to adopt. */
+  const getMissingCultures = (p: HistoryPlayer | null | undefined) =>
+    useCulture()
+      .getCultures()
+      .filter((c) => !useCulture().hasCulture(p, c.id))
+
+  /**
+   * Whether the player's culture has won: every culture adopted and, after
+   * that, `cultureGoal` culture saved up.
+   */
+  const hasCultureVictory = (p: HistoryPlayer) =>
+    isContender(p) &&
+    getMissingCultures(p).length === 0 &&
+    (p.culture ?? 0) >= VICTORY.cultureGoal
+
+  /** The human hears of a rival with every culture: only the stock is left. */
+  const warnCulture = (players: HistoryPlayer[]) =>
+    players
+      .filter(
+        (p) => p.name !== APP.player?.name && getMissingCultures(p).length === 0
+      )
+      .forEach((p) =>
+        useToast().warning(
+          `${p.name} adotou todas as culturas: ${Math.floor(p.culture ?? 0)}/${VICTORY.cultureGoal} para a vitória cultural!`
+        )
+      )
+
   /** The human hears of a rival faith one empire short of winning. */
   const warnFaith = (players: HistoryPlayer[]) =>
     players
@@ -188,7 +216,12 @@ export const useVictory = () => {
 
     if (prophet) return declare(prophet, 'religion')
 
+    const cultured = players.find(hasCultureVictory)
+
+    if (cultured) return declare(cultured, 'culture')
+
     warnFaith(players)
+    warnCulture(players)
   }
 
   return {
@@ -201,6 +234,8 @@ export const useVictory = () => {
     hasEconomy,
     getFaith,
     hasFaith,
+    getMissingCultures,
+    hasCultureVictory,
     checkVictories,
     declare,
   }

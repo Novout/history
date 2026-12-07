@@ -4,8 +4,9 @@ import { HistoryIADifficulty } from './ia'
 import type { HistoryRates } from '../use/rates'
 
 /** How the game ended for the human player. */
-/** How a game was won: last empire standing, gold, the final technology or faith. */
-export type HistoryVictoryType = 'conquest' | 'economy' | 'science' | 'religion'
+/** How a game was won: last empire standing, gold, the final technology, faith or culture. */
+export type HistoryVictoryType =
+  'conquest' | 'economy' | 'science' | 'religion' | 'culture'
 
 export interface HistoryGameResult {
   outcome: 'victory' | 'defeat'

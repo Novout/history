@@ -151,6 +151,8 @@
     if (!r) return ''
     const winner = r.winner ?? APP.player?.name
 
+    if (r.type === 'culture')
+      return `${winner} venceu pela cultura, com todas as culturas adotadas e ${VICTORY.cultureGoal} de cultura, na rodada ${r.round}.`
     if (r.type === 'religion')
       return `${winner} venceu pela religião, levando a sua fé à maioria das cidades de todos os impérios, na rodada ${r.round}.`
     if (r.type === 'economy')

@@ -3,6 +3,7 @@ import { useToast } from 'vue-toastification'
 import { useApplicationStore } from '../store/application'
 import { useCycleState } from '../store/cycle'
 import { useIA } from '../use/ia'
+import { useCulture } from '../use/culture'
 import { useReligion } from '../use/religion'
 import { useTechnology } from '../use/technology'
 import { useVictory, VICTORY } from '../use/victory'
@@ -280,5 +281,50 @@ describe('religious victory', () => {
       winner: 'Rival',
       type: 'religion',
     })
+  })
+})
+
+describe('cultural victory', () => {
+  const all = () =>
+    useCulture()
+      .getCultures()
+      .map((c) => c.id)
+
+  it('needs every culture and then the culture saved up', () => {
+    me.culture = VICTORY.cultureGoal
+    me.cultures = all().slice(1)
+    expect(useVictory().hasCultureVictory(me)).toBe(false)
+
+    me.cultures = all()
+    me.culture = VICTORY.cultureGoal - 1
+    expect(useVictory().hasCultureVictory(me)).toBe(false)
+
+    me.culture = VICTORY.cultureGoal
+    expect(useVictory().hasCultureVictory(me)).toBe(true)
+  })
+
+  it('ends the game, for or against the human', () => {
+    rival.cultures = all()
+    rival.culture = VICTORY.cultureGoal
+
+    useVictory().checkVictories()
+
+    expect(CYCLE().result).toMatchObject({
+      outcome: 'defeat',
+      winner: 'Rival',
+      type: 'culture',
+    })
+  })
+
+  it('warns when a rival has every culture', () => {
+    rival.cultures = all()
+    rival.culture = 10
+
+    useVictory().checkVictories()
+
+    expect(CYCLE().result).toBeFalsy()
+    expect(useToast().warning).toHaveBeenCalledWith(
+      expect.stringContaining(`10/${VICTORY.cultureGoal}`)
+    )
   })
 })
