@@ -21,6 +21,7 @@ export type HistoryTerrainStructure =
   | 'military_center'
   | 'military_academy'
   | 'quarry'
+  | 'theater'
 export type HistoryTerrainGenerate =
   'pangea' | 'continents' | 'archipelago' | 'world'
 

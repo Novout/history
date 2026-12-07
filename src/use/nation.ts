@@ -15,6 +15,8 @@ import {
 } from '../types/map'
 import { useTechnology } from './technology'
 import LEADERS_DEFINE from '../defines/leaders.json'
+import CULTURES_DEFINE from '../defines/cultures.json'
+import { HistoryCulture } from '../types/culture'
 import { HistoryLeader, HistoryLeaderId } from '../types/leader'
 
 const NATIONS = NATIONS_DEFINE as HistoryNation[]
@@ -59,11 +61,22 @@ export const useNation = () => {
     p: HistoryPlayer | null | undefined,
     type: HistoryNationBonusType
   ): HistoryNationBonus[] =>
-    // the nation's and the leader's: every rule reads them together
+    // the nation's, the leader's and the cultures': every rule reads them
+    // together
     [
       ...(getNation(p?.nation)?.bonuses ?? []),
       ...(getLeader(p?.leader)?.bonuses ?? []),
+      ...getCultureBonuses(p),
     ].filter((b) => b.type === type)
+
+  const getCultureBonuses = (
+    p: HistoryPlayer | null | undefined
+  ): HistoryNationBonus[] =>
+    (p?.cultures ?? []).flatMap(
+      (id) =>
+        (CULTURES_DEFINE.cultures as HistoryCulture[]).find((c) => c.id === id)
+          ?.bonuses ?? []
+    )
 
   const getLeaders = (): HistoryLeader[] => LEADERS
 
@@ -196,6 +209,8 @@ export const useNation = () => {
     getLeader,
     getRandomLeaderId,
     applyLeader,
+    applyStats,
+    getCultureBonuses,
     getStartTerrain,
     canColonizeWater,
     getTerrainYield,

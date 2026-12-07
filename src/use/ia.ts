@@ -29,6 +29,7 @@ import { useBattle } from './battle'
 import { GOLD_DEFINE, useGold } from './gold'
 import { useConstruction } from './construction'
 import { useMarvels } from './marvels'
+import { useCulture } from './culture'
 import { useVictory, VICTORY } from './victory'
 import { useNaturals } from './naturals'
 import { RELIGION, useReligion } from './religion'
@@ -571,6 +572,45 @@ export const useIA = () => {
     }
   }
 
+  /** One Teatro, for culture, on its poorest free land that fits. */
+  const buildTheater = (
+    p: HistoryPlayer,
+    personality: HistoryIAPersonality
+  ) => {
+    const land = player.getTerritories(p)
+
+    if (
+      land.some(
+        (t) => t.structure === 'theater' || t.construction?.type === 'theater'
+      )
+    )
+      return
+
+    const spot = getColonizeSpot(p)
+    const [terrain] = land
+      .filter(
+        (t) =>
+          !t.city &&
+          !t.structure &&
+          !t.construction &&
+          !t.wonder &&
+          !t.marvel &&
+          !t.natural &&
+          t.id !== spot?.id &&
+          defines.getStructureDefine('theater').isBuildable.includes(t.type)
+      )
+      .sort((a, b) => getTerrainValue(a) - getTerrainValue(b))
+
+    if (!terrain) return
+
+    const { food, production } = player.getStructureCost('theater', p)
+
+    if (!canAfford(p, personality, food, production, true)) return
+    if (!canKeepUpStructure(p, 'theater')) return
+
+    APP.setStructure(p, 'theater', terrain)
+  }
+
   const buildStructures = (
     p: HistoryPlayer,
     personality: HistoryIAPersonality
@@ -1018,6 +1058,10 @@ export const useIA = () => {
     const technology = useTechnology()
 
     RESEARCH_ORDER.forEach((id) => technology.research(p, id))
+    // cultures: whatever it can already adopt
+    useCulture()
+      .getCultures()
+      .forEach((c) => useCulture().adopt(p, c.id))
     // and the final one, for the science victory
     useVictory().researchFinal(p)
   }
@@ -1071,6 +1115,7 @@ export const useIA = () => {
     colonize(p, personality)
     buildNeededStructures(p, personality)
     buildStructures(p, personality)
+    buildTheater(p, personality)
     buildMarvel(p, personality)
     spendGold(p, threatened)
     upgradeTownHall(p, personality)
@@ -1103,6 +1148,7 @@ export const useIA = () => {
     retreatLostBattles,
     spendGold,
     buildStructures,
+    buildTheater,
     buildMarvel,
     manageReligion,
     upgradeTownHall,

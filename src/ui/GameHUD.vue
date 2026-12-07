@@ -25,6 +25,7 @@
       <GameHUDEventNotice />
       <GameHUDResearchNotice />
       <GameHUDTechnology />
+      <GameHUDCulture />
       <GameHUDReligion />
       <GameHUDVictory />
     </div>

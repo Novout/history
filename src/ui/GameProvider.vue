@@ -6,6 +6,7 @@
   <GameTechnologies v-else-if="APP.absolute.technologies" />
   <GameReligion v-else-if="APP.absolute.religion" />
   <GameVictories v-else-if="APP.absolute.victory" />
+  <GameCultures v-else-if="APP.absolute.culture" />
   <!-- last, so it sits above the HUD -->
   <GameOver />
 </template>
@@ -29,6 +30,7 @@
 
       APP.absolute.religion = false
       APP.absolute.victory = false
+      APP.absolute.culture = false
     }
   )
 </script>

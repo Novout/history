@@ -21,6 +21,7 @@
     APP.absolute.diplomacy = false
     APP.absolute.technologies = false
     APP.absolute.religion = false
+    APP.absolute.culture = false
     APP.absolute.victory = true
   }
 </script>

@@ -1,0 +1,29 @@
+{
+  "perCity": 1,
+  "cultures": [
+    { "id": "oral_tradition", "name": "Tradição Oral", "description": "Histórias contadas ao redor do fogo unem o povo.", "cost": 8, "requires": [], "bonuses": [
+      { "type": "influenceBase", "value": 2, "label": "+2 de influência por rodada" } ] },
+    { "id": "art", "name": "Arte", "description": "Pinturas e esculturas dão identidade às cidades.", "cost": 8, "requires": [], "bonuses": [
+      { "type": "culturePerRound", "value": 2, "label": "+2 de cultura por rodada" } ] },
+    { "id": "warrior_code", "name": "Código Guerreiro", "description": "Servir nas armas é motivo de orgulho.", "cost": 10, "requires": [], "bonuses": [
+      { "type": "militaryCapability", "value": 3, "label": "+3 de capacidade militar" } ] },
+    { "id": "philosophy", "name": "Filosofia", "description": "Perguntar o porquê de tudo afia as mentes.", "cost": 18, "requires": ["oral_tradition"], "bonuses": [
+      { "type": "researchCost", "value": 0.9, "label": "Tecnologias custam 10% menos ciência" } ] },
+    { "id": "music", "name": "Música", "description": "Canções levam o nome do império além das fronteiras.", "cost": 18, "requires": ["art"], "bonuses": [
+      { "type": "multiplier", "resource": "influence", "value": 0.15, "label": "+15% de influência" },
+      { "type": "culturePerRound", "value": 1, "label": "+1 de cultura por rodada" } ] },
+    { "id": "honor", "name": "Honra", "description": "Ninguém recua diante dos companheiros.", "cost": 20, "requires": ["warrior_code"], "bonuses": [
+      { "type": "attack", "value": 1.1, "label": "Tropas causam 10% mais dano" } ] },
+    { "id": "law", "name": "Direito", "description": "Leis escritas permitem governar mais cidades.", "cost": 30, "requires": ["philosophy"], "bonuses": [
+      { "type": "cityLimit", "value": 1, "label": "+1 no limite de cidades" } ] },
+    { "id": "patronage", "name": "Mecenato", "description": "Os ricos pagam artistas, e os artistas atraem riqueza.", "cost": 30, "requires": ["music"], "bonuses": [
+      { "type": "goldPerRound", "value": 3, "label": "+3 de ouro por rodada" },
+      { "type": "tradeRoutes", "value": 1, "label": "+1 rota comercial" } ] },
+    { "id": "renaissance", "name": "Renascimento", "description": "Arte e razão florescem juntas.", "cost": 45, "requires": ["music", "philosophy"], "bonuses": [
+      { "type": "multiplier", "resource": "science", "value": 0.2, "label": "+20% de ciência" },
+      { "type": "culturePerRound", "value": 3, "label": "+3 de cultura por rodada" } ] },
+    { "id": "nationhood", "name": "Identidade Nacional", "description": "Um só povo, uma só bandeira.", "cost": 50, "requires": ["law", "honor"], "bonuses": [
+      { "type": "defense", "value": 0.9, "label": "Tropas recebem 10% menos dano" },
+      { "type": "multiplier", "resource": "production", "value": 0.15, "label": "+15% de produção" } ] }
+  ]
+}

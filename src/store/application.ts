@@ -45,6 +45,7 @@ export const STRUCTURE_TYPES: HistoryTerrainStructure[] = [
   'military_center',
   'military_academy',
   'quarry',
+  'theater',
 ]
 
 export const useApplicationStore = defineStore('application', {
@@ -76,6 +77,7 @@ export const useApplicationStore = defineStore('application', {
       terrainInfo: false,
       diplomacy: false,
       religion: false,
+      culture: false,
       victory: false,
       technologies: false,
     },

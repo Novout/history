@@ -53,6 +53,8 @@ export type HistoryNationBonus = { label: string } & (
   | { type: 'recruitSpeed'; value: number }
   /** Multiplies the influence a conversion costs (a leader's) */
   | { type: 'conversionCost'; value: number }
+  /** Culture every round (a culture's) */
+  | { type: 'culturePerRound'; value: number }
   /** The player may found cities on water hexes */
   | { type: 'colonizeWater' }
   /** The terrain the capital starts on */

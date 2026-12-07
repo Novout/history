@@ -6,6 +6,7 @@
       <IconFarm v-if="terrain.structure === 'farm'" class="w-20 h-20" />
       <IconLumber v-if="terrain.structure === 'lumber'" class="w-20 h-20" />
       <IconQuarry v-if="terrain.structure === 'quarry'" class="w-20 h-20" />
+      <IconTheater v-if="terrain.structure === 'theater'" class="w-20 h-20" />
       <IconFishery v-if="terrain.structure === 'fishery'" class="w-20 h-20" />
       <IconAcademy v-if="terrain.structure === 'academy'" class="w-20 h-20" />
       <IconAltar v-if="terrain.structure === 'altar'" class="w-20 h-20" />

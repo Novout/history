@@ -80,6 +80,7 @@
   import IconMilitaryCenter from '../icons/IconMilitaryCenter.vue'
   import IconMilitaryAcademy from '../icons/IconMilitaryAcademy.vue'
   import IconQuarry from '../icons/IconQuarry.vue'
+  import IconTheater from '../icons/IconTheater.vue'
 
   const ICONS: Record<HistoryTerrainStructure, unknown> = {
     farm: IconFarm,
@@ -91,6 +92,7 @@
     military_center: IconMilitaryCenter,
     military_academy: IconMilitaryAcademy,
     quarry: IconQuarry,
+    theater: IconTheater,
   }
 
   const APP = useApplicationStore()

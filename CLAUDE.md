@@ -203,6 +203,12 @@ Drawing (`src/use/wrap.ts`, on the Pixi ticker): there is one set of hexes; each
 - Research notice: at the start of each round (`game.next`, after `round++`) `checkResearchNotice()` compares `getAffordable(player)` with the last round's (`APP.research.affordable`); technologies that just became affordable join `APP.research.notice`, shown by `GameHUDResearchNotice.vue` above the Tecnologias button. Opening the technologies (the notice or the button) or its "×" dismisses it; a researched or no longer affordable technology leaves it. What is affordable when a game starts or is restored is not news.
 - IA: `researchTechnologies` (each turn, after upkeep) buys what it can afford in `RESEARCH_ORDER`; recruiting and building skip what is locked.
 
+## Culture
+`src/use/culture.ts`, the tree in `src/defines/cultures.json` (`HistoryCulture`, `src/types/culture.ts`). Culture is its own stock (`player.culture`, adopted ones in `player.cultures`; saved with the player). Income each round (`getIncome`, added in `game.runActions`, scaled by the IA difficulty): `perCity` (1) per city, the buildings' `culture` and `culturePerRound` bonuses. `adopt` pays a culture once its `requires` are adopted. A culture's bonuses are written like a nation's (`HistoryNationBonus`): `useNation().getBonuses` reads nation, leader and cultures together and `applyStats` applies the stat ones at adoption, so every rule works without more code; `breakdown.ts` lists the cultures' share apart.
+- The **Teatro** (`theater`, `buildings/theater.json`: +3 culture, no technology, 15 food and 25 production, on land) is the culture building; badge from `ui/icons/IconTheater.vue`.
+- UI: `hud/GameHUDCulture.vue` (stock, income, how many can be adopted) opens `GameCultures.vue` (`APP.absolute.culture`), one column per tier.
+- IA: `buildTheater` keeps one Teatro; `researchTechnologies` also adopts every culture it can.
+
 ## Player levels
 The player's XP is kept between games in `useProfileStore` (`src/store/profile.ts`), saved in localStorage under `history:profile` (`history:profile:dev` in dev, so dev play never touches it); it is not reset with a game. Logic in `src/use/profile.ts`, numbers in `src/defines/levels.json`.
 - Levels: `getLevel(xp)`; level L needs `firstLevelXp + (L - 1) × levelXpStep` more XP.

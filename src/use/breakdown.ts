@@ -82,17 +82,25 @@ export const useBreakdown = () => {
       0
     )
 
-  /** A stat split in the nation's part and the leader's. */
+  /** What the adopted cultures add of an additive bonus. */
+  const fromCultures = (p: HistoryPlayer, type: string) =>
+    nation
+      .getCultureBonuses(p)
+      .reduce((s, b) => (b.type === type && 'value' in b ? s + b.value : s), 0)
+
+  /** A stat split in the nation's part, the leader's and the cultures'. */
   const split = (
     p: HistoryPlayer,
     type: HistoryNationBonusType,
     total: number = nation.getBonus(p, type)
   ): HistoryBreakdownLine[] => {
     const leader = fromLeader(p, type)
+    const cultures = fromCultures(p, type)
 
     return [
-      { label: `Nação ${nationName(p)}`, value: total - leader },
+      { label: `Nação ${nationName(p)}`, value: total - leader - cultures },
       { label: `Líder ${leaderName(p)}`, value: leader },
+      { label: 'Culturas', value: cultures },
     ]
   }
 
@@ -199,8 +207,19 @@ export const useBreakdown = () => {
         b.type === 'multiplier' && b.resource === resource ? s + b.value : s,
       0
     )
+    const cultures = nation
+      .getCultureBonuses(p)
+      .reduce(
+        (s, b) =>
+          b.type === 'multiplier' && b.resource === resource ? s + b.value : s,
+        0
+      )
     const rest =
-      own - fromNation - leader - techs.reduce((s, t) => s + t.value, 0)
+      own -
+      fromNation -
+      leader -
+      cultures -
+      techs.reduce((s, t) => s + t.value, 0)
     const buildings = player.getMultiplier(p, resource) - 1 - own
     const line = (label: string, share: number) => ({
       label: `${label} (${share > 0 ? '+' : ''}${Math.round(share * 100)}%)`,
@@ -210,6 +229,7 @@ export const useBreakdown = () => {
     return [
       line(`Nação ${nationName(p)}`, fromNation),
       line(`Líder ${leaderName(p)}`, leader),
+      line('Culturas', cultures),
       ...techs.map((t) => line(`Tecnologia ${t.name}`, t.value)),
       line('Outros bônus', rest),
       line('Construções (Academia)', buildings),
@@ -283,10 +303,7 @@ export const useBreakdown = () => {
     const gold = useGold()
     const incoming: HistoryBreakdownLine[] = [
       { label: 'Base do império', value: GOLD_DEFINE.basePerRound },
-      {
-        label: `Líder ${leaderName(p)}`,
-        value: nation.getBonus(p, 'goldPerRound'),
-      },
+      ...split(p, 'goldPerRound'),
       { label: 'Rotas comerciais', value: useTrade().getTradeBonus(p).gold },
       { label: 'Construções (Mercado)', value: gold.getStructureGold(p) },
       ...extras(p, 'gold'),

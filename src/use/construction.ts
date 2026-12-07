@@ -25,6 +25,7 @@ export const STRUCTURE_NAMES: Record<
   military_center: 'Centro Militar',
   military_academy: 'Academia Militar',
   quarry: 'Pedreira',
+  theater: 'Teatro',
 }
 
 /**

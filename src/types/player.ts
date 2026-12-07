@@ -1,4 +1,5 @@
 import type { HistoryLeaderId } from './leader'
+import type { HistoryCultureId } from './culture'
 import { HistoryResources } from './map'
 import { HistoryNationId } from './nation'
 import { HistoryTechnologyId } from './technology'
@@ -40,6 +41,9 @@ export interface HistoryPlayer {
   nation?: HistoryNationId
   /** Historical leader, with its two bonuses */
   leader?: HistoryLeaderId
+  /** Culture stock and the cultures adopted (src/use/culture.ts) */
+  culture?: number
+  cultures?: HistoryCultureId[]
   /** Round the player lost its last city */
   defeatedRound?: number
   /** Technologies researched */

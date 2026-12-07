@@ -27,6 +27,7 @@ const STRUCTURES = {
     rim: '#e0a040',
   },
   quarry: { icon: 'IconQuarry', fill: '#55504a', rim: '#d6d0c4' },
+  theater: { icon: 'IconTheater', fill: '#7a1f5c', rim: '#f0a0d0' },
 }
 
 fs.mkdirSync(out, { recursive: true })

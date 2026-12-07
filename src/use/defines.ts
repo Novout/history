@@ -15,6 +15,7 @@ import DESERT_DEFINE from '../defines/terrain/desert.json'
 import MOUNTAIN_DEFINE from '../defines/terrain/mountain.json'
 import STONE_DEFINE from '../defines/terrain/stone.json'
 import QUARRY_DEFINE from '../defines/buildings/quarry.json'
+import THEATER_DEFINE from '../defines/buildings/theater.json'
 import SNOW_DEFINE from '../defines/terrain/snow.json'
 import FARM_DEFINE from '../defines/buildings/farm.json'
 import LUMBER_DEFINE from '../defines/buildings/lumber.json'
@@ -127,6 +128,8 @@ export const useDefines = () => {
         return MILITARY_ACADEMY_DEFINE
       case 'quarry':
         return QUARRY_DEFINE
+      case 'theater':
+        return THEATER_DEFINE
     }
   }
 

@@ -26,6 +26,7 @@ import { BARBARIAN_COLOR, getDistinctColor } from './colors'
 import { useHandicap } from './handicap'
 import { useVictory } from './victory'
 import { useRandomEvents } from './randomEvents'
+import { useCulture } from './culture'
 
 export const useGame = () => {
   const APP = useApplicationStore()
@@ -244,6 +245,7 @@ export const useGame = () => {
     p.resources.production += scaleGain(p, player.getProduction(p))
     p.resources.influence += scaleGain(p, player.getInfluence(p))
     p.resources.science += scaleGain(p, player.getScience(p))
+    p.culture = (p.culture ?? 0) + scaleGain(p, useCulture().getIncome(p))
     // trade, wonders and the base, minus building upkeep (never below 0)
     useGold().collectGold(p)
   }

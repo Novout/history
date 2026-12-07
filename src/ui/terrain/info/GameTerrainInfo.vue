@@ -419,6 +419,52 @@
               </p>
             </div>
             <div
+              v-if="THEATER_DEFINE.isBuildable.includes(terrain.type)"
+              class="flex flex-wrap items-center gap-2 mt-5"
+              :class="
+                lockedBy('theater') ? 'opacity-50 pointer-events-none' : ''
+              "
+            >
+              <IconTheater class="w-8 h-8" />
+              <Button
+                :disabled="!!lacks('theater')"
+                @click="APP.setStructure(APP.player, 'theater', terrain)"
+                >Teatro</Button
+              >
+              <Food data-cost-food="theater"
+                ><span :class="lackClass('theater', 'food')">{{
+                  player.getStructureCost('theater', APP.player).food
+                }}</span></Food
+              >
+              <Production data-cost-production="theater"
+                ><span :class="lackClass('theater', 'production')">{{
+                  player.getStructureCost('theater', APP.player).production
+                }}</span></Production
+              >
+              <Button
+                class="!py-1 !px-2"
+                :data-buy="'theater'"
+                title="Comprar com ouro"
+                @click="buy('theater')"
+                ><Gold>{{
+                  gold.getStructureGoldCost('theater', APP.player)
+                }}</Gold></Button
+              >
+              <span class="text-xs opacity-80" data-build-rounds="theater"
+                >⏳ {{ buildRounds('theater') }}</span
+              >
+              <p v-if="lockedBy('theater')" class="w-full text-xs">
+                Requer a tecnologia {{ lockedBy('theater') }}
+              </p>
+              <p
+                v-else-if="lacks('theater')"
+                class="w-full text-xs font-bold text-red-400"
+                data-lacks="theater"
+              >
+                Falta {{ lacksText('theater') }}
+              </p>
+            </div>
+            <div
               v-if="QUARRY_DEFINE.isBuildable.includes(terrain.type)"
               class="flex flex-wrap items-center gap-2 mt-5"
               :class="
@@ -839,6 +885,11 @@
               :define="LUMBER_DEFINE"
             />
             <GameTerrainInfoStructureItem
+              v-if="terrain.structure === 'theater'"
+              :terrain="terrain"
+              :define="THEATER_DEFINE"
+            />
+            <GameTerrainInfoStructureItem
               v-if="terrain.structure === 'quarry'"
               :terrain="terrain"
               :define="QUARRY_DEFINE"
@@ -898,6 +949,7 @@
   import FARM_DEFINE from '../../../defines/buildings/farm.json'
   import LUMBER_DEFINE from '../../../defines/buildings/lumber.json'
   import QUARRY_DEFINE from '../../../defines/buildings/quarry.json'
+  import THEATER_DEFINE from '../../../defines/buildings/theater.json'
   import FISHERY_DEFINE from '../../../defines/buildings/fishery.json'
   import ACADEMY_DEFINE from '../../../defines/buildings/academy.json'
   import ALTAR_DEFINE from '../../../defines/buildings/altar.json'
