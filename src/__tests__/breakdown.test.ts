@@ -5,6 +5,7 @@ import { HistoryHeaderStat, useBreakdown } from '../use/breakdown'
 import { useNation } from '../use/nation'
 import { usePlayer } from '../use/player'
 import { useGold } from '../use/gold'
+import { useCulture } from '../use/culture'
 import { useTechnology } from '../use/technology'
 import { useTrade } from '../use/trade'
 import { DEFAULT_RATES } from '../use/rates'
@@ -71,6 +72,7 @@ const check = () => {
   expect(total('gold')).toBeCloseTo(useGold().getGoldIncome(me))
   expect(total('military')).toBeCloseTo(usePlayer().getMilitaryCapacity(me))
   expect(total('city')).toBe(me.cityLimit)
+  expect(total('culture')).toBe(useCulture().getIncome(me))
   expect(total('trade')).toBe(useTrade().getRouteLimit(me))
 }
 

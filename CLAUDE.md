@@ -206,7 +206,7 @@ Drawing (`src/use/wrap.ts`, on the Pixi ticker): there is one set of hexes; each
 ## Culture
 `src/use/culture.ts`, the tree in `src/defines/cultures.json` (`HistoryCulture`, `src/types/culture.ts`). Culture is its own stock (`player.culture`, adopted ones in `player.cultures`; saved with the player). Income each round (`getIncome`, added in `game.runActions`, scaled by the IA difficulty): `perCity` (1) per city, the buildings' `culture` and `culturePerRound` bonuses. `adopt` pays a culture once its `requires` are adopted. A culture's bonuses are written like a nation's (`HistoryNationBonus`): `useNation().getBonuses` reads nation, leader and cultures together and `applyStats` applies the stat ones at adoption, so every rule works without more code; `breakdown.ts` lists the cultures' share apart.
 - The **Teatro** (`theater`, `buildings/theater.json`: +3 culture, no technology, 15 food and 25 production, on land) is the culture building; badge from `ui/icons/IconTheater.vue`.
-- UI: `hud/GameHUDCulture.vue` (stock, income, how many can be adopted) opens `GameCultures.vue` (`APP.absolute.culture`), one column per tier.
+- UI: the top resource bar shows the stock and income (`material/Culture.vue`, `icons/IconCulture.vue`, with its tooltip); `hud/GameHUDCulture.vue` (stock, income, how many can be adopted) opens `GameCultures.vue` (`APP.absolute.culture`), one column per tier.
 - IA: `buildTheater` keeps one Teatro; `researchTechnologies` also adopts every culture it can.
 
 ## Player levels

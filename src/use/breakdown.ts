@@ -16,6 +16,7 @@ import { useRecruit } from './recruit'
 import { useReligion } from './religion'
 import { useTechnology } from './technology'
 import { useTrade } from './trade'
+import { useCulture } from './culture'
 import { VICTORY } from './victory'
 import { useWonders } from './wonders'
 
@@ -25,6 +26,7 @@ export type HistoryHeaderStat =
   | 'trade'
   | 'military'
   | 'science'
+  | 'culture'
   | 'food'
   | 'production'
   | 'gold'
@@ -50,6 +52,7 @@ const TITLES: Record<HistoryHeaderStat, string> = {
   trade: 'Limite de rotas comerciais',
   military: 'Capacidade militar',
   science: 'Ciência por rodada',
+  culture: 'Cultura por rodada',
   food: 'Comida por rodada',
   production: 'Produção por rodada',
   gold: 'Ouro por rodada',
@@ -414,6 +417,18 @@ export const useBreakdown = () => {
               ? player.getProduction(p)
               : player.getScience(p)
         break
+      case 'culture': {
+        const sources = useCulture().getSources(p)
+
+        lines = [
+          { label: 'Cidades', value: sources.cities },
+          { label: 'Construções (Teatro)', value: sources.buildings },
+          // culture bonuses from the cultures themselves
+          { label: 'Culturas', value: sources.cultures },
+        ]
+        total = useCulture().getIncome(p)
+        break
+      }
       case 'influence':
         lines = influenceLines(p)
         total = player.getInfluence(p)
