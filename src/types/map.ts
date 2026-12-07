@@ -1,5 +1,6 @@
 import { HistoryUnit } from './units'
 import type { HistoryMarvelId } from './marvel'
+import type { HistoryNaturalId } from './natural'
 
 export type HistoryTerrainType =
   'forest' | 'plain' | 'water' | 'snow' | 'tundra' | 'desert' | 'mountain'
@@ -84,6 +85,8 @@ export interface HistoryTerrain {
   fragment?: boolean
   /** Ids of the hexes the river that runs through this hex joins (src/use/rivers.ts) */
   river?: number[]
+  /** Natural resource on the hex (src/use/naturals.ts) */
+  natural?: HistoryNaturalId
 }
 
 /** A building being built: work done so far and work it needs. */

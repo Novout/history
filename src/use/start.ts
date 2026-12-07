@@ -11,6 +11,7 @@ import { HistorySave, useSave } from './save'
 import { useGlobalStore } from '../store/global'
 import { useProfile } from './profile'
 import { useMarvels } from './marvels'
+import { useNaturals } from './naturals'
 import { useProfileStore } from '../store/profile'
 import { useToast } from 'vue-toastification'
 import { isMobileScreen } from './screen'
@@ -70,6 +71,13 @@ export const useStart = () => {
       { alias: 'icon_camp', src: '/icons/camp.svg' },
       { alias: 'icon_wonder', src: '/icons/wonder.svg' },
       { alias: 'icon_fragment', src: '/icons/fragment.svg' },
+      // natural resources (public/icons/naturals)
+      ...useNaturals()
+        .getNaturals()
+        .map((n) => ({
+          alias: `natural_${n.id}`,
+          src: `/icons/naturals/${n.id}.svg`,
+        })),
       // one badge per marvel (public/icons/marvels)
       ...useMarvels()
         .getMarvels()

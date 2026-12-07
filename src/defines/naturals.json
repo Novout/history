@@ -1,0 +1,17 @@
+{
+  "share": 0.08,
+  "min": 2,
+  "resources": [
+    { "id": "oud", "name": "Oud", "description": "Madeira rara e perfumada, disputada por reis.", "terrain": ["forest"], "structures": ["lumber"], "bonuses": [{ "resource": "gold", "value": 2 }, { "resource": "influence", "value": 2 }] },
+    { "id": "spices", "name": "Especiarias", "description": "Temperos que valem o peso em ouro.", "terrain": ["forest"], "structures": ["lumber"], "bonuses": [{ "resource": "gold", "value": 3 }] },
+    { "id": "golden_wheat", "name": "Trigo Dourado", "description": "Uma espiga farta que alimenta cidades inteiras.", "terrain": ["plain"], "structures": ["farm"], "bonuses": [{ "resource": "food", "value": 4 }] },
+    { "id": "horses", "name": "Cavalos", "description": "Manadas selvagens que engrossam o exército.", "terrain": ["plain"], "structures": ["farm"], "bonuses": [{ "resource": "militaryCapacity", "value": 4 }] },
+    { "id": "papyrus", "name": "Papiro", "description": "Juncos que viram páginas e guardam o saber.", "terrain": ["plain"], "structures": ["farm", "academy"], "bonuses": [{ "resource": "science", "value": 3 }] },
+    { "id": "marble", "name": "Mármore", "description": "Pedra nobre para templos e estátuas.", "terrain": ["plain", "tundra"], "structures": ["altar"], "bonuses": [{ "resource": "influence", "value": 3 }, { "resource": "production", "value": 1 }] },
+    { "id": "iron", "name": "Ferro", "description": "Veios de ferro para armas e ferramentas.", "terrain": ["tundra", "desert"], "structures": ["military_center", "military_academy"], "bonuses": [{ "resource": "production", "value": 3 }, { "resource": "militaryCapacity", "value": 2 }] },
+    { "id": "incense", "name": "Incenso", "description": "Resina queimada em todos os altares do mundo.", "terrain": ["desert"], "structures": ["altar"], "bonuses": [{ "resource": "influence", "value": 4 }] },
+    { "id": "gems", "name": "Gemas", "description": "Pedras preciosas que enchem os cofres.", "terrain": ["desert", "tundra"], "structures": ["market"], "bonuses": [{ "resource": "gold", "value": 4 }] },
+    { "id": "pearls", "name": "Pérolas", "description": "Mergulhadores buscam joias no fundo do mar.", "terrain": ["water"], "structures": ["fishery"], "bonuses": [{ "resource": "gold", "value": 4 }] },
+    { "id": "shoal", "name": "Cardume", "description": "Águas fervilhando de peixes.", "terrain": ["water"], "structures": ["fishery"], "bonuses": [{ "resource": "food", "value": 4 }] }
+  ]
+}

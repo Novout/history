@@ -37,6 +37,7 @@
             </p>
           </div>
           <GameTerrainInfoWonder :terrain="terrain" />
+          <GameTerrainInfoNatural :terrain="terrain" />
           <GameTerrainInfoMarvels v-if="terrain.marvel" :terrain="terrain" />
           <div v-if="terrain.city" class="flex flex-col w-full gap-2">
             <input

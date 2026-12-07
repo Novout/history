@@ -29,6 +29,7 @@ import { useBattle } from './battle'
 import { GOLD_DEFINE, useGold } from './gold'
 import { useConstruction } from './construction'
 import { useMarvels } from './marvels'
+import { useNaturals } from './naturals'
 import { RELIGION, useReligion } from './religion'
 
 type SquadUnitType = 'spearman' | 'archer' | 'catapult' | 'dragon'
@@ -183,7 +184,9 @@ export const useIA = () => {
     terrain.resources.influence +
     (terrain.isColonizable ? 1 : 0) +
     // a wonder pays every round: worth more than any plain land
-    (terrain.wonder ? 20 : 0)
+    (terrain.wonder ? 20 : 0) +
+    // a natural resource pays once its building stands
+    (terrain.natural ? 8 : 0)
 
   const byBestValue = (a: HistoryTerrain, b: HistoryTerrain) =>
     getTerrainValue(b) - getTerrainValue(a)
@@ -587,7 +590,14 @@ export const useIA = () => {
       .sort(byBestValue)
 
     for (const terrain of free) {
-      const type = STRUCTURE_BY_TERRAIN[terrain.type]
+      // a hex with a natural resource gets the building that extracts it
+      const type =
+        useNaturals().getExtractor(
+          terrain,
+          (s) =>
+            defines.getStructureDefine(s).isBuildable.includes(terrain.type) &&
+            useTechnology().isUnlocked(p, { kind: 'structure', id: s })
+        ) ?? STRUCTURE_BY_TERRAIN[terrain.type]
 
       if (!type) continue
       if (!useTechnology().isUnlocked(p, { kind: 'structure', id: type }))

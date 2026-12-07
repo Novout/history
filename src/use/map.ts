@@ -26,6 +26,7 @@ import MIXES_DEFINE from '../defines/terrain/generate/mixes.json'
 import { MAP_SIZES } from '../store/options'
 import { useWonders } from './wonders'
 import { useFragments } from './fragments'
+import { useNaturals } from './naturals'
 import { RIVER_FOOD_BONUS, useRivers } from './rivers'
 import { useWrap } from './wrap'
 import { BARBARIAN_MARK } from './colors'
@@ -341,6 +342,23 @@ export const useMap = () => {
 
     badge.addChild(icon)
     badge.addChild(name)
+    target.addChild(badge)
+  }
+
+  /** A natural resource: its icon low on the right of the hex. */
+  const drawNatural = (target: HistoryContainer, id: string) => {
+    const badge = new Container() as HistoryContainer
+    badge.type = 'natural'
+    badge.eventMode = 'none'
+
+    const icon = Sprite.from(`natural_${id}`)
+    icon.anchor.set(0.5)
+    icon.width = 46
+    icon.height = 46
+    icon.x = 38
+    icon.y = 22
+
+    badge.addChild(icon)
     target.addChild(badge)
   }
 
@@ -753,6 +771,14 @@ export const useMap = () => {
       .filter((t) => t.wonder)
       .forEach((t) => drawWonder(terrain.children[t.id] as HistoryContainer, t))
 
+    // natural resources: the same
+    if (!saved) useNaturals().placeNaturals(APP.terrain)
+    APP.terrain
+      .filter((t) => t.natural)
+      .forEach((t) =>
+        drawNatural(terrain.children[t.id] as HistoryContainer, t.natural!)
+      )
+
     // fragments: scattered on a new map, kept from a saved one
     if (!saved) useFragments().placeFragments(APP.terrain)
     APP.terrain
@@ -981,6 +1007,8 @@ export const useMap = () => {
       isAttachable: typeDefine.isAttachable,
       isSpecialHex: typeDefine.isSpecialHex,
       resources: { ...utils.getRandomInArray(typeDefine.resources) },
+      // a resource of the old terrain is gone with it
+      natural: undefined,
     })
 
     const container = APP.terrainContainer
@@ -1068,6 +1096,7 @@ export const useMap = () => {
     getSize,
     drawWonder,
     drawFragment,
+    drawNatural,
     setHover,
     getTileOrigin,
     pickTexture,

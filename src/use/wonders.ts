@@ -8,6 +8,7 @@ import { useUtils } from './utils'
 import WONDER_LEVELS from '../defines/terrain/generate/wonderLevels.json'
 import { useMarvels } from './marvels'
 import { useReligion } from './religion'
+import { useNaturals } from './naturals'
 
 const WONDERS = WONDERS_DEFINE as HistoryWonder[]
 
@@ -102,7 +103,9 @@ export const useWonders = () => {
       // the marvels the player built (or took) pay the same way, and so
       // does its religion
       useMarvels().getMarvelBonus(p, resource) +
-        useReligion().getReligionBonus(p, resource)
+        useReligion().getReligionBonus(p, resource) +
+        // and the natural resources its buildings extract
+        useNaturals().getNaturalBonus(p, resource)
     )
 
   return {
