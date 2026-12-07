@@ -15,6 +15,7 @@ const TERRAIN_TYPES: HistoryTerrainType[] = [
   'snow',
   'tundra',
   'desert',
+  'mountain',
 ]
 
 afterEach(() => {
@@ -41,33 +42,33 @@ describe('useDefines', () => {
     ).toEqual(['forest', 'plain'])
   })
 
-  it('makes every terrain annexable but water closed to squads', () => {
+  it('makes every terrain but mountains annexable, water and mountains closed', () => {
     const defines = useDefines()
 
     TERRAIN_TYPES.forEach((type) => {
       const define = defines.getTerrainDefine(type)
 
-      expect(define.isAccessible).toBe(type !== 'water')
-      expect(define.isAttachable).toBe(true)
+      expect(define.isAccessible).toBe(type !== 'water' && type !== 'mountain')
+      expect(define.isAttachable).toBe(type !== 'mountain')
     })
   })
 
   it('points textured terrain to its variants in public/textures', () => {
     const defines = useDefines()
 
-    ;(['forest', 'plain', 'snow', 'tundra', 'desert'] as const).forEach(
-      (type) => {
-        const textures = defines.getTerrainTextures(type)
+    ;(
+      ['forest', 'plain', 'snow', 'tundra', 'desert', 'mountain'] as const
+    ).forEach((type) => {
+      const textures = defines.getTerrainTextures(type)
 
-        expect(textures).toHaveLength(8)
-        textures.forEach((texture, i) => {
-          expect(texture).toBe(`/textures/${type}-${i + 1}.svg`)
-          expect(TEXTURE_FILES).toContain(`/public${texture}`)
-        })
-      }
-    )
+      expect(textures).toHaveLength(8)
+      textures.forEach((texture, i) => {
+        expect(texture).toBe(`/textures/${type}-${i + 1}.svg`)
+        expect(TEXTURE_FILES).toContain(`/public${texture}`)
+      })
+    })
     expect(defines.getTerrainTextures('water')).toEqual([])
-    expect(defines.getAllTerrainTextures()).toHaveLength(40)
+    expect(defines.getAllTerrainTextures()).toHaveLength(48)
   })
 
   it('returns the structure and IA definitions', () => {
@@ -135,6 +136,7 @@ describe('useName', () => {
       'Neve',
       'Tundra',
       'Deserto',
+      'Montanha',
     ])
   })
 })

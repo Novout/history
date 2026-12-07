@@ -314,6 +314,8 @@ export const useApplicationStore = defineStore('application', {
         !player ||
         !terrain ||
         (onWater && !waterCity) ||
+        // no city, capital included, ever stands on a mountain
+        terrain.type === 'mountain' ||
         (!terrain.isColonizable && !startsHere && !waterCity) ||
         usePlayer().getCityTerritories(player).length >= player.cityLimit
       )

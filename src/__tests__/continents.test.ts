@@ -74,8 +74,14 @@ describe('continents map', () => {
     expect(useMap().generateType({ x: 3, y: 0 }, sea)).toBe('water')
 
     for (let run = 0; run < 50; run++)
-      expect(['plain', 'forest', 'water', 'tundra', 'snow', 'desert']).toContain(
-        useMap().generateType({ x: 0, y: 3 }, sea)
-      )
+      expect([
+        'plain',
+        'forest',
+        'water',
+        'tundra',
+        'snow',
+        'desert',
+        'mountain',
+      ]).toContain(useMap().generateType({ x: 0, y: 3 }, sea))
   })
 })

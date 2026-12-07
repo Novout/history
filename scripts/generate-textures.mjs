@@ -145,6 +145,20 @@ const cacti = (r, count) =>
 </g>`
   })
 
+/** Rocky peaks with snow caps, back to front. */
+const peaks = (r, count) =>
+  spread(r, count, 52, 24)
+    .sort((a, b) => a.y - b.y)
+    .map(({ x, y }) => {
+      const s = 26 + r() * 20
+      return `<g stroke-linejoin="round">
+<ellipse cx="${f(x)}" cy="${f(y + s * 0.55)}" rx="${f(s * 1.05)}" ry="${f(s * 0.2)}" fill="#4d463d" opacity="0.35"/>
+<path d="M${f(x - s)} ${f(y + s * 0.5)} L${f(x)} ${f(y - s * 0.9)} L${f(x + s)} ${f(y + s * 0.5)} Z" fill="#a89f91" stroke="#4d463d" stroke-width="3"/>
+<path d="M${f(x)} ${f(y - s * 0.9)} L${f(x + s)} ${f(y + s * 0.5)} L${f(x + s * 0.15)} ${f(y + s * 0.5)} Z" fill="#7d7468"/>
+<path d="M${f(x - s * 0.36)} ${f(y - s * 0.4)} L${f(x)} ${f(y - s * 0.9)} L${f(x + s * 0.36)} ${f(y - s * 0.4)} L${f(x + s * 0.12)} ${f(y - s * 0.5)} L${f(x - s * 0.06)} ${f(y - s * 0.34)} Z" fill="#f7fafc" stroke="#4d463d" stroke-width="2"/>
+</g>`
+    })
+
 const TEXTURES = {
   plain: (r) =>
     svg(
@@ -191,6 +205,16 @@ const TEXTURES = {
         ...rocks(r, around(r, 4, 2)),
       ],
       '#e6cc7e'
+    ),
+  // added last too: the seeds of the others stay
+  mountain: (r) =>
+    svg(
+      [
+        ...patches(r, around(r, 12, 3), ['#9a9183', '#80776b'], 20, 44),
+        ...peaks(r, around(r, 7, 1)),
+        ...rocks(r, around(r, 8, 3)),
+      ],
+      '#8d8478'
     ),
 }
 

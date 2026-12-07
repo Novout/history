@@ -1,0 +1,10 @@
+{
+  "backgroundColor": "0x8D8478",
+  "texture": "/textures/mountain-{n}.svg",
+  "textureVariants": 8,
+  "isAccessible": false,
+  "isColonizable": false,
+  "isAttachable": false,
+  "isSpecialHex": false,
+  "resources": [{ "production": 0, "food": 0, "influence": 0, "science": 0 }]
+}

@@ -2,7 +2,7 @@ import { HistoryUnit } from './units'
 import type { HistoryMarvelId } from './marvel'
 
 export type HistoryTerrainType =
-  'forest' | 'plain' | 'water' | 'snow' | 'tundra' | 'desert'
+  'forest' | 'plain' | 'water' | 'snow' | 'tundra' | 'desert' | 'mountain'
 export type HistoryTerrainStructure =
   | 'farm'
   | 'lumber'

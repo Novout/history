@@ -88,15 +88,21 @@ export const useUtils = () => {
     // a nation that starts on a terrain (Boreal: snow) picks among its free
     // hexes, colonizable or not; with none left, anywhere
     // water only for a nation that starts on it (Marítima); everyone else
-    // never spawns on water, whatever the terrain data says
-    const ofType = type
-      ? APP.terrain.filter((t) => !t.owner && !t.wonder && t.type === type)
-      : []
+    // never spawns on water, and nobody ever on a mountain, whatever the
+    // terrain data says
+    const ofType =
+      type && type !== 'mountain'
+        ? APP.terrain.filter((t) => !t.owner && !t.wonder && t.type === type)
+        : []
     const free =
       ofType.length > 0
         ? ofType
         : APP.terrain.filter(
-            (t) => !t.owner && t.isColonizable && t.type !== 'water'
+            (t) =>
+              !t.owner &&
+              t.isColonizable &&
+              t.type !== 'water' &&
+              t.type !== 'mountain'
           )
 
     if (free.length === 0) throw new Error('No free terrain to spawn a player')

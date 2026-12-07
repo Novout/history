@@ -12,6 +12,7 @@ import PLAIN_DEFINE from '../defines/terrain/plain.json'
 import WATER_DEFINE from '../defines/terrain/water.json'
 import TUNDRA_DEFINE from '../defines/terrain/tundra.json'
 import DESERT_DEFINE from '../defines/terrain/desert.json'
+import MOUNTAIN_DEFINE from '../defines/terrain/mountain.json'
 import SNOW_DEFINE from '../defines/terrain/snow.json'
 import FARM_DEFINE from '../defines/buildings/farm.json'
 import LUMBER_DEFINE from '../defines/buildings/lumber.json'
@@ -63,6 +64,8 @@ export const useDefines = () => {
         return TUNDRA_DEFINE
       case 'desert':
         return DESERT_DEFINE
+      case 'mountain':
+        return MOUNTAIN_DEFINE
       default:
         return FOREST_DEFINE
     }
@@ -94,6 +97,7 @@ export const useDefines = () => {
         'snow',
         'tundra',
         'desert',
+        'mountain',
         'water',
       ] as HistoryTerrainType[]
     ).flatMap(getTerrainTextures)
