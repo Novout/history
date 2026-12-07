@@ -6,7 +6,7 @@
     @click="open"
   >
     <div class="flex items-center gap-2">
-      <img src="/icons/religion.svg" alt="" class="w-6 h-6" />
+      <IconReligion class="w-6 h-6" />
       <p class="font-bold">Religião</p>
     </div>
     <p class="text-sm opacity-80">{{ summary }}</p>

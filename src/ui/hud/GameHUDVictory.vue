@@ -5,7 +5,7 @@
     data-hud="victory"
     @click="open"
   >
-    <span>🏆</span>
+    <IconVictory class="w-6 h-6" />
     <p class="font-bold">Vitórias</p>
   </div>
 </template>
