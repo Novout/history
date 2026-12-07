@@ -189,7 +189,7 @@ describe('usePlayer', () => {
 
       expect(value.food).toBe(0)
       expect(value.science).toBe(3)
-      expect(value.multipliers.science[0]).toBe(0.1)
+      expect(value.multipliers.science[0]).toBe(0.25)
     })
   })
 

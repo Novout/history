@@ -129,26 +129,26 @@ describe('Academia', () => {
       at(2, 2).resources.science = 0
     })
 
-    it('adds 3 science on its hex and 10% to the whole empire', () => {
+    it('adds 3 science on its hex and 25% to the whole empire', () => {
       // 5 from the city + 0.5 from Escrita
       expect(usePlayer().getScience(me)).toBeCloseTo(5.5)
 
       build(me, 'academy', at(3, 2))
 
       expect(usePlayer().getStructureValue(at(3, 2), 'academy').science).toBe(3)
-      expect(usePlayer().getMultiplier(me, 'science')).toBeCloseTo(1.1)
-      // (5 from the city + 3 from the academy) x 1.1, plus Escrita's 0.5
-      expect(usePlayer().getScience(me)).toBeCloseTo(8 * 1.1 + 0.5)
+      expect(usePlayer().getMultiplier(me, 'science')).toBeCloseTo(1.25)
+      // (5 from the city + 3 from the academy) x 1.25, plus Escrita's 0.5
+      expect(usePlayer().getScience(me)).toBeCloseTo(8 * 1.25 + 0.5)
     })
 
-    it('stacks: every academy adds its 3 and its 10%', () => {
+    it('stacks: every academy adds its 3 and its 25%', () => {
       at(4, 2).owner = me.name
 
       build(me, 'academy', at(3, 2))
       build(me, 'academy', at(4, 2))
 
-      // (5 + 3 + 3) x (1 + 0.1 + 0.1), plus Escrita's 0.5
-      expect(usePlayer().getScience(me)).toBeCloseTo(11 * 1.2 + 0.5)
+      // (5 + 3 + 3) x (1 + 0.25 + 0.25), plus Escrita's 0.5
+      expect(usePlayer().getScience(me)).toBeCloseTo(11 * 1.5 + 0.5)
     })
 
     it('leaves the other resources alone', () => {
@@ -184,8 +184,8 @@ describe('Educação', () => {
 
     useTechnology().research(me, 'education')
 
-    // the city (5) and the academy (3) both get +1, times 1.1
-    expect(usePlayer().getScience(me)).toBeCloseTo(before + 2 * 1.1)
+    // the city (5) and the academy (3) both get +1, times 1.25
+    expect(usePlayer().getScience(me)).toBeCloseTo(before + 2 * 1.25)
   })
 
   it('skips hexes with no science', () => {
