@@ -2,6 +2,7 @@
   "forest": 3,
   "desert": 12,
   "mountain": 7,
+  "stone": 8,
   "plain": 25,
   "water": 2,
   "tundra": [1, 60],

@@ -13,6 +13,8 @@ import WATER_DEFINE from '../defines/terrain/water.json'
 import TUNDRA_DEFINE from '../defines/terrain/tundra.json'
 import DESERT_DEFINE from '../defines/terrain/desert.json'
 import MOUNTAIN_DEFINE from '../defines/terrain/mountain.json'
+import STONE_DEFINE from '../defines/terrain/stone.json'
+import QUARRY_DEFINE from '../defines/buildings/quarry.json'
 import SNOW_DEFINE from '../defines/terrain/snow.json'
 import FARM_DEFINE from '../defines/buildings/farm.json'
 import LUMBER_DEFINE from '../defines/buildings/lumber.json'
@@ -66,6 +68,8 @@ export const useDefines = () => {
         return DESERT_DEFINE
       case 'mountain':
         return MOUNTAIN_DEFINE
+      case 'stone':
+        return STONE_DEFINE
       default:
         return FOREST_DEFINE
     }
@@ -98,6 +102,7 @@ export const useDefines = () => {
         'tundra',
         'desert',
         'mountain',
+        'stone',
         'water',
       ] as HistoryTerrainType[]
     ).flatMap(getTerrainTextures)
@@ -120,6 +125,8 @@ export const useDefines = () => {
         return MILITARY_CENTER_DEFINE
       case 'military_academy':
         return MILITARY_ACADEMY_DEFINE
+      case 'quarry':
+        return QUARRY_DEFINE
     }
   }
 

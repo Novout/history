@@ -24,6 +24,7 @@ export const STRUCTURE_NAMES: Record<
   market: 'Mercado',
   military_center: 'Centro Militar',
   military_academy: 'Academia Militar',
+  quarry: 'Pedreira',
 }
 
 /**

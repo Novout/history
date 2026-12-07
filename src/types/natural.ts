@@ -13,6 +13,7 @@ export type HistoryNaturalId =
   | 'gems'
   | 'pearls'
   | 'shoal'
+  | 'obsidian'
 
 /**
  * A natural resource on a hex (src/defines/naturals.json): its bonus goes to

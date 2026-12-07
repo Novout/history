@@ -23,6 +23,7 @@ export const TERRAIN_COLORS = [
   '#eef5fd',
   '#e6cc7e',
   '#8d8478',
+  '#b7afa0',
 ]
 
 type Lab = [number, number, number]

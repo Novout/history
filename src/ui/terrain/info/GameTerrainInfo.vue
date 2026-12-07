@@ -419,6 +419,52 @@
               </p>
             </div>
             <div
+              v-if="QUARRY_DEFINE.isBuildable.includes(terrain.type)"
+              class="flex flex-wrap items-center gap-2 mt-5"
+              :class="
+                lockedBy('quarry') ? 'opacity-50 pointer-events-none' : ''
+              "
+            >
+              <IconQuarry class="w-8 h-8" />
+              <Button
+                :disabled="!!lacks('quarry')"
+                @click="APP.setStructure(APP.player, 'quarry', terrain)"
+                >Pedreira</Button
+              >
+              <Food data-cost-food="quarry"
+                ><span :class="lackClass('quarry', 'food')">{{
+                  player.getStructureCost('quarry', APP.player).food
+                }}</span></Food
+              >
+              <Production data-cost-production="quarry"
+                ><span :class="lackClass('quarry', 'production')">{{
+                  player.getStructureCost('quarry', APP.player).production
+                }}</span></Production
+              >
+              <Button
+                class="!py-1 !px-2"
+                :data-buy="'quarry'"
+                title="Comprar com ouro"
+                @click="buy('quarry')"
+                ><Gold>{{
+                  gold.getStructureGoldCost('quarry', APP.player)
+                }}</Gold></Button
+              >
+              <span class="text-xs opacity-80" data-build-rounds="quarry"
+                >⏳ {{ buildRounds('quarry') }}</span
+              >
+              <p v-if="lockedBy('quarry')" class="w-full text-xs">
+                Requer a tecnologia {{ lockedBy('quarry') }}
+              </p>
+              <p
+                v-else-if="lacks('quarry')"
+                class="w-full text-xs font-bold text-red-400"
+                data-lacks="quarry"
+              >
+                Falta {{ lacksText('quarry') }}
+              </p>
+            </div>
+            <div
               v-if="FISHERY_DEFINE.isBuildable.includes(terrain.type)"
               class="flex flex-wrap items-center gap-2 mt-5"
               :class="
@@ -793,6 +839,11 @@
               :define="LUMBER_DEFINE"
             />
             <GameTerrainInfoStructureItem
+              v-if="terrain.structure === 'quarry'"
+              :terrain="terrain"
+              :define="QUARRY_DEFINE"
+            />
+            <GameTerrainInfoStructureItem
               v-if="terrain.structure === 'fishery'"
               :terrain="terrain"
               :define="FISHERY_DEFINE"
@@ -846,6 +897,7 @@
   import COST_DEFINE from '../../../defines/cost.json'
   import FARM_DEFINE from '../../../defines/buildings/farm.json'
   import LUMBER_DEFINE from '../../../defines/buildings/lumber.json'
+  import QUARRY_DEFINE from '../../../defines/buildings/quarry.json'
   import FISHERY_DEFINE from '../../../defines/buildings/fishery.json'
   import ACADEMY_DEFINE from '../../../defines/buildings/academy.json'
   import ALTAR_DEFINE from '../../../defines/buildings/altar.json'

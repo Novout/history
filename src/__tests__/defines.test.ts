@@ -16,6 +16,7 @@ const TERRAIN_TYPES: HistoryTerrainType[] = [
   'tundra',
   'desert',
   'mountain',
+  'stone',
 ]
 
 afterEach(() => {
@@ -57,7 +58,15 @@ describe('useDefines', () => {
     const defines = useDefines()
 
     ;(
-      ['forest', 'plain', 'snow', 'tundra', 'desert', 'mountain'] as const
+      [
+        'forest',
+        'plain',
+        'snow',
+        'tundra',
+        'desert',
+        'mountain',
+        'stone',
+      ] as const
     ).forEach((type) => {
       const textures = defines.getTerrainTextures(type)
 
@@ -68,7 +77,7 @@ describe('useDefines', () => {
       })
     })
     expect(defines.getTerrainTextures('water')).toEqual([])
-    expect(defines.getAllTerrainTextures()).toHaveLength(48)
+    expect(defines.getAllTerrainTextures()).toHaveLength(56)
   })
 
   it('returns the structure and IA definitions', () => {
@@ -137,6 +146,7 @@ describe('useName', () => {
       'Tundra',
       'Deserto',
       'Montanha',
+      'Pedras',
     ])
   })
 })

@@ -159,6 +159,16 @@ const peaks = (r, count) =>
 </g>`
     })
 
+/** Angular boulders with a lit face. */
+const boulders = (r, count) =>
+  spread(r, count, 38, 18).map(({ x, y }) => {
+    const s = 12 + r() * 12
+    return `<g stroke="#5f584d" stroke-width="2.5" stroke-linejoin="round">
+<path d="M${f(x - s)} ${f(y + s * 0.4)} L${f(x - s * 0.6)} ${f(y - s * 0.5)} L${f(x + s * 0.2)} ${f(y - s * 0.8)} L${f(x + s)} ${f(y - s * 0.1)} L${f(x + s * 0.7)} ${f(y + s * 0.5)} Z" fill="#a8a196"/>
+<path d="M${f(x - s * 0.6)} ${f(y - s * 0.5)} L${f(x + s * 0.2)} ${f(y - s * 0.8)} L${f(x)} ${f(y - s * 0.1)} Z" fill="#d6d0c4"/>
+</g>`
+  })
+
 const TEXTURES = {
   plain: (r) =>
     svg(
@@ -215,6 +225,15 @@ const TEXTURES = {
         ...rocks(r, around(r, 8, 3)),
       ],
       '#8d8478'
+    ),
+  stone: (r) =>
+    svg(
+      [
+        ...patches(r, around(r, 12, 3), ['#c4bdae', '#a9a292'], 18, 40),
+        ...boulders(r, around(r, 13, 3)),
+        ...rocks(r, around(r, 8, 3)),
+      ],
+      '#b7afa0'
     ),
 }
 

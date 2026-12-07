@@ -230,7 +230,7 @@
     "cost": 8,
     "requires": [],
     "unlocks": {
-      "structures": [],
+      "structures": ["quarry"],
       "units": [],
       "features": ["advancedWalls"],
       "marvels": ["great_wall"]

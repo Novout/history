@@ -3,7 +3,14 @@ import type { HistoryMarvelId } from './marvel'
 import type { HistoryNaturalId } from './natural'
 
 export type HistoryTerrainType =
-  'forest' | 'plain' | 'water' | 'snow' | 'tundra' | 'desert' | 'mountain'
+  | 'forest'
+  | 'plain'
+  | 'water'
+  | 'snow'
+  | 'tundra'
+  | 'desert'
+  | 'mountain'
+  | 'stone'
 export type HistoryTerrainStructure =
   | 'farm'
   | 'lumber'
@@ -13,6 +20,7 @@ export type HistoryTerrainStructure =
   | 'market'
   | 'military_center'
   | 'military_academy'
+  | 'quarry'
 export type HistoryTerrainGenerate =
   'pangea' | 'continents' | 'archipelago' | 'world'
 

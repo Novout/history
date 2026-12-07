@@ -54,6 +54,7 @@ const STRUCTURE_BY_TERRAIN: Partial<
   tundra: 'altar',
   // barren sand: the same, influence
   desert: 'altar',
+  stone: 'quarry',
 }
 
 // Economy first, then the army, then trade and the late technologies.

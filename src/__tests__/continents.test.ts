@@ -82,6 +82,7 @@ describe('continents map', () => {
         'snow',
         'desert',
         'mountain',
+        'stone',
       ]).toContain(useMap().generateType({ x: 0, y: 3 }, sea))
   })
 })

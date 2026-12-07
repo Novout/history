@@ -12,6 +12,7 @@
     { "id": "incense", "name": "Incenso", "description": "Resina queimada em todos os altares do mundo.", "terrain": ["desert"], "structures": ["altar"], "bonuses": [{ "resource": "influence", "value": 4 }] },
     { "id": "gems", "name": "Gemas", "description": "Pedras preciosas que enchem os cofres.", "terrain": ["desert", "tundra"], "structures": ["market"], "bonuses": [{ "resource": "gold", "value": 4 }] },
     { "id": "pearls", "name": "Pérolas", "description": "Mergulhadores buscam joias no fundo do mar.", "terrain": ["water"], "structures": ["fishery"], "bonuses": [{ "resource": "gold", "value": 4 }] },
+    { "id": "obsidian", "name": "Obsidiana", "description": "Vidro vulcânico, afiado como nenhuma lâmina.", "terrain": ["stone"], "structures": ["quarry"], "bonuses": [{ "resource": "production", "value": 2 }, { "resource": "gold", "value": 2 }, { "resource": "militaryCapacity", "value": 3 }] },
     { "id": "shoal", "name": "Cardume", "description": "Águas fervilhando de peixes.", "terrain": ["water"], "structures": ["fishery"], "bonuses": [{ "resource": "food", "value": 4 }] }
   ]
 }

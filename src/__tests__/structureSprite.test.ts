@@ -35,6 +35,7 @@ describe('building badges on the map', () => {
         'lumber',
         'market',
         'military_center',
+        'quarry',
         'military_academy',
       ].sort()
     )

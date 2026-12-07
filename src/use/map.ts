@@ -289,10 +289,12 @@ export const useMap = () => {
       const mix = getMix(define)
 
       if (random > mix.plain) {
-        // a share of the open land is mountain, and of the rest desert
-        // (`mountain` and `desert`, in percent)
+        // a share of the open land is mountain, then stone, and of the rest
+        // desert (`mountain`, `stone` and `desert`, in percent)
         if (utils.getRandomPercentage() <= (define.mountain ?? 0))
           return 'mountain'
+
+        if (utils.getRandomPercentage() <= (define.stone ?? 0)) return 'stone'
 
         return utils.getRandomPercentage() <= mix.desert ? 'desert' : 'plain'
       }
