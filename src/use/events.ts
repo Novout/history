@@ -5,6 +5,7 @@ import { useMap } from './map'
 import { usePlayer } from './player'
 import { useSave } from './save'
 import { useProfile } from './profile'
+import { HistoryVictoryType } from '../types/game'
 
 export const useEvents = () => {
   const APP = useApplicationStore()
@@ -69,7 +70,11 @@ export const useEvents = () => {
    * or defeat screen (`GameOver.vue`) with the match data and the way back
    * to the main menu.
    */
-  const endGame = (outcome: 'victory' | 'defeat', winner?: string) => {
+  const endGame = (
+    outcome: 'victory' | 'defeat',
+    winner?: string,
+    type?: HistoryVictoryType
+  ) => {
     if (CYCLE.result) {
       // a defeat seen first may still get its winner
       if (winner && !CYCLE.result.winner) CYCLE.result.winner = winner
@@ -78,7 +83,7 @@ export const useEvents = () => {
     }
 
     CYCLE.exists = false
-    CYCLE.result = { outcome, winner, round: CYCLE.round }
+    CYCLE.result = { outcome, winner, round: CYCLE.round, type }
 
     // a finished game pays its XP (shown on the result screen)
     useProfile().awardMatch('end')

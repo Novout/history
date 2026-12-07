@@ -24,6 +24,7 @@ import { GOLD_DEFINE, useGold } from './gold'
 import START_DEFINE from '../defines/start.json'
 import { BARBARIAN_COLOR, getDistinctColor } from './colors'
 import { useHandicap } from './handicap'
+import { useVictory } from './victory'
 
 export const useGame = () => {
   const APP = useApplicationStore()
@@ -198,6 +199,9 @@ export const useGame = () => {
     })
 
     runActions(APP.player as HistoryPlayer)
+
+    // the round's income may have made someone rich enough to win
+    useVictory().checkVictories()
 
     CYCLE.round++
 

@@ -122,6 +122,7 @@
 <script setup lang="ts">
   import { computed } from 'vue'
   import { useApplicationStore } from '../store/application'
+  import { VICTORY } from '../use/victory'
   import { useCycleState } from '../store/cycle'
   import { useStart } from '../use/start'
   import { useSummary } from '../use/summary'
@@ -148,6 +149,12 @@
     const r = result.value
 
     if (!r) return ''
+    const winner = r.winner ?? APP.player?.name
+
+    if (r.type === 'economy')
+      return `${winner} venceu pela economia, com ${VICTORY.goldGoal} de ouro, na rodada ${r.round}.`
+    if (r.type === 'science')
+      return `${winner} venceu pela ciência, concluindo a ${VICTORY.science.name}, na rodada ${r.round}.`
     if (r.outcome === 'victory')
       return `${APP.player?.name} é o último império de pé, na rodada ${r.round}.`
     if (r.winner) return `${r.winner} dominou o mapa na rodada ${r.round}.`

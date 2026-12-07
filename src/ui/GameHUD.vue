@@ -25,6 +25,7 @@
       <GameHUDResearchNotice />
       <GameHUDTechnology />
       <GameHUDReligion />
+      <GameHUDVictory />
     </div>
     <GameHUDMinimap class="order-first md:order-none" />
   </div>

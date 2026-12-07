@@ -15,6 +15,7 @@ import { useRecruit } from './recruit'
 import { useReligion } from './religion'
 import { useTechnology } from './technology'
 import { useTrade } from './trade'
+import { VICTORY } from './victory'
 import { useWonders } from './wonders'
 
 export type HistoryHeaderStat =
@@ -370,6 +371,9 @@ export const useBreakdown = () => {
       case 'gold':
         lines = goldLines(p)
         total = useGold().getGoldIncome(p)
+        notes.push(
+          `Vitória econômica: ${Math.floor(useGold().getGold(p))} de ${VICTORY.goldGoal} de ouro guardado`
+        )
         break
       case 'military':
         lines = militaryLines(p)

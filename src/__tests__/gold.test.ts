@@ -277,12 +277,12 @@ describe('the IA and gold', () => {
     at(4, 5).type = 'plain'
     ia.resources.food = 0
     ia.resources.production = 0
-    ia.gold = 999
+    ia.gold = 400
 
     useIA().spendGold(ia, [])
 
     expect(at(4, 5).structure).toBe('farm')
-    expect(ia.gold).toBeLessThan(999)
+    expect(ia.gold).toBeLessThan(400)
   })
 
   it('rushes the training of a threatened city', () => {

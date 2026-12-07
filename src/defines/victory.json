@@ -1,0 +1,10 @@
+{
+  "goldGoal": 1000,
+  "science": {
+    "name": "Ascensão",
+    "description": "O saber supremo: pesquise-a 10 vezes para vencer pela ciência.",
+    "levels": 10,
+    "cost": 30,
+    "costStep": 4
+  }
+}

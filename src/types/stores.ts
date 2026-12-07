@@ -47,6 +47,7 @@ export interface ApplicatonState {
     terrainInfo: boolean
     diplomacy: boolean
     religion: boolean
+    victory: boolean
     technologies: boolean
   }
 }

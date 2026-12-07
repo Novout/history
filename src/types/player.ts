@@ -29,6 +29,9 @@ export interface HistoryPlayer {
   /** Round of the last annexed hex and how many were annexed in it */
   lastAnnexRound?: number
   annexesThisRound?: number
+  /** Levels of the final technology researched, and the round of the last one (src/use/victory.ts) */
+  finalResearch?: number
+  lastFinalRound?: number
   /** Round of the last conversion and how many were made in it (src/use/religion.ts) */
   lastConversionRound?: number
   conversionsThisRound?: number

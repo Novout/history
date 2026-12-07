@@ -42,7 +42,54 @@
             stroke-width="3"
             fill="none"
           />
+          <!-- every final technology leads to Ascensão -->
+          <path
+            v-for="id in finals"
+            :key="`${id}-ascension`"
+            :d="finalPath(id)"
+            :data-link="`${id}-ascension`"
+            :stroke="technology.hasTechnology(me, id) ? '#fcd34d' : '#6b7280'"
+            stroke-width="2"
+            fill="none"
+          />
         </svg>
+
+        <div
+          data-ascension
+          class="absolute box-border flex flex-col gap-1 p-3 rounded-lg border-2 border-solid border-amber-300 bg-dark-800"
+          :style="{
+            left: `${x(layout.columns)}px`,
+            top: `${finalTop}px`,
+            width: `${CARD_WIDTH}px`,
+          }"
+        >
+          <div class="flex items-center justify-between">
+            <p class="font-bold">🏆 {{ VICTORY.science.name }}</p>
+            <Science>{{ victory.getFinalCost(me) }}</Science>
+          </div>
+          <p class="text-xs opacity-80">{{ VICTORY.science.description }}</p>
+          <p class="text-sm font-bold text-amber-300" data-ascension="level">
+            {{ victory.getLevel(me) }}/{{ VICTORY.science.levels }}
+          </p>
+          <p class="text-xs opacity-70">
+            Requer todas as tecnologias finais:
+            {{ finals.map(name).join(', ') }}.
+          </p>
+          <Button
+            class="w-full !p-1 !text-base"
+            data-ascension="research"
+            :disabled="!!finalBlocker"
+            @click="victory.researchFinal(me)"
+            >Pesquisar</Button
+          >
+          <p
+            v-if="finalBlocker"
+            class="text-xs opacity-70"
+            data-ascension="blocker"
+          >
+            {{ finalBlocker }}
+          </p>
+        </div>
 
         <div
           v-for="node in layout.nodes"
@@ -106,6 +153,8 @@
   import { computed, nextTick, onMounted, ref, watch } from 'vue'
   import { useToast } from 'vue-toastification'
   import { useApplicationStore } from '../store/application'
+  import { useCycleState } from '../store/cycle'
+  import { useVictory, VICTORY } from '../use/victory'
   import { useTechnology } from '../use/technology'
   import { STRUCTURE_NAMES } from '../use/construction'
   import { useMarvels } from '../use/marvels'
@@ -132,6 +181,7 @@
   }
 
   const APP = useApplicationStore()
+  const CYCLE = useCycleState()
   const technology = useTechnology()
   const toast = useToast()
 
@@ -166,8 +216,36 @@
   const x = (column: number) => column * (CARD_WIDTH + GAP_X)
   const y = (row: number) => row * (cardHeight.value + GAP_Y)
 
-  const width = x(layout.columns - 1) + CARD_WIDTH
+  // one more column on the right, for Ascensão
+  const width = x(layout.columns) + CARD_WIDTH
   const height = computed(() => y(layout.rows - 1) + cardHeight.value)
+
+  const victory = useVictory()
+  const finals = victory.getFinalRequires()
+  const finalBlocker = computed(() => {
+    void CYCLE.round
+
+    return victory.getFinalBlocker(me.value)
+  })
+
+  /** Ascensão sits level with the middle of the technologies it needs. */
+  const finalRow =
+    finals.reduce(
+      (sum, id) => sum + layout.nodes.find((n) => n.id === id)!.row,
+      0
+    ) / finals.length
+  const finalTop = computed(() => y(finalRow))
+
+  const finalPath = (from: HistoryTechnologyId) => {
+    const a = layout.nodes.find((n) => n.id === from)!
+    const x1 = x(a.column) + CARD_WIDTH
+    const y1 = y(a.row) + cardHeight.value / 2
+    const x2 = x(layout.columns)
+    const y2 = finalTop.value + cardHeight.value / 2
+    const middle = (x1 + x2) / 2
+
+    return `M ${x1} ${y1} C ${middle} ${y1}, ${middle} ${y2}, ${x2} ${y2}`
+  }
 
   const nodeOf = (id: HistoryTechnologyId) =>
     layout.nodes.find((n) => n.id === id)!

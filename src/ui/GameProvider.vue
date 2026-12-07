@@ -5,6 +5,7 @@
   <GameDiplomacy v-else-if="APP.absolute.diplomacy" />
   <GameTechnologies v-else-if="APP.absolute.technologies" />
   <GameReligion v-else-if="APP.absolute.religion" />
+  <GameVictories v-else-if="APP.absolute.victory" />
   <!-- last, so it sits above the HUD -->
   <GameOver />
 </template>
@@ -24,7 +25,10 @@
       APP.absolute.diplomacy ||
       APP.absolute.technologies,
     (open) => {
-      if (open) APP.absolute.religion = false
+      if (!open) return
+
+      APP.absolute.religion = false
+      APP.absolute.victory = false
     }
   )
 </script>

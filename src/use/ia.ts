@@ -29,6 +29,7 @@ import { useBattle } from './battle'
 import { GOLD_DEFINE, useGold } from './gold'
 import { useConstruction } from './construction'
 import { useMarvels } from './marvels'
+import { useVictory, VICTORY } from './victory'
 import { useNaturals } from './naturals'
 import { RELIGION, useReligion } from './religion'
 
@@ -667,6 +668,9 @@ export const useIA = () => {
         if (gold.getGold(p) >= gold.getRushCost(order)) gold.rushOrder(p, order)
       })
 
+    // half way to the economic victory: it saves the gold
+    if (gold.getGold(p) >= VICTORY.goldGoal / 2) return
+
     const spot = getColonizeSpot(p)
 
     player
@@ -1014,6 +1018,8 @@ export const useIA = () => {
     const technology = useTechnology()
 
     RESEARCH_ORDER.forEach((id) => technology.research(p, id))
+    // and the final one, for the science victory
+    useVictory().researchFinal(p)
   }
 
   // ------------------------------------------------------------- trade

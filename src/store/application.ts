@@ -75,6 +75,7 @@ export const useApplicationStore = defineStore('application', {
       terrainInfo: false,
       diplomacy: false,
       religion: false,
+      victory: false,
       technologies: false,
     },
   }),

@@ -40,6 +40,7 @@
     APP.absolute.battleWindow = false
     APP.absolute.diplomacy = false
     APP.absolute.technologies = false
+    APP.absolute.victory = false
     APP.absolute.religion = true
   }
 </script>
