@@ -1,5 +1,5 @@
 {
-  "share": 0.08,
+  "share": 0.15,
   "min": 2,
   "resources": [
     { "id": "oud", "name": "Oud", "description": "Madeira rara e perfumada, disputada por reis.", "terrain": ["forest"], "structures": ["lumber"], "bonuses": [{ "resource": "gold", "value": 2 }, { "resource": "influence", "value": 2 }] },
