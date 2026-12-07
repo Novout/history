@@ -31,7 +31,7 @@ describe('a new city', () => {
     expect(at(2, 2).city?.resources).toMatchObject({
       food: 3,
       production: 3,
-      science: 1,
+      science: 1.25,
     })
   })
 
