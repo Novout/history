@@ -25,6 +25,7 @@ import START_DEFINE from '../defines/start.json'
 import { BARBARIAN_COLOR, getDistinctColor } from './colors'
 import { useHandicap } from './handicap'
 import { useVictory } from './victory'
+import { useRandomEvents } from './randomEvents'
 
 export const useGame = () => {
   const APP = useApplicationStore()
@@ -213,6 +214,9 @@ export const useGame = () => {
     useVictory().checkVictories()
 
     CYCLE.round++
+
+    // fortune and misfortune of the new round
+    useRandomEvents().runRandomEvents()
 
     // the new round: tell the human what it can now research
     useTechnology().checkResearchNotice()

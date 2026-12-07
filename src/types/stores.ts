@@ -6,6 +6,7 @@ import { HistoryGameOptions, HistoryGameResult } from './game'
 import { HistoryBattle } from './battle'
 import { HistoryTradeRoute } from './trade'
 import { HistoryReligion } from './religion'
+import { HistoryEventNotice } from './randomEvent'
 import { HistoryRecruitOrder } from './recruit'
 import { HistoryTechnologyId } from './technology'
 
@@ -24,6 +25,8 @@ export interface ApplicatonState {
   religions: HistoryReligion[]
   /** Terrain ids the human has seen at least once (shown in fog later) */
   explored: number[]
+  /** The random event that struck the human this round, shown on the HUD */
+  eventNotice: HistoryEventNotice | null
   /** Units being trained, one order per city */
   recruitQueue: HistoryRecruitOrder[]
   research: {

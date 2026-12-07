@@ -1,0 +1,20 @@
+{
+  "chance": 0.08,
+  "fromRound": 3,
+  "scalePerRounds": 25,
+  "events": [
+    { "id": "harvest", "name": "Colheita Farta", "description": "As chuvas vieram na hora certa.", "kind": "resource", "resource": "food", "value": 25 },
+    { "id": "ore", "name": "Veio de Minério", "description": "Mineradores acharam um veio rico.", "kind": "resource", "resource": "production", "value": 25 },
+    { "id": "discovery", "name": "Grande Descoberta", "description": "Um sábio resolveu um velho enigma.", "kind": "resource", "resource": "science", "value": 10 },
+    { "id": "festival", "name": "Festival", "description": "O povo celebra e o nome do império corre o mundo.", "kind": "resource", "resource": "influence", "value": 20 },
+    { "id": "treasure", "name": "Tesouro Antigo", "description": "Ruínas escondiam um cofre cheio.", "kind": "gold", "value": 30 },
+    { "id": "volunteers", "name": "Voluntários", "description": "Jovens se alistam para defender a pátria.", "kind": "units", "value": 3 },
+    { "id": "envoys", "name": "Embaixada Bem-sucedida", "description": "Seus emissários encantaram as outras cortes.", "kind": "opinion", "value": 10 },
+    { "id": "drought", "name": "Seca", "description": "Os campos secaram nesta estação.", "kind": "resource", "resource": "food", "value": -20 },
+    { "id": "fire", "name": "Incêndio nas Oficinas", "description": "O fogo consumiu estoques e ferramentas.", "kind": "resource", "resource": "production", "value": -20 },
+    { "id": "library", "name": "Biblioteca em Chamas", "description": "Pergaminhos preciosos se perderam.", "kind": "resource", "resource": "science", "value": -8 },
+    { "id": "theft", "name": "Roubo do Tesouro", "description": "Ladrões saquearam os cofres.", "kind": "gold", "value": -25 },
+    { "id": "plague", "name": "Peste", "description": "Uma doença se espalhou pelos quartéis.", "kind": "plague", "value": -0.25 },
+    { "id": "scandal", "name": "Escândalo na Corte", "description": "Intrigas mancharam a reputação do império.", "kind": "opinion", "value": -10 }
+  ]
+}

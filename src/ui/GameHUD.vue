@@ -22,6 +22,7 @@
     <div class="flex flex-col items-start gap-2 md:gap-3">
       <GameHUDRecruits />
       <GameHUDConstructions />
+      <GameHUDEventNotice />
       <GameHUDResearchNotice />
       <GameHUDTechnology />
       <GameHUDReligion />

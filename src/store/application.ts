@@ -61,6 +61,7 @@ export const useApplicationStore = defineStore('application', {
     recruitQueue: [],
     research: { affordable: [], notice: [] },
     explored: [],
+    eventNotice: null,
     barbarians: [],
     actives: {
       terrain: -1,
