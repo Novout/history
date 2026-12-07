@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-<rect width="256" height="256" fill="#b7afa0"/>
-<ellipse cx="27.7" cy="170.7" rx="38.5" ry="18.1" fill="#c4bdae" opacity="0.7"/>
-<ellipse cx="243.3" cy="177.7" rx="38.3" ry="13.9" fill="#c4bdae" opacity="0.7"/>
-<ellipse cx="28.4" cy="20.1" rx="36.5" ry="21.3" fill="#a9a292" opacity="0.7"/>
-<ellipse cx="191.8" cy="241.5" rx="24.0" ry="13.1" fill="#c4bdae" opacity="0.7"/>
-<ellipse cx="190.4" cy="166.0" rx="26.2" ry="19.4" fill="#a9a292" opacity="0.7"/>
-<ellipse cx="209.2" cy="140.7" rx="24.5" ry="19.2" fill="#a9a292" opacity="0.7"/>
-<ellipse cx="114.0" cy="115.0" rx="30.6" ry="11.3" fill="#c4bdae" opacity="0.7"/>
-<ellipse cx="83.6" cy="137.8" rx="19.3" ry="11.6" fill="#a9a292" opacity="0.7"/>
-<ellipse cx="180.6" cy="100.9" rx="27.1" ry="12.6" fill="#c4bdae" opacity="0.7"/>
-<ellipse cx="27.4" cy="219.0" rx="19.3" ry="21.5" fill="#c4bdae" opacity="0.7"/>
+<rect width="256" height="256" fill="#467f3a"/>
+<ellipse cx="27.7" cy="170.7" rx="38.5" ry="18.1" fill="#4f9440" opacity="0.7"/>
+<ellipse cx="243.3" cy="177.7" rx="38.3" ry="13.9" fill="#4f9440" opacity="0.7"/>
+<ellipse cx="28.4" cy="20.1" rx="36.5" ry="21.3" fill="#3c7a33" opacity="0.7"/>
+<ellipse cx="191.8" cy="241.5" rx="24.0" ry="13.1" fill="#4f9440" opacity="0.7"/>
+<ellipse cx="190.4" cy="166.0" rx="26.2" ry="19.4" fill="#3c7a33" opacity="0.7"/>
+<ellipse cx="209.2" cy="140.7" rx="24.5" ry="19.2" fill="#3c7a33" opacity="0.7"/>
+<ellipse cx="114.0" cy="115.0" rx="30.6" ry="11.3" fill="#4f9440" opacity="0.7"/>
+<ellipse cx="83.6" cy="137.8" rx="19.3" ry="11.6" fill="#3c7a33" opacity="0.7"/>
+<ellipse cx="180.6" cy="100.9" rx="27.1" ry="12.6" fill="#4f9440" opacity="0.7"/>
+<ellipse cx="27.4" cy="219.0" rx="19.3" ry="21.5" fill="#4f9440" opacity="0.7"/>
 <g stroke="#5f584d" stroke-width="2.5" stroke-linejoin="round">
 <path d="M137.6 81.9 L146.5 62.0 L164.2 55.3 L181.9 70.9 L175.3 84.2 Z" fill="#a8a196"/>
 <path d="M146.5 62.0 L164.2 55.3 L159.8 70.9 Z" fill="#d6d0c4"/>

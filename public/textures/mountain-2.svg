@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-<rect width="256" height="256" fill="#8d8478"/>
-<ellipse cx="64.5" cy="102.1" rx="42.2" ry="13.7" fill="#9a9183" opacity="0.7"/>
-<ellipse cx="98.1" cy="57.4" rx="32.6" ry="19.7" fill="#80776b" opacity="0.7"/>
-<ellipse cx="238.5" cy="79.2" rx="42.7" ry="18.3" fill="#80776b" opacity="0.7"/>
-<ellipse cx="23.1" cy="55.3" rx="42.7" ry="23.6" fill="#80776b" opacity="0.7"/>
-<ellipse cx="192.5" cy="33.5" rx="28.3" ry="22.6" fill="#9a9183" opacity="0.7"/>
-<ellipse cx="85.2" cy="156.9" rx="22.0" ry="17.4" fill="#9a9183" opacity="0.7"/>
-<ellipse cx="72.4" cy="238.1" rx="30.2" ry="26.0" fill="#9a9183" opacity="0.7"/>
-<ellipse cx="46.6" cy="34.8" rx="30.9" ry="15.6" fill="#9a9183" opacity="0.7"/>
-<ellipse cx="214.3" cy="189.3" rx="23.3" ry="26.2" fill="#9a9183" opacity="0.7"/>
-<ellipse cx="142.6" cy="35.5" rx="28.6" ry="17.9" fill="#9a9183" opacity="0.7"/>
+<rect width="256" height="256" fill="#7cc157"/>
+<ellipse cx="64.5" cy="102.1" rx="42.2" ry="13.7" fill="#8fd468" opacity="0.7"/>
+<ellipse cx="98.1" cy="57.4" rx="32.6" ry="19.7" fill="#6fb24d" opacity="0.7"/>
+<ellipse cx="238.5" cy="79.2" rx="42.7" ry="18.3" fill="#6fb24d" opacity="0.7"/>
+<ellipse cx="23.1" cy="55.3" rx="42.7" ry="23.6" fill="#6fb24d" opacity="0.7"/>
+<ellipse cx="192.5" cy="33.5" rx="28.3" ry="22.6" fill="#8fd468" opacity="0.7"/>
+<ellipse cx="85.2" cy="156.9" rx="22.0" ry="17.4" fill="#8fd468" opacity="0.7"/>
+<ellipse cx="72.4" cy="238.1" rx="30.2" ry="26.0" fill="#8fd468" opacity="0.7"/>
+<ellipse cx="46.6" cy="34.8" rx="30.9" ry="15.6" fill="#8fd468" opacity="0.7"/>
+<ellipse cx="214.3" cy="189.3" rx="23.3" ry="26.2" fill="#8fd468" opacity="0.7"/>
+<ellipse cx="142.6" cy="35.5" rx="28.6" ry="17.9" fill="#8fd468" opacity="0.7"/>
 <g stroke-linejoin="round">
 <ellipse cx="185.4" cy="90.1" rx="37.7" ry="7.2" fill="#4d463d" opacity="0.35"/>
 <path d="M149.5 88.3 L185.4 38.0 L221.3 88.3 Z" fill="#a89f91" stroke="#4d463d" stroke-width="3"/>

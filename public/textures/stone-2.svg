@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-<rect width="256" height="256" fill="#b7afa0"/>
-<ellipse cx="136.9" cy="154.5" rx="26.0" ry="22.0" fill="#c4bdae" opacity="0.7"/>
-<ellipse cx="132.0" cy="248.5" rx="29.7" ry="16.3" fill="#c4bdae" opacity="0.7"/>
-<ellipse cx="13.8" cy="177.1" rx="25.4" ry="23.5" fill="#a9a292" opacity="0.7"/>
-<ellipse cx="212.9" cy="206.7" rx="37.1" ry="15.1" fill="#c4bdae" opacity="0.7"/>
-<ellipse cx="32.6" cy="123.3" rx="28.6" ry="16.8" fill="#c4bdae" opacity="0.7"/>
-<ellipse cx="89.3" cy="11.9" rx="22.6" ry="23.5" fill="#a9a292" opacity="0.7"/>
-<ellipse cx="232.0" cy="83.3" rx="21.0" ry="18.6" fill="#c4bdae" opacity="0.7"/>
-<ellipse cx="25.1" cy="11.3" rx="39.7" ry="15.8" fill="#c4bdae" opacity="0.7"/>
-<ellipse cx="191.8" cy="84.7" rx="32.9" ry="22.5" fill="#c4bdae" opacity="0.7"/>
-<ellipse cx="83.1" cy="128.7" rx="36.7" ry="16.2" fill="#a9a292" opacity="0.7"/>
-<ellipse cx="138.0" cy="207.3" rx="33.8" ry="14.7" fill="#a9a292" opacity="0.7"/>
+<rect width="256" height="256" fill="#467f3a"/>
+<ellipse cx="136.9" cy="154.5" rx="26.0" ry="22.0" fill="#4f9440" opacity="0.7"/>
+<ellipse cx="132.0" cy="248.5" rx="29.7" ry="16.3" fill="#4f9440" opacity="0.7"/>
+<ellipse cx="13.8" cy="177.1" rx="25.4" ry="23.5" fill="#3c7a33" opacity="0.7"/>
+<ellipse cx="212.9" cy="206.7" rx="37.1" ry="15.1" fill="#4f9440" opacity="0.7"/>
+<ellipse cx="32.6" cy="123.3" rx="28.6" ry="16.8" fill="#4f9440" opacity="0.7"/>
+<ellipse cx="89.3" cy="11.9" rx="22.6" ry="23.5" fill="#3c7a33" opacity="0.7"/>
+<ellipse cx="232.0" cy="83.3" rx="21.0" ry="18.6" fill="#4f9440" opacity="0.7"/>
+<ellipse cx="25.1" cy="11.3" rx="39.7" ry="15.8" fill="#4f9440" opacity="0.7"/>
+<ellipse cx="191.8" cy="84.7" rx="32.9" ry="22.5" fill="#4f9440" opacity="0.7"/>
+<ellipse cx="83.1" cy="128.7" rx="36.7" ry="16.2" fill="#3c7a33" opacity="0.7"/>
+<ellipse cx="138.0" cy="207.3" rx="33.8" ry="14.7" fill="#3c7a33" opacity="0.7"/>
 <g stroke="#5f584d" stroke-width="2.5" stroke-linejoin="round">
 <path d="M214.8 44.0 L221.6 28.7 L235.2 23.5 L248.9 35.5 L243.7 45.7 Z" fill="#a8a196"/>
 <path d="M221.6 28.7 L235.2 23.5 L231.8 35.5 Z" fill="#d6d0c4"/>

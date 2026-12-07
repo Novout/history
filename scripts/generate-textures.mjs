@@ -220,20 +220,22 @@ const TEXTURES = {
   mountain: (r) =>
     svg(
       [
-        ...patches(r, around(r, 12, 3), ['#9a9183', '#80776b'], 20, 44),
+        // the plain's greens: the grey peaks tell the two apart
+        ...patches(r, around(r, 12, 3), ['#8fd468', '#6fb24d'], 20, 44),
         ...peaks(r, around(r, 7, 1)),
         ...rocks(r, around(r, 8, 3)),
       ],
-      '#8d8478'
+      '#7cc157'
     ),
   stone: (r) =>
     svg(
       [
-        ...patches(r, around(r, 12, 3), ['#c4bdae', '#a9a292'], 18, 40),
+        // the forest's greens: the grey boulders tell the two apart
+        ...patches(r, around(r, 12, 3), ['#4f9440', '#3c7a33'], 18, 40),
         ...boulders(r, around(r, 13, 3)),
         ...rocks(r, around(r, 8, 3)),
       ],
-      '#b7afa0'
+      '#467f3a'
     ),
 }
 

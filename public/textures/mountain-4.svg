@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-<rect width="256" height="256" fill="#8d8478"/>
-<ellipse cx="225.6" cy="6.2" rx="20.7" ry="22.1" fill="#9a9183" opacity="0.7"/>
-<ellipse cx="193.8" cy="233.9" rx="34.2" ry="16.8" fill="#80776b" opacity="0.7"/>
-<ellipse cx="244.3" cy="118.8" rx="25.7" ry="22.5" fill="#9a9183" opacity="0.7"/>
-<ellipse cx="98.2" cy="191.2" rx="26.6" ry="22.0" fill="#9a9183" opacity="0.7"/>
-<ellipse cx="61.3" cy="229.1" rx="25.3" ry="15.0" fill="#80776b" opacity="0.7"/>
-<ellipse cx="181.4" cy="175.0" rx="24.0" ry="13.2" fill="#9a9183" opacity="0.7"/>
-<ellipse cx="71.2" cy="14.3" rx="39.6" ry="19.4" fill="#9a9183" opacity="0.7"/>
-<ellipse cx="118.7" cy="151.3" rx="29.4" ry="26.1" fill="#80776b" opacity="0.7"/>
-<ellipse cx="148.2" cy="251.6" rx="43.1" ry="17.6" fill="#80776b" opacity="0.7"/>
-<ellipse cx="166.5" cy="79.5" rx="41.9" ry="14.9" fill="#9a9183" opacity="0.7"/>
-<ellipse cx="73.1" cy="135.5" rx="28.6" ry="22.1" fill="#9a9183" opacity="0.7"/>
+<rect width="256" height="256" fill="#7cc157"/>
+<ellipse cx="225.6" cy="6.2" rx="20.7" ry="22.1" fill="#8fd468" opacity="0.7"/>
+<ellipse cx="193.8" cy="233.9" rx="34.2" ry="16.8" fill="#6fb24d" opacity="0.7"/>
+<ellipse cx="244.3" cy="118.8" rx="25.7" ry="22.5" fill="#8fd468" opacity="0.7"/>
+<ellipse cx="98.2" cy="191.2" rx="26.6" ry="22.0" fill="#8fd468" opacity="0.7"/>
+<ellipse cx="61.3" cy="229.1" rx="25.3" ry="15.0" fill="#6fb24d" opacity="0.7"/>
+<ellipse cx="181.4" cy="175.0" rx="24.0" ry="13.2" fill="#8fd468" opacity="0.7"/>
+<ellipse cx="71.2" cy="14.3" rx="39.6" ry="19.4" fill="#8fd468" opacity="0.7"/>
+<ellipse cx="118.7" cy="151.3" rx="29.4" ry="26.1" fill="#6fb24d" opacity="0.7"/>
+<ellipse cx="148.2" cy="251.6" rx="43.1" ry="17.6" fill="#6fb24d" opacity="0.7"/>
+<ellipse cx="166.5" cy="79.5" rx="41.9" ry="14.9" fill="#8fd468" opacity="0.7"/>
+<ellipse cx="73.1" cy="135.5" rx="28.6" ry="22.1" fill="#8fd468" opacity="0.7"/>
 <g stroke-linejoin="round">
 <ellipse cx="156.4" cy="52.7" rx="32.5" ry="6.2" fill="#4d463d" opacity="0.35"/>
 <path d="M125.4 51.1 L156.4 7.8 L187.4 51.1 Z" fill="#a89f91" stroke="#4d463d" stroke-width="3"/>

@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-<rect width="256" height="256" fill="#8d8478"/>
-<ellipse cx="211.2" cy="118.3" rx="27.8" ry="21.2" fill="#9a9183" opacity="0.7"/>
-<ellipse cx="209.4" cy="242.7" rx="39.2" ry="22.1" fill="#80776b" opacity="0.7"/>
-<ellipse cx="253.1" cy="178.2" rx="36.3" ry="25.0" fill="#9a9183" opacity="0.7"/>
-<ellipse cx="207.2" cy="152.4" rx="35.4" ry="21.1" fill="#9a9183" opacity="0.7"/>
-<ellipse cx="202.2" cy="201.0" rx="36.8" ry="12.0" fill="#9a9183" opacity="0.7"/>
-<ellipse cx="0.4" cy="84.6" rx="41.6" ry="12.3" fill="#9a9183" opacity="0.7"/>
-<ellipse cx="134.1" cy="167.3" rx="30.2" ry="17.1" fill="#9a9183" opacity="0.7"/>
-<ellipse cx="81.7" cy="66.8" rx="42.6" ry="23.0" fill="#80776b" opacity="0.7"/>
-<ellipse cx="160.5" cy="219.4" rx="42.4" ry="13.4" fill="#9a9183" opacity="0.7"/>
-<ellipse cx="117.7" cy="221.6" rx="33.3" ry="21.9" fill="#80776b" opacity="0.7"/>
+<rect width="256" height="256" fill="#7cc157"/>
+<ellipse cx="211.2" cy="118.3" rx="27.8" ry="21.2" fill="#8fd468" opacity="0.7"/>
+<ellipse cx="209.4" cy="242.7" rx="39.2" ry="22.1" fill="#6fb24d" opacity="0.7"/>
+<ellipse cx="253.1" cy="178.2" rx="36.3" ry="25.0" fill="#8fd468" opacity="0.7"/>
+<ellipse cx="207.2" cy="152.4" rx="35.4" ry="21.1" fill="#8fd468" opacity="0.7"/>
+<ellipse cx="202.2" cy="201.0" rx="36.8" ry="12.0" fill="#8fd468" opacity="0.7"/>
+<ellipse cx="0.4" cy="84.6" rx="41.6" ry="12.3" fill="#8fd468" opacity="0.7"/>
+<ellipse cx="134.1" cy="167.3" rx="30.2" ry="17.1" fill="#8fd468" opacity="0.7"/>
+<ellipse cx="81.7" cy="66.8" rx="42.6" ry="23.0" fill="#6fb24d" opacity="0.7"/>
+<ellipse cx="160.5" cy="219.4" rx="42.4" ry="13.4" fill="#8fd468" opacity="0.7"/>
+<ellipse cx="117.7" cy="221.6" rx="33.3" ry="21.9" fill="#6fb24d" opacity="0.7"/>
 <g stroke-linejoin="round">
 <ellipse cx="87.0" cy="78.7" rx="38.5" ry="7.3" fill="#4d463d" opacity="0.35"/>
 <path d="M50.4 76.9 L87.0 25.6 L123.7 76.9 Z" fill="#a89f91" stroke="#4d463d" stroke-width="3"/>

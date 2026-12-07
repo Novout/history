@@ -14,8 +14,10 @@ export const MINIMAP_TERRAIN_COLORS: Record<HistoryTerrainType, string> = {
   snow: '#eef5fd',
   tundra: '#b4b592',
   desert: '#e6cc7e',
-  mountain: '#8d8478',
-  stone: '#b7afa0',
+  // green like the plain, a shade greyer so the two still differ
+  mountain: '#8fa876',
+  // green like the forest, a shade greyer so the two still differ
+  stone: '#5f7d55',
   water: '#6f9fe8',
 }
 
