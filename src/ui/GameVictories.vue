@@ -40,6 +40,37 @@
       </div>
 
       <div class="flex flex-col gap-1">
+        <H3>Religião</H3>
+        <p class="text-sm opacity-80">
+          Faça a sua fé ser a da maioria das cidades de cada império de pé (a
+          sua também), com pelo menos {{ VICTORY.religionMinCities }} cidades
+          fiéis ao todo.
+        </p>
+        <p v-if="!faith" class="text-sm opacity-70" data-victory="faith">
+          Funde uma religião primeiro (tecnologia Teologia).
+        </p>
+        <template v-else>
+          <p data-victory="faith">
+            {{ faith.religion.name }}:
+            <b>{{ faith.followers }}/{{ VICTORY.religionMinCities }}</b>
+            cidades fiéis ·
+            <b>{{ converted }}/{{ faith.empires.length }}</b> impérios
+            convertidos
+          </p>
+          <div
+            v-for="empire in faithRows"
+            :key="empire.name"
+            class="flex justify-between gap-3 text-sm"
+          >
+            <span>{{ empire.name }}</span>
+            <span :class="empire.converted ? 'text-green-400' : 'opacity-80'">
+              {{ empire.following }}/{{ empire.total }} cidades
+            </span>
+          </div>
+        </template>
+      </div>
+
+      <div class="flex flex-col gap-1">
         <H3>Conquista</H3>
         <p class="text-sm opacity-80">Seja o último império de pé.</p>
         <p>
@@ -87,6 +118,19 @@
       .getMissing(me.value)
       .map((id) => technology.getTechnology(id)?.name ?? id)
       .join(', ')
+  )
+
+  const faith = computed(() => victory.getFaith(me.value))
+  const converted = computed(
+    () => faith.value?.empires.filter((e) => e.converted).length ?? 0
+  )
+  // only the human and the empires it has met are named
+  const faithRows = computed(
+    () =>
+      faith.value?.empires.filter(
+        (e) =>
+          e.name === me.value?.name || me.value?.players.known.includes(e.name)
+      ) ?? []
   )
 
   const standing = computed(() => APP.IA.filter((p) => p.isAlive).length)

@@ -3,6 +3,7 @@ import { useToast } from 'vue-toastification'
 import { useApplicationStore } from '../store/application'
 import { useCycleState } from '../store/cycle'
 import { useIA } from '../use/ia'
+import { useReligion } from '../use/religion'
 import { useTechnology } from '../use/technology'
 import { useVictory, VICTORY } from '../use/victory'
 import { HistoryPlayer } from '../types/player'
@@ -188,5 +189,96 @@ describe('the IA saving for the economic victory', () => {
 
     expect(hex.structure).toBeUndefined()
     expect(rival.gold).toBe(VICTORY.goldGoal / 2)
+  })
+})
+
+describe('religious victory', () => {
+  // Me has 4 cities, the rival 3
+  beforeEach(() => {
+    const own = [0, 1, 2, 3]
+    const theirs = [35, 34, 33]
+    own.forEach((i) =>
+      Object.assign(APP().terrain[i], { owner: 'Me', city: makeCity() })
+    )
+    theirs.forEach((i) =>
+      Object.assign(APP().terrain[i], { owner: 'Rival', city: makeCity() })
+    )
+    me.resources.influence = 1000
+    useReligion().found(me, 'Luz', ['tithes', 'charity'])
+  })
+
+  const convert = (...ids: number[]) =>
+    ids.forEach(
+      (i) =>
+        (APP().terrain[i].city!.religion = useReligion().getFounded(me)!.id)
+    )
+
+  it('needs the majority of every living empire', () => {
+    convert(35)
+
+    // the rival keeps 2 of its 3
+    expect(useVictory().hasFaith(me)).toBe(false)
+
+    convert(34)
+    expect(useVictory().hasFaith(me)).toBe(true)
+  })
+
+  it('needs a minimum of faithful cities', () => {
+    APP().terrain[2].city = undefined
+    APP().terrain[3].city = undefined
+    convert(35, 34)
+
+    // 2 of its own + 2 of the rival: under the minimum
+    expect(useVictory().getFaith(me)!.followers).toBeLessThan(
+      VICTORY.religionMinCities
+    )
+    expect(useVictory().hasFaith(me)).toBe(false)
+  })
+
+  it('loses it if its own cities turn to another faith', () => {
+    convert(35, 34)
+    ;[0, 1].forEach((i) => (APP().terrain[i].city!.religion = 'other'))
+
+    expect(useVictory().hasFaith(me)).toBe(false)
+  })
+
+  it('ends the game at the end of the round', () => {
+    convert(35, 34)
+
+    useVictory().checkVictories()
+
+    expect(CYCLE().result).toMatchObject({
+      outcome: 'victory',
+      winner: 'Me',
+      type: 'religion',
+    })
+  })
+
+  it('is nobody’s without a religion', () => {
+    expect(useVictory().getFaith(rival)).toBeUndefined()
+    expect(useVictory().hasFaith(rival)).toBe(false)
+  })
+
+  it('is a defeat when a rival gets there, with a warning before', () => {
+    APP().religions = []
+    rival.resources.influence = 1000
+    const faith = useReligion().found(rival, 'Sombra', ['tithes', 'charity'])!
+    ;[0, 1].forEach((i) => (APP().terrain[i].city!.religion = faith.id))
+
+    // only 2 of my 4: one empire short
+    useVictory().checkVictories()
+    expect(CYCLE().result).toBeFalsy()
+    expect(useToast().warning).toHaveBeenCalledWith(
+      expect.stringContaining('Sombra')
+    )
+
+    APP().terrain[2].city!.religion = faith.id
+    useVictory().checkVictories()
+
+    expect(CYCLE().result).toMatchObject({
+      outcome: 'defeat',
+      winner: 'Rival',
+      type: 'religion',
+    })
   })
 })

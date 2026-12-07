@@ -1,5 +1,6 @@
 {
   "goldGoal": 1000,
+  "religionMinCities": 6,
   "science": {
     "name": "Ascensão",
     "description": "O saber supremo: pesquise-a 10 vezes para vencer pela ciência.",

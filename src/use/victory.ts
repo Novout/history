@@ -7,6 +7,8 @@ import { HistoryPlayer } from '../types/player'
 import { HistoryTechnologyId } from '../types/technology'
 import { useEvents } from './events'
 import { useNation } from './nation'
+import { usePlayer } from './player'
+import { useReligion } from './religion'
 import { useTechnology } from './technology'
 
 export const VICTORY = VICTORY_DEFINE
@@ -104,6 +106,74 @@ export const useVictory = () => {
   const hasEconomy = (p: HistoryPlayer) =>
     isContender(p) && (p.gold ?? 0) >= VICTORY.goldGoal
 
+  /**
+   * How far the player's religion is: every living empire with cities, how
+   * many of them follow it and whether that is the majority of that empire.
+   * Undefined when the player founded none.
+   */
+  const getFaith = (p: HistoryPlayer | null | undefined) => {
+    const religion = useReligion().getFounded(p)
+
+    if (!religion) return undefined
+
+    const empires = [APP.player, ...APP.IA]
+      .filter((e): e is HistoryPlayer => !!e && isContender(e))
+      .map((e) => {
+        const cities = usePlayer().getCityTerritories(e)
+        const following = cities.filter(
+          (t) => t.city!.religion === religion.id
+        ).length
+
+        return {
+          name: e.name,
+          following,
+          total: cities.length,
+          converted: following * 2 > cities.length,
+        }
+      })
+      .filter((e) => e.total > 0)
+
+    return {
+      religion,
+      empires,
+      followers: useReligion().getFollowers(religion.id).length,
+    }
+  }
+
+  /**
+   * Whether the player's faith has won: most cities of every living empire
+   * (its own too) follow it, and at least `religionMinCities` in all, so a
+   * handful of early conversions is not enough.
+   */
+  const hasFaith = (p: HistoryPlayer) => {
+    const faith = getFaith(p)
+
+    return (
+      isContender(p) &&
+      !!faith &&
+      faith.followers >= VICTORY.religionMinCities &&
+      faith.empires.length > 1 &&
+      faith.empires.every((e) => e.converted)
+    )
+  }
+
+  /** The human hears of a rival faith one empire short of winning. */
+  const warnFaith = (players: HistoryPlayer[]) =>
+    players
+      .filter((p) => p.name !== APP.player?.name)
+      .forEach((p) => {
+        const faith = getFaith(p)
+
+        if (
+          faith &&
+          faith.followers >= VICTORY.religionMinCities - 1 &&
+          faith.empires.filter((e) => !e.converted).length === 1
+        )
+          useToast().warning(
+            `${faith.religion.name}, de ${p.name}, está perto da vitória religiosa!`
+          )
+      })
+
   /** At the end of a round: has anyone reached a goal? The human first. */
   const checkVictories = () => {
     const players = [APP.player, ...APP.IA].filter(
@@ -112,7 +182,13 @@ export const useVictory = () => {
 
     const rich = players.find(hasEconomy)
 
-    if (rich) declare(rich, 'economy')
+    if (rich) return declare(rich, 'economy')
+
+    const prophet = players.find(hasFaith)
+
+    if (prophet) return declare(prophet, 'religion')
+
+    warnFaith(players)
   }
 
   return {
@@ -123,6 +199,8 @@ export const useVictory = () => {
     getFinalBlocker,
     researchFinal,
     hasEconomy,
+    getFaith,
+    hasFaith,
     checkVictories,
     declare,
   }
