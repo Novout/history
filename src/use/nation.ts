@@ -14,8 +14,11 @@ import {
   HistoryTerrainType,
 } from '../types/map'
 import { useTechnology } from './technology'
+import LEADERS_DEFINE from '../defines/leaders.json'
+import { HistoryLeader, HistoryLeaderId } from '../types/leader'
 
 const NATIONS = NATIONS_DEFINE as HistoryNation[]
+const LEADERS = LEADERS_DEFINE as HistoryLeader[]
 
 /** Nations a player level unlocks: only the human gets them, once earned. */
 const LEVEL_NATIONS = (LEVELS_DEFINE.rewards as { kind: string; id: string }[])
@@ -29,6 +32,7 @@ const MULTIPLIED: HistoryNationBonusType[] = [
   'attack',
   'defense',
   'researchCost',
+  'conversionCost',
 ]
 
 /**
@@ -55,7 +59,26 @@ export const useNation = () => {
     p: HistoryPlayer | null | undefined,
     type: HistoryNationBonusType
   ): HistoryNationBonus[] =>
-    getNation(p?.nation)?.bonuses.filter((b) => b.type === type) ?? []
+    // the nation's and the leader's: every rule reads them together
+    [
+      ...(getNation(p?.nation)?.bonuses ?? []),
+      ...(getLeader(p?.leader)?.bonuses ?? []),
+    ].filter((b) => b.type === type)
+
+  const getLeaders = (): HistoryLeader[] => LEADERS
+
+  const getLeader = (id?: HistoryLeaderId): HistoryLeader | undefined =>
+    LEADERS.find((l) => l.id === id)
+
+  /** A leader for an IA, none of the `taken` ones while others are left. */
+  const getRandomLeaderId = (
+    taken: (HistoryLeaderId | undefined)[] = []
+  ): HistoryLeaderId => {
+    const free = LEADERS.filter((l) => !taken.includes(l.id))
+    const pool = free.length > 0 ? free : LEADERS
+
+    return pool[Math.floor(Math.random() * pool.length)].id
+  }
 
   /**
    * The player's bonus of a type: a factor for multiplied types (1 without a
@@ -128,7 +151,22 @@ export const useNation = () => {
 
     p.nation = id
 
-    nation.bonuses.forEach((bonus) => {
+    applyStats(p, nation.bonuses)
+  }
+
+  /** Gives `p` the leader and the bonuses that change its stats. */
+  const applyLeader = (p: HistoryPlayer, id?: HistoryLeaderId) => {
+    const leader = getLeader(id)
+
+    if (!leader) return
+
+    p.leader = leader.id
+
+    applyStats(p, leader.bonuses)
+  }
+
+  const applyStats = (p: HistoryPlayer, bonuses: HistoryNationBonus[]) => {
+    bonuses.forEach((bonus) => {
       switch (bonus.type) {
         case 'multiplier':
           p.resources.multipliers[bonus.resource] += bonus.value
@@ -154,6 +192,10 @@ export const useNation = () => {
     getNation,
     getRandomNationId,
     getBonus,
+    getLeaders,
+    getLeader,
+    getRandomLeaderId,
+    applyLeader,
     getStartTerrain,
     canColonizeWater,
     getTerrainYield,

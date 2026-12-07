@@ -3,6 +3,7 @@ import TRADE_DEFINE from '../defines/trade.json'
 import { useApplicationStore } from '../store/application'
 import { HistoryResourcesType, HistoryTerrain } from '../types/map'
 import { HistoryMarvelResource } from '../types/marvel'
+import { HistoryNationBonusType } from '../types/nation'
 import { HistoryPlayer } from '../types/player'
 import { STRUCTURE_NAMES } from './construction'
 import { GOLD_DEFINE, useGold } from './gold'
@@ -70,6 +71,30 @@ export const useBreakdown = () => {
 
   const nationName = (p: HistoryPlayer) =>
     nation.getNation(p.nation)?.name ?? 'Nação'
+
+  const leaderName = (p: HistoryPlayer) =>
+    nation.getLeader(p.leader)?.name ?? 'Líder'
+
+  /** What the leader alone adds of an additive bonus. */
+  const fromLeader = (p: HistoryPlayer, type: string) =>
+    (nation.getLeader(p.leader)?.bonuses ?? []).reduce(
+      (s, b) => (b.type === type && 'value' in b ? s + b.value : s),
+      0
+    )
+
+  /** A stat split in the nation's part and the leader's. */
+  const split = (
+    p: HistoryPlayer,
+    type: HistoryNationBonusType,
+    total: number = nation.getBonus(p, type)
+  ): HistoryBreakdownLine[] => {
+    const leader = fromLeader(p, type)
+
+    return [
+      { label: `Nação ${nationName(p)}`, value: total - leader },
+      { label: `Líder ${leaderName(p)}`, value: leader },
+    ]
+  }
 
   const sum = (lines: HistoryBreakdownLine[]) =>
     lines.reduce((s, l) => s + l.value, 0)
@@ -169,7 +194,13 @@ export const useBreakdown = () => {
           : []
       )
     )
-    const rest = own - fromNation - techs.reduce((s, t) => s + t.value, 0)
+    const leader = (nation.getLeader(p.leader)?.bonuses ?? []).reduce(
+      (s, b) =>
+        b.type === 'multiplier' && b.resource === resource ? s + b.value : s,
+      0
+    )
+    const rest =
+      own - fromNation - leader - techs.reduce((s, t) => s + t.value, 0)
     const buildings = player.getMultiplier(p, resource) - 1 - own
     const line = (label: string, share: number) => ({
       label: `${label} (${share > 0 ? '+' : ''}${Math.round(share * 100)}%)`,
@@ -178,6 +209,7 @@ export const useBreakdown = () => {
 
     return [
       line(`Nação ${nationName(p)}`, fromNation),
+      line(`Líder ${leaderName(p)}`, leader),
       ...techs.map((t) => line(`Tecnologia ${t.name}`, t.value)),
       line('Outros bônus', rest),
       line('Construções (Academia)', buildings),
@@ -231,7 +263,7 @@ export const useBreakdown = () => {
       )
     const base: HistoryBreakdownLine[] = [
       { label: 'Base do império', value: p.influenceBase - fromNation },
-      { label: `Nação ${nationName(p)}`, value: fromNation },
+      ...split(p, 'influenceBase'),
       { label: 'Construções (Altar)', value: buildings },
     ]
     const incoming = [
@@ -251,6 +283,10 @@ export const useBreakdown = () => {
     const gold = useGold()
     const incoming: HistoryBreakdownLine[] = [
       { label: 'Base do império', value: GOLD_DEFINE.basePerRound },
+      {
+        label: `Líder ${leaderName(p)}`,
+        value: nation.getBonus(p, 'goldPerRound'),
+      },
       { label: 'Rotas comerciais', value: useTrade().getTradeBonus(p).gold },
       { label: 'Construções (Mercado)', value: gold.getStructureGold(p) },
       ...extras(p, 'gold'),
@@ -277,7 +313,7 @@ export const useBreakdown = () => {
       0
     )
     const flat: HistoryBreakdownLine[] = [
-      { label: `Nação ${nationName(p)}`, value: p.militaryCapability },
+      ...split(p, 'militaryCapability', p.militaryCapability),
       { label: 'Militar das cidades', value: cities },
       { label: 'Centro Militar', value: buildings },
       ...extras(p, 'militaryCapacity'),
@@ -312,7 +348,7 @@ export const useBreakdown = () => {
     )
     const named: HistoryBreakdownLine[] = [
       { label: 'Base do império', value: START_DEFINE.cityLimit },
-      { label: `Nação ${nationName(p)}`, value: fromNation },
+      ...split(p, 'cityLimit'),
       ...techs,
     ]
 
@@ -325,10 +361,7 @@ export const useBreakdown = () => {
   const tradeLines = (p: HistoryPlayer): HistoryBreakdownLine[] => {
     const named: HistoryBreakdownLine[] = [
       { label: 'Base do império', value: TRADE_DEFINE.routesPerPlayer },
-      {
-        label: `Nação ${nationName(p)}`,
-        value: nation.getBonus(p, 'tradeRoutes'),
-      },
+      ...split(p, 'tradeRoutes'),
       { label: 'Tecnologia Comércio', value: technology.getTradeRouteBonus(p) },
     ]
     const rated = [...named, rateLine('tradeRoutes', sum(named))]

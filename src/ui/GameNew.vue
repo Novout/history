@@ -107,6 +107,7 @@
         </div>
         <div class="flex gap-4 flex-col w-full md:w-80 text-white">
           <H1>Nação</H1>
+          <GameNewLeader />
           <div class="flex flex-col gap-2 md:overflow-y-auto md:pr-1">
             <div
               v-for="n in nation.getNations()"

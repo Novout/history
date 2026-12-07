@@ -41,6 +41,7 @@ export const useOptionsState = defineStore('options', {
         color: getDistinctColor([BARBARIAN_COLOR]),
         capital: useDefines().getRandomCityName(),
         nation: 'agrarian',
+        leader: 'caesar',
       },
       barbarians: MAP_SIZES.medium.barbarians,
       difficulty: 'medium',

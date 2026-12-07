@@ -1,0 +1,32 @@
+[
+  { "id": "caesar", "name": "Júlio César", "title": "General de Roma", "bonuses": [
+    { "type": "militaryCapability", "value": 4, "label": "+4 de capacidade militar" },
+    { "type": "recruitSpeed", "value": 0.5, "label": "Tropas são treinadas 50% mais rápido" } ] },
+  { "id": "cleopatra", "name": "Cleópatra", "title": "Rainha do Egito", "bonuses": [
+    { "type": "routeGold", "value": 2, "label": "+2 de ouro por rodada em cada rota comercial" },
+    { "type": "influenceBase", "value": 2, "label": "+2 de influência por rodada" } ] },
+  { "id": "alexander", "name": "Alexandre, o Grande", "title": "Rei da Macedônia", "bonuses": [
+    { "type": "attack", "value": 1.15, "label": "Tropas causam 15% mais dano" },
+    { "type": "annexPerRound", "value": 1, "label": "Anexa 1 território a mais por rodada" } ] },
+  { "id": "hammurabi", "name": "Hamurabi", "title": "Rei da Babilônia", "bonuses": [
+    { "type": "researchCost", "value": 0.85, "label": "Tecnologias custam 15% menos ciência" },
+    { "type": "structureCost", "value": 0.85, "label": "Construções custam 15% menos" } ] },
+  { "id": "genghis", "name": "Gêngis Khan", "title": "Grande Cã dos Mongóis", "bonuses": [
+    { "type": "annexCost", "value": 0.75, "label": "Anexar custa 25% menos" },
+    { "type": "attack", "value": 1.1, "label": "Tropas causam 10% mais dano" } ] },
+  { "id": "qin", "name": "Qin Shi Huang", "title": "Primeiro Imperador da China", "bonuses": [
+    { "type": "constructionSpeed", "value": 0.35, "label": "Construções e maravilhas avançam 35% mais rápido" },
+    { "type": "defense", "value": 0.9, "label": "Tropas recebem 10% menos dano" } ] },
+  { "id": "joan", "name": "Joana d'Arc", "title": "Heroína da França", "bonuses": [
+    { "type": "defense", "value": 0.85, "label": "Tropas recebem 15% menos dano" },
+    { "type": "conversionCost", "value": 0.7, "label": "Converter cidades custa 30% menos" } ] },
+  { "id": "victoria", "name": "Rainha Vitória", "title": "Soberana do Império Britânico", "bonuses": [
+    { "type": "tradeRoutes", "value": 1, "label": "+1 rota comercial" },
+    { "type": "multiplier", "resource": "production", "value": 0.15, "label": "+15% de produção" } ] },
+  { "id": "pedro", "name": "Dom Pedro II", "title": "Imperador do Brasil", "bonuses": [
+    { "type": "multiplier", "resource": "science", "value": 0.2, "label": "+20% de ciência" },
+    { "type": "cityLimit", "value": 1, "label": "+1 no limite de cidades" } ] },
+  { "id": "mansa", "name": "Mansa Musa", "title": "Imperador do Mali", "bonuses": [
+    { "type": "goldPerRound", "value": 4, "label": "+4 de ouro por rodada" },
+    { "type": "multiplier", "resource": "influence", "value": 0.15, "label": "+15% de influência" } ] }
+]

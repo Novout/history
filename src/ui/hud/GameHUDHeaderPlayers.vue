@@ -15,6 +15,14 @@
       >
         {{ nation.getNation(APP.player?.nation)?.name }}
       </p>
+      <p
+        v-if="nation.getLeader(APP.player?.leader)"
+        class="hidden md:block text-xs opacity-80 truncate"
+        :title="leaderTitle(APP.player?.leader)"
+        data-leader
+      >
+        {{ nation.getLeader(APP.player?.leader)?.name }}
+      </p>
       <div class="flex items-center justify-between">
         <IconEconomic class="w-4 h-4 md:w-6 md:h-6" />
         <p>{{ player.getEconomicPower(APP.player) }}</p>
@@ -45,6 +53,16 @@
           :title="nationTitle(ia.nation)"
         >
           {{ nation.getNation(ia.nation)?.name }}
+        </p>
+        <p
+          v-if="
+            APP.player?.players.known.includes(ia.name) &&
+            nation.getLeader(ia.leader)
+          "
+          class="hidden md:block text-xs opacity-80 truncate"
+          :title="leaderTitle(ia.leader)"
+        >
+          {{ nation.getLeader(ia.leader)?.name }}
         </p>
         <div
           v-if="APP.player?.players.known.includes(ia.name)"
@@ -83,6 +101,7 @@
   import { useDiplomacy } from '../../use/diplomacy'
   import { useNation } from '../../use/nation'
   import { HistoryNationId } from '../../types/nation'
+  import { HistoryLeaderId } from '../../types/leader'
   import { HistoryRelation } from '../../types/player'
 
   const RELATION_DOT: Record<HistoryRelation, string> = {
@@ -96,6 +115,12 @@
   const player = usePlayer()
   const diplomacy = useDiplomacy()
   const nation = useNation()
+
+  const leaderTitle = (id?: HistoryLeaderId) =>
+    nation
+      .getLeader(id)
+      ?.bonuses.map((b) => b.label)
+      .join(' · ') ?? ''
 
   const nationTitle = (id?: HistoryNationId) =>
     nation

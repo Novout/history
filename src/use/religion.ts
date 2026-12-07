@@ -10,6 +10,7 @@ import {
   HistoryReligion,
 } from '../types/religion'
 import { useDiplomacy } from './diplomacy'
+import { useNation } from './nation'
 import { usePlayer } from './player'
 import { useTechnology } from './technology'
 
@@ -171,7 +172,10 @@ export const useReligion = () => {
       1
     )
 
-    return Math.max(1, Math.round((base + faith) * discount))
+    // a leader may convert cheaper (Joana d'Arc)
+    const leader = useNation().getBonus(p, 'conversionCost')
+
+    return Math.max(1, Math.round((base + faith) * discount * leader))
   }
 
   /** Why the player cannot convert this city now, or undefined when it can. */

@@ -47,6 +47,12 @@ export type HistoryNationBonus = { label: string } & (
   | { type: 'constructionSpeed'; value: number }
   /** Free hexes around the capital that already belong to the player at the start */
   | { type: 'startTerritories'; value: number }
+  /** Gold every round, flat (a leader's) */
+  | { type: 'goldPerRound'; value: number }
+  /** Share more production for the units being trained (a leader's) */
+  | { type: 'recruitSpeed'; value: number }
+  /** Multiplies the influence a conversion costs (a leader's) */
+  | { type: 'conversionCost'; value: number }
   /** The player may found cities on water hexes */
   | { type: 'colonizeWater' }
   /** The terrain the capital starts on */

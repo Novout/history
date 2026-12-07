@@ -1,4 +1,5 @@
 import { HistoryNationId } from './nation'
+import type { HistoryLeaderId } from './leader'
 import { HistoryIADifficulty } from './ia'
 import type { HistoryRates } from '../use/rates'
 
@@ -23,6 +24,7 @@ export interface HistoryGameOptions {
     color: string
     capital: string
     nation: HistoryNationId
+    leader?: HistoryLeaderId
   }
   barbarians: number
   /** IA aggressiveness (older saves have none: medium) */

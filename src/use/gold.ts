@@ -7,6 +7,7 @@ import { usePlayer } from './player'
 import { useRecruit } from './recruit'
 import { useTrade } from './trade'
 import { useWonders } from './wonders'
+import { useNation } from './nation'
 import { useDefines } from './defines'
 import { useHandicap } from './handicap'
 import { useConstruction } from './construction'
@@ -39,6 +40,8 @@ export const useGold = () => {
     // the game's gold rate scales what comes in, not the upkeep
     return (
       (GOLD_DEFINE.basePerRound +
+        // a leader's flat gold (Mansa Musa)
+        useNation().getBonus(p, 'goldPerRound') +
         trade.getTradeBonus(p).gold +
         useWonders().getWonderBonus(p, 'gold') +
         getStructureGold(p)) *

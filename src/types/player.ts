@@ -1,3 +1,4 @@
+import type { HistoryLeaderId } from './leader'
 import { HistoryResources } from './map'
 import { HistoryNationId } from './nation'
 import { HistoryTechnologyId } from './technology'
@@ -37,6 +38,8 @@ export interface HistoryPlayer {
   conversionsThisRound?: number
   /** Nation type, with its three bonuses (barbarians have none) */
   nation?: HistoryNationId
+  /** Historical leader, with its two bonuses */
+  leader?: HistoryLeaderId
   /** Round the player lost its last city */
   defeatedRound?: number
   /** Technologies researched */

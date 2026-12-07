@@ -83,6 +83,7 @@ export const useGame = () => {
     })
 
     nation.applyNation(human, OPTIONS.game.player.nation)
+    nation.applyLeader(human, OPTIONS.game.player.leader)
     APP.setNewPlayer(human)
 
     for (let i = 0; i < OPTIONS.game.barbarians; i++) {
@@ -138,6 +139,14 @@ export const useGame = () => {
 
       taken.push(computer.color)
       nation.applyNation(computer, nation.getRandomNationId())
+      // each IA its own historical leader, never the human's
+      nation.applyLeader(
+        computer,
+        nation.getRandomLeaderId([
+          OPTIONS.game.player.leader,
+          ...APP.IA.map((p) => p.leader),
+        ])
+      )
       APP.setNewPlayer(computer)
     }
 

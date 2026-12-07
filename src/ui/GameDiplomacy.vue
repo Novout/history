@@ -24,6 +24,17 @@
         </ul>
       </div>
 
+      <div v-if="otherLeader" class="flex flex-col gap-1" data-leader>
+        <p>
+          Líder: <b>{{ otherLeader.name }}</b>
+        </p>
+        <ul class="text-sm list-disc pl-5 opacity-80">
+          <li v-for="b in otherLeader.bonuses" :key="b.label">
+            {{ b.label }}
+          </li>
+        </ul>
+      </div>
+
       <div class="flex items-center gap-3">
         <span
           class="px-3 py-1 rounded-lg font-bold"
@@ -126,6 +137,7 @@
   )
 
   const otherNation = computed(() => nation.getNation(other.value?.nation))
+  const otherLeader = computed(() => nation.getLeader(other.value?.leader))
 
   const relation = computed(() =>
     diplomacy.getRelation(me.value!, other.value!.name)

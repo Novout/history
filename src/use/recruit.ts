@@ -7,6 +7,7 @@ import { HistoryRecruitOrder } from '../types/recruit'
 import { HistoryUnitType } from '../types/units'
 import { useDefines } from './defines'
 import { usePlayer } from './player'
+import { useNation } from './nation'
 import { getRate } from './rates'
 
 const SQUAD_UNIT_TYPES = ['spearman', 'archer', 'catapult', 'dragon'] as const
@@ -77,7 +78,11 @@ export const useRecruit = () => {
       getPlayerOrders(owner).length +
       (planning && !getCityOrder(terrain.id) ? 1 : 0)
 
-    return getCityProduction(terrain) + getEmpireBonus(owner, orders)
+    // a leader may train troops faster (Júlio César)
+    return (
+      (getCityProduction(terrain) + getEmpireBonus(owner, orders)) *
+      (1 + useNation().getBonus(owner, 'recruitSpeed'))
+    )
   }
 
   /** Production needed to train `units`: their production cost (at least 1). */
