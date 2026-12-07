@@ -6,11 +6,11 @@
     @click="open"
   >
     <div class="flex items-center gap-2">
-      <span>🎭</span>
+      <IconCulture class="w-6 h-6" />
       <p class="font-bold">Cultura</p>
     </div>
     <p class="text-sm opacity-80">
-      {{ Math.floor(culture.getStock(APP.player)) }} (+{{ income }})
+      {{ adopted }}/{{ total }} pesquisadas
       <span v-if="available > 0" class="text-green-400 font-bold">
         · {{ available }} {{ available === 1 ? 'disponível' : 'disponíveis' }}
       </span>
@@ -26,7 +26,8 @@
   const APP = useApplicationStore()
   const culture = useCulture()
 
-  const income = computed(() => culture.getIncome(APP.player))
+  const total = culture.getCultures().length
+  const adopted = computed(() => APP.player?.cultures?.length ?? 0)
   const available = computed(
     () =>
       culture.getCultures().filter((c) => culture.canAdopt(APP.player, c.id))
