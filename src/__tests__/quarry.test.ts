@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useApplicationStore } from '../store/application'
 import { useOptionsState } from '../store/options'
 import { useDefines } from '../use/defines'
+import { STRUCTURE_NAMES } from '../use/construction'
 import { useIA } from '../use/ia'
 import { useMap } from '../use/map'
 import { useNaturals } from '../use/naturals'
@@ -132,5 +133,18 @@ describe('Pedras and the Pedreira', () => {
     ).flat()
 
     expect(world.filter((t) => t === 'stone')).toHaveLength(5)
+  })
+})
+
+describe('names in the technology window', () => {
+  it('has a Portuguese name for every building a technology unlocks', () => {
+    useTechnology()
+      .getTechnologies()
+      .flatMap((t) => t.unlocks.structures)
+      .forEach((s) => {
+        expect(STRUCTURE_NAMES[s], s).toBeTruthy()
+        expect(STRUCTURE_NAMES[s]).not.toBe(s)
+      })
+    expect(STRUCTURE_NAMES.quarry).toBe('Pedreira')
   })
 })

@@ -107,6 +107,7 @@
   import { useToast } from 'vue-toastification'
   import { useApplicationStore } from '../store/application'
   import { useTechnology } from '../use/technology'
+  import { STRUCTURE_NAMES } from '../use/construction'
   import { useMarvels } from '../use/marvels'
   import { HistoryTechnologyId } from '../types/technology'
 
@@ -118,16 +119,6 @@
   const GAP_X = 80
   const GAP_Y = 16
 
-  const STRUCTURE_NAMES: Record<string, string> = {
-    farm: 'Fazenda',
-    lumber: 'Madeireira',
-    fishery: 'Pesqueiro',
-    academy: 'Academia',
-    altar: 'Altar',
-    market: 'Mercado',
-    military_center: 'Centro Militar',
-    military_academy: 'Academia Militar',
-  }
   const UNIT_NAMES: Record<string, string> = {
     archer: 'Arqueiro',
     catapult: 'Catapulta',
@@ -204,7 +195,7 @@
     const unlocks = tech(id).unlocks
 
     return [
-      ...unlocks.structures.map((s) => STRUCTURE_NAMES[s] ?? s),
+      ...unlocks.structures.map((s) => STRUCTURE_NAMES[s]),
       ...unlocks.units.map((u) => UNIT_NAMES[u] ?? u),
       ...unlocks.features.map((f) => FEATURE_NAMES[f] ?? f),
       ...(unlocks.marvels ?? []).map(
